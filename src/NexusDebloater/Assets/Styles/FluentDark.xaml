@@ -27,6 +27,17 @@
         <GradientStop Color="#12FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.4"/>
     </LinearGradientBrush>
 
+    <!-- Brushes must be declared before any Style that references them. -->
+    <LinearGradientBrush x:Key="Card.Gradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1B1918" Offset="0"/>
+        <GradientStop Color="#111010" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Gold.Tile" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#2E2209" Offset="0"/>
+        <GradientStop Color="#191307" Offset="1"/>
+    </LinearGradientBrush>
+
     <DropShadowEffect x:Key="CardShadow"   Color="#000000" BlurRadius="16" ShadowDepth="3" Opacity="0.42"/>
     <DropShadowEffect x:Key="AccentGlowFx" Color="#FF3B21" BlurRadius="14" ShadowDepth="0" Opacity="0.50"/>
     <DropShadowEffect x:Key="GoldGlowFx"   Color="#D99A22" BlurRadius="16" ShadowDepth="0" Opacity="0.50"/>
@@ -277,16 +288,6 @@
     </Style>
 
     <!-- ===================== Phase 2 additions ===================== -->
-
-    <LinearGradientBrush x:Key="Card.Gradient" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1B1918" Offset="0"/>
-        <GradientStop Color="#111010" Offset="1"/>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="Gold.Tile" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#2E2209" Offset="0"/>
-        <GradientStop Color="#191307" Offset="1"/>
-    </LinearGradientBrush>
 
     <Style x:Key="H0" TargetType="TextBlock">
         <Setter Property="FontSize" Value="25"/><Setter Property="FontWeight" Value="SemiBold"/>

@@ -441,7 +441,7 @@ public partial class MainWindow : Window
             }
 
             _active = navButton;
-            navButton.Background = (Brush)FindResource("Surface.Active");
+            if (TryFindResource("Surface.Active") is Brush active) navButton.Background = active;
             navButton.Foreground = Brushes.White;
             navButton.FontWeight = FontWeights.SemiBold;
         }
