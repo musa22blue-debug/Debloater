@@ -1,0 +1,76 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+
+namespace NexusDebloater.Controls;
+
+public class RingGauge : FrameworkElement
+{
+    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+        nameof(Value), typeof(double), typeof(RingGauge),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender, OnValueChanged));
+
+    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
+        nameof(Maximum), typeof(double), typeof(RingGauge),
+        new FrameworkPropertyMetadata(100.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty ArcBrushProperty = DependencyProperty.Register(
+        nameof(ArcBrush), typeof(Brush), typeof(RingGauge),
+        new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
+        nameof(TrackBrush), typeof(Brush), typeof(RingGauge),
+        new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty ThicknessProperty = DependencyProperty.Register(
+        nameof(Thickness), typeof(double), typeof(RingGauge),
+        new FrameworkPropertyMetadata(4.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty AnimValueProperty = DependencyProperty.Register(
+        nameof(AnimValue), typeof(double), typeof(RingGauge),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public Brush ArcBrush { get => (Brush)GetValue(ArcBrushProperty); set => SetValue(ArcBrushProperty, value); }
+    public Brush TrackBrush { get => (Brush)GetValue(TrackBrushProperty); set => SetValue(TrackBrushProperty, value); }
+    public double Thickness { get => (double)GetValue(ThicknessProperty); set => SetValue(ThicknessProperty, value); }
+    public double AnimValue { get => (double)GetValue(AnimValueProperty); set => SetValue(AnimValueProperty, value); }
+
+    private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var g = (RingGauge)d;
+        g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, (double)e.NewValue,
+            TimeSpan.FromMilliseconds(700))
+        { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double w = ActualWidth, h = ActualHeight;
+        if (w < 8 || h < 8) return;
+        double size = Math.Min(w, h);
+        var c = new Point(w / 2, h / 2);
+        double r = (size - Thickness) / 2 - 3;
+        if (r <= 2) return;
+
+        dc.DrawEllipse(null, new Pen(TrackBrush, Thickness), c, r, r);
+
+        double pct = Maximum <= 0 ? 0 : Math.Max(0, Math.Min(1, AnimValue / Maximum));
+        if (pct > 0.002)
+        {
+            double sweep = 359.9 * pct;
+            var start = new Point(c.X, c.Y - r);
+            double rad = (sweep - 90) * Math.PI / 180.0;
+            var end = new Point(c.X + r * Math.Cos(rad), c.Y + r * Math.Sin(rad));
+            var fig = new PathFigure { StartPoint = start, IsClosed = false };
+            fig.Segments.Add(new ArcSegment(end, new Size(r, r), 0, sweep > 180, SweepDirection.Clockwise, true));
+            var geo = new PathGeometry(); geo.Figures.Add(fig); geo.Freeze();
+            dc.DrawGeometry(null, new Pen(ArcBrush, Thickness)
+            { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
+            dc.DrawEllipse(ArcBrush, null, end, Thickness * 0.58, Thickness * 0.58);
+        }
+        dc.DrawEllipse(null, new Pen(TrackBrush, 1.2), c, 2.6, 2.6);
+    }
+}

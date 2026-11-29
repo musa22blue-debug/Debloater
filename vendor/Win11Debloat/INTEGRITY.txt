@@ -1,0 +1,6 @@
+﻿# Upstream integrity
+Release : Win11Debloat 2026.10.30 (commit 5d88bfe)
+Asset   : Win11Debloat.zip
+SHA-256 : 6830BF501D2740C3317133AC0ECDC2A3AB80ED7F6C83E7F0F20DC66AFBF758A7
+Note    : Hash verified on download in Phase 0; wrapper folder flattened by repair script.
+Verified: 2026-11-28T19:27:55.7360766+00:00
