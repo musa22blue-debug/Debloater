@@ -8,6 +8,140 @@
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True">
 
+    <Window.Resources>
+        <Style x:Key="NavRowStyle" TargetType="{x:Type ctl:NavRow}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="10,1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ctl:NavRow}">
+                        <Grid>
+                            <Border x:Name="Active" CornerRadius="8" Opacity="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#301C17" Offset="0"/>
+                                        <GradientStop Color="#131110" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="Hover" CornerRadius="8" Background="#0CFFFFFF" Opacity="0"/>
+                            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="9,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="IconBox" Width="24" Height="24" CornerRadius="6"
+                                            Background="Transparent" HorizontalAlignment="Left">
+                                        <TextBlock Text="{TemplateBinding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="14.5" Margin="0,-1,0,0"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{TemplateBinding Foreground}"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" VerticalAlignment="Center"
+                                               Margin="3,0,0,0" TextTrimming="CharacterEllipsis"
+                                               Foreground="{TemplateBinding Foreground}"/>
+                                    <Border x:Name="Chip" Grid.Column="2" MinWidth="22" CornerRadius="5" Padding="6,1"
+                                            Margin="8,0,1,0" Background="#1B1918" VerticalAlignment="Center"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="ChipText" Text="{TemplateBinding Badge}" FontSize="9.5"
+                                                   TextAlignment="Center" Foreground="#8C8886"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Border x:Name="Bar" Width="2.5" Height="0" HorizontalAlignment="Left" CornerRadius="2"
+                                    Background="{StaticResource Accent.Brush}" Opacity="0" Margin="0,9"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasBadge" Value="True">
+                                <Setter TargetName="Chip" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.16"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsActive" Value="True">
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="Active" Property="Opacity" Value="1"/>
+                                <Setter TargetName="Chip" Property="Background" Value="#3A211B"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="#FF8A70"/>
+                                <Setter TargetName="ChipText" Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="IconBox" Property="Background" Value="#1FFFFFFF"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Height"
+                                                         To="14" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Height"
+                                                         To="0" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.14"/>
+                                    </Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A 6px scrollbar instead of the stock 17px chunky one. -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent" Width="6">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0"
+                                                  Focusable="False" IsTabStop="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="6">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#2EFFFFFF" CornerRadius="2" Margin="1,0"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0"
+                                                  Focusable="False" IsTabStop="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="46" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0"/>
     </shell:WindowChrome.WindowChrome>
@@ -113,52 +247,51 @@
                             </Grid>
                         </Border>
 
-                        <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                            <StackPanel x:Name="NavList" Margin="0,8,0,0">
-                                <TextBlock Text="GENERAL" Style="{StaticResource Eyebrow}" Margin="20,10,20,7"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE80F;" Content="Home" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE777;" Content="System Restore" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE8F1;" Content="Resources" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
+                                                <Grid>
+                            <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                          Padding="0,2,0,8">
+                                <StackPanel x:Name="NavList" Margin="0,2,0,0">
+                                    <TextBlock Text="GENERAL" Style="{StaticResource Eyebrow}" Margin="20,12,20,8"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE80F;" Content="Home" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE777;" Content="System Restore" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE8F1;" Content="Resources" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
 
-                                <Border Height="1" Background="#1E1C1B" Margin="20,12,20,4"/>
+                                    <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D9;" Content="General" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE968;" Content="Networking" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7E8;" Content="Advanced" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE71D;" Content="Services" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xECA5;" Content="App Optimizer" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7FC;" Content="Game Profiles" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE964;" Content="BIOS" Click="Nav_Click"/>
 
-                                <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,10,20,7"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE713;" Content="General" Click="Nav_Click"/>
-                                <Grid>
-                                    <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
-                                    <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavDebloatCount" Text="—" FontSize="9.5" Foreground="#8A8785"
-                                                   TextAlignment="Center"/>
-                                    </Border>
-                                </Grid>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE968;" Content="Networking" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE9E9;" Content="Advanced" Click="Nav_Click"/>
-                                <Grid>
-                                    <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE71D;" Content="Services" Click="Nav_Click"/>
-                                    <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavServicesCount" Text="—" FontSize="9.5" Foreground="#8A8785"
-                                                   TextAlignment="Center"/>
-                                    </Border>
-                                </Grid>
-                                <Grid>
-                                    <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE950;" Content="App Optimizer" Click="Nav_Click"/>
-                                    <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavAppsCount" Text="—" FontSize="9.5" Foreground="#8A8785"
-                                                   TextAlignment="Center"/>
-                                    </Border>
-                                </Grid>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE7FC;" Content="Game Profiles" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE964;" Content="BIOS" Click="Nav_Click"/>
+                                    <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74E;" Content="Storage Cleaner" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE756;" Content="PowerShell Engine" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE713;" Content="Settings" Click="Nav_Click"/>
+                                </StackPanel>
+                            </ScrollViewer>
 
-                                <Border Height="1" Background="#1E1C1B" Margin="20,12,20,4"/>
-
-                                <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,10,20,7"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE74E;" Content="Storage Cleaner" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE756;" Content="PowerShell Engine" Click="Nav_Click"/>
-                                <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE713;" Content="Settings" Click="Nav_Click"/>
-                            </StackPanel>
-                        </ScrollViewer>
+                            <Border VerticalAlignment="Top" Height="18" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#F20F0E0D" Offset="0"/>
+                                        <GradientStop Color="#000F0E0D" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border VerticalAlignment="Bottom" Height="18" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#000F0E0D" Offset="0"/>
+                                        <GradientStop Color="#F20F0E0D" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
                     </DockPanel>
                 </Grid>
             </Border>
@@ -665,12 +798,24 @@
                         </StackPanel>
 
                         <!-- ======================= PLACEHOLDER ======================= -->
-                        <StackPanel x:Name="Page_Other" Visibility="Collapsed" Margin="2,10,0,0">
-                            <TextBlock x:Name="OtherGlyph" Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="30"
-                                       Foreground="{StaticResource Text.Muted}" HorizontalAlignment="Left"/>
-                            <TextBlock x:Name="OtherTitle" Text="Section" Style="{StaticResource H0}" Margin="0,14,0,7"/>
-                            <TextBlock x:Name="OtherDesc" Text="" Style="{StaticResource Body}" TextWrapping="Wrap"
-                                       MaxWidth="580" HorizontalAlignment="Left" LineHeight="20"/>
+                        <StackPanel x:Name="Page_Other" Visibility="Collapsed">
+                            <TextBlock x:Name="OtherTitle" Style="{StaticResource H0}" Margin="0,0,0,5"/>
+                            <TextBlock Text="This section has no engine behind it yet" Style="{StaticResource Caption}"
+                                       Margin="0,0,0,18"/>
+                            <Border Style="{StaticResource CardBorder}" Padding="28">
+                                <StackPanel>
+                                    <Border Style="{StaticResource IconTile}" Width="44" Height="44" CornerRadius="12"
+                                            HorizontalAlignment="Left">
+                                        <TextBlock x:Name="OtherGlyph" Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="20" Foreground="{StaticResource Text.Secondary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="OtherDesc" Text="" Style="{StaticResource Body}" TextWrapping="Wrap"
+                                               MaxWidth="620" HorizontalAlignment="Left" LineHeight="21" Margin="0,16,0,0"/>
+                                    <Button Content="Back to dashboard" Style="{StaticResource GhostButton}"
+                                            HorizontalAlignment="Left" Margin="0,22,0,0" Click="Home_Click"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>

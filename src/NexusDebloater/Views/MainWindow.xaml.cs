@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
@@ -143,8 +143,8 @@ public partial class MainWindow : Window
         ScoreLastScan.Text = $"{specs.ScannedAt:HH:mm}";
         ReviewSubtitle.Text = $"Measured on {Environment.MachineName} at {specs.ScannedAt:HH:mm}";
 
-        NavAppsCount.Text = specs.InstalledAppCount >= 0 ? specs.InstalledAppCount.ToString("N0") : "n/a";
-        NavServicesCount.Text = specs.RunningServiceCount >= 0 ? specs.RunningServiceCount.ToString("N0") : "n/a";
+        SetBadge("App Optimizer", specs.InstalledAppCount >= 0 ? specs.InstalledAppCount.ToString("N0") : "n/a");
+        SetBadge("Services", specs.RunningServiceCount >= 0 ? specs.RunningServiceCount.ToString("N0") : "n/a");
 
         ReviewApps.Text = specs.InstalledAppCount >= 0
             ? $"{specs.InstalledAppCount:N0} packages detected (Appx + winget)"
@@ -170,7 +170,7 @@ public partial class MainWindow : Window
         ReviewCatalogue.Text = _catalogueCount >= 0
             ? $"{_catalogueCount:N0} entries in the bundled Win11Debloat catalogue"
             : "Catalogue not found next to the app";
-        NavDebloatCount.Text = _catalogueCount >= 0 ? _catalogueCount.ToString("N0") : "n/a";
+        SetBadge("Debloating", _catalogueCount >= 0 ? _catalogueCount.ToString("N0") : "n/a");
 
         ComputeScore(specs);
     }
@@ -452,6 +452,8 @@ public partial class MainWindow : Window
         ShowPage(target, FindNavButton(target));
     }
 
+    private void Home_Click(object sender, RoutedEventArgs e) => ShowPage("Home", FindNavButton("Home"));
+
     private async void Rescan_Click(object sender, RoutedEventArgs e)
     {
         await ScanAsync();
@@ -465,17 +467,9 @@ public partial class MainWindow : Window
     {
         if (navButton is not null)
         {
-            if (_active is not null)
-            {
-                _active.ClearValue(BackgroundProperty);
-                _active.ClearValue(ForegroundProperty);
-                _active.FontWeight = FontWeights.Normal;
-            }
-
+            if (_active is NavRow previous) previous.IsActive = false;
             _active = navButton;
-            if (TryFindResource("Surface.Active") is Brush active) navButton.Background = active;
-            navButton.Foreground = Brushes.White;
-            navButton.FontWeight = FontWeights.SemiBold;
+            if (navButton is NavRow item) item.IsActive = true;
         }
 
         CrumbText.Text = title;
@@ -490,7 +484,7 @@ public partial class MainWindow : Window
         if (!isHome && !isReview)
         {
             OtherTitle.Text = title;
-            OtherGlyph.Text = navButton?.Tag?.ToString() ?? "\uE713";
+            OtherGlyph.Text = navButton is NavRow nav ? nav.Icon : "\uE713";
             OtherDesc.Text = Describe(title);
         }
 
@@ -548,6 +542,15 @@ public partial class MainWindow : Window
         "System Restore" => "Restore points and registry backups will be created and listed here. Nothing on this page changes your system today.",
         _ => "This section is a placeholder. Live data currently covers the dashboard, the system scan and the bundled debloat catalogue."
     };
+
+    private void SetBadge(string label, string text)
+    {
+        foreach (var button in EnumerateButtons(NavList))
+        {
+            if (button is NavRow item && item.Content?.ToString() == label)
+                item.Badge = text;
+        }
+    }
 
     private Button? FindNavButton(string title)
     {
