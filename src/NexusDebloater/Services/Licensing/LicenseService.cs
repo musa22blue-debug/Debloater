@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -59,6 +59,9 @@ public static class LicenseService
             return "Key accepted, but it could not be saved: " + ex.Message;
         }
     }
+
+    /// <summary>Short, stable id shown in the UI so a user can quote it for support.</summary>
+    public static string DevicePreview => DeviceFingerprint()[..8];
 
     public static void Deactivate()
     {

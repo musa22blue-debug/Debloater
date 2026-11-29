@@ -25,9 +25,11 @@ public partial class SplashWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        // Base opacity stays 1: a window whose animation never runs must not be stuck invisible.
         BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
         {
-            EasingFunction = EaseOut
+            EasingFunction = EaseOut,
+            FillBehavior = FillBehavior.Stop
         });
 
         var shift = new DoubleAnimation(-120, 470, TimeSpan.FromMilliseconds(1250))
@@ -62,7 +64,11 @@ public partial class SplashWindow : Window
 
     public void FadeOutAndClose()
     {
-        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200)) { EasingFunction = EaseOut };
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200))
+        {
+            EasingFunction = EaseOut,
+            FillBehavior = FillBehavior.Stop
+        };
         fade.Completed += (_, _) =>
         {
             try { Close(); } catch { }

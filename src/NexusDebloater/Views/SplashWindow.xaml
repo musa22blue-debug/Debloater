@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Width="560" Height="320" ResizeMode="NoResize" ShowInTaskbar="False"
-        WindowStartupLocation="CenterScreen" Topmost="True" Opacity="0"
+        WindowStartupLocation="CenterScreen" Topmost="True"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <Border CornerRadius="18" Margin="18" Background="#0D0C0B" BorderBrush="#2B2726" BorderThickness="1">

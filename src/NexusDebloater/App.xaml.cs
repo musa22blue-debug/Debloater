@@ -64,6 +64,30 @@ public partial class App : Application
     /// </summary>
     private async Task BootAsync()
     {
+        try
+        {
+            await BootCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Trace(Dump("BOOT", ex));
+
+            try
+            {
+                foreach (Window window in Windows) window.Close();
+            }
+            catch
+            {
+            }
+
+            MessageBox.Show($"{ex.Message}\n\nDetails: {LogPath}", "Startup error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown();
+        }
+    }
+
+    private async Task BootCoreAsync()
+    {
         SplashWindow? splash = null;
         try
         {
@@ -83,8 +107,22 @@ public partial class App : Application
         {
             try { splash?.Close(); } catch { }
 
-            var activation = new ActivationWindow();
-            if (activation.ShowDialog() != true)
+            bool activated;
+            try
+            {
+                var activation = new ActivationWindow();
+                activated = activation.ShowDialog() == true;
+            }
+            catch (Exception ex)
+            {
+                Trace(Dump("ACTIVATION", ex));
+                MessageBox.Show("The activation window could not open. Your key file may be damaged.\n\n" +
+                                "Delete %LOCALAPPDATA%\\NexusDebloater\\license.dat and try again.",
+                    "Activation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                activated = false;
+            }
+
+            if (!activated)
             {
                 Shutdown();
                 return;

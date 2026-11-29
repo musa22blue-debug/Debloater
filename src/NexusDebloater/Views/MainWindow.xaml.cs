@@ -57,12 +57,21 @@ public partial class MainWindow : Window
             _gpuHistory[i] = double.NaN;
         }
 
-        SourceInitialized += (_, _) => NativeBlur.Apply(this);
+        SourceInitialized += (_, _) =>
+        {
+            try { NativeBlur.Apply(this); } catch { }
+        };
+
+        // Set from code: a bad image resource must not take the window down at load.
+        try { Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/nexus.ico")); }
+        catch { }
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += OnTick;
 
-        _tray = new TrayHost(
+        try
+        {
+            _tray = new TrayHost(
             () => Dispatcher.Invoke(() => { Show(); WindowState = WindowState.Normal; Activate(); }),
             () => Dispatcher.Invoke(() => Rescan_Click(this, new RoutedEventArgs())),
             () => Dispatcher.Invoke(Close),
@@ -71,6 +80,12 @@ public partial class MainWindow : Window
                 LicenseService.Deactivate();
                 ShowToast("Licence removed from this device - restart to activate again");
             }));
+        }
+        catch
+        {
+            // A missing shell or blocked tray must never stop the dashboard.
+            _tray = null;
+        }
 
         RestoreGeometry();
         Closed += (_, _) => SaveGeometry();
@@ -189,7 +204,7 @@ public partial class MainWindow : Window
         SessionDomain.Text = "Checking...";
 
         var key = LicenseService.ActivatedKey();
-        SessionLicence.Text = string.IsNullOrWhiteSpace(key)
+        SessionLicence.Text = string.IsNullOrWhiteSpace(key) || key.Length < 10
             ? "Not activated on this device"
             : $"Activated \u00b7 {key[..5]}-\u00b7\u00b7\u00b7\u00b7\u00b7-{key[^5..]}";
         SessionLicence.Foreground = (System.Windows.Media.Brush)(TryFindResource(

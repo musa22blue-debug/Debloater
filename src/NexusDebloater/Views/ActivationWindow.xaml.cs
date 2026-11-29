@@ -11,6 +11,9 @@ namespace NexusDebloater.Views;
 public partial class ActivationWindow : Window
 {
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+    private static readonly Brush NeutralBorder = new SolidColorBrush(Color.FromRgb(0x2E, 0x2A, 0x29));
+    private static readonly Brush GoodBorder = new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0x52));
+    private static readonly Brush BadBorder = new SolidColorBrush(Color.FromRgb(0x6B, 0x33, 0x2A));
     private bool _formatting;
     private bool _activating;
 
@@ -26,13 +29,18 @@ public partial class ActivationWindow : Window
             KeyBox.Focus();
         };
 
-        MouseLeftButtonDown += (_, e) =>
+        DeviceLine.Text = $"Device {LicenseService.DevicePreview} - this PC only";
+
+        ContentRoot.Opacity = 1;
+        ContentRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
         {
-            if (e.ButtonState == MouseButtonState.Pressed)
-            {
-                try { DragMove(); } catch { }
-            }
-        };
+            EasingFunction = EaseOut,
+            FillBehavior = FillBehavior.Stop
+        });
+        ContentShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(320))
+        {
+            EasingFunction = EaseOut
+        });
     }
 
     private void KeyBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
@@ -50,11 +58,39 @@ public partial class ActivationWindow : Window
             if (KeyBox.Text != formatted) KeyBox.Text = formatted;
             KeyBox.CaretIndex = KeyBox.Text.Length;
 
-            if (StatusText.Text.Length > 0 && !_activating) SetStatus(string.Empty, false);
+            if (!_activating) UpdateKeyFeedback(normalized);
         }
         finally
         {
             _formatting = false;
+        }
+    }
+
+    private void UpdateKeyFeedback(string normalized)
+    {
+        if (normalized.Length == 0)
+        {
+            KeyBoxBorder.BorderBrush = NeutralBorder;
+            SetStatus(string.Empty, false);
+            return;
+        }
+
+        if (normalized.Length < 25)
+        {
+            KeyBoxBorder.BorderBrush = NeutralBorder;
+            SetStatus($"{normalized.Length} of 25 characters", false);
+            return;
+        }
+
+        if (LicenseCodec.Validate(normalized))
+        {
+            KeyBoxBorder.BorderBrush = GoodBorder;
+            SetStatus("Key format recognised - press Activate", false, "#58C79A");
+        }
+        else
+        {
+            KeyBoxBorder.BorderBrush = BadBorder;
+            SetStatus("That key does not pass the signature check", true);
         }
     }
 
@@ -84,7 +120,7 @@ public partial class ActivationWindow : Window
         _activating = true;
         ActivateButton.IsEnabled = false;
         KeyBox.IsReadOnly = true;
-        KeyBoxBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0x52));
+        KeyBoxBorder.BorderBrush = GoodBorder;
         SetStatus("Licence accepted. Starting Nexus...", false, "#58C79A");
 
         var delay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(520) };
@@ -118,6 +154,12 @@ public partial class ActivationWindow : Window
         animation.KeyFrames.Add(new EasingDoubleKeyFrame(3, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(230))));
         animation.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(290))));
         Shake.BeginAnimation(TranslateTransform.XProperty, animation);
+    }
+
+    private void HeaderBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState != MouseButtonState.Pressed) return;
+        try { DragMove(); } catch { }
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
