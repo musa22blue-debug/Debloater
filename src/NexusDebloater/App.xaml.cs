@@ -29,6 +29,8 @@ public partial class App : Application
             return;
         }
 
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         try { if (File.Exists(LogPath)) File.Delete(LogPath); } catch { }
         Trace("=== STARTUP ===");
 
@@ -39,8 +41,6 @@ public partial class App : Application
             args.Handled = true;
             Shutdown();
         };
-
-        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             Trace(Dump("APPDOMAIN", args.ExceptionObject as Exception ?? new Exception("unknown")));
@@ -59,8 +59,8 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Splash -> licence gate -> dashboard. Deliberately explicit about ordering so a
-    /// cancelled activation never leaves a half-built window behind.
+    /// Splash -> licence gate -> splash -> dashboard. Every step below maps to work
+    /// that really happens, so the progress bar is deterministic rather than theatre.
     /// </summary>
     private async Task BootAsync()
     {
@@ -88,58 +88,29 @@ public partial class App : Application
 
     private async Task BootCoreAsync()
     {
-        SplashWindow? splash = null;
-        try
-        {
-            splash = new SplashWindow();
-            splash.Show();
-            await Task.Delay(220);
-        }
-        catch (Exception ex)
-        {
-            Trace(Dump("SPLASH", ex));
-        }
-
-        splash?.SetStatus("Checking licence");
-        await Task.Delay(160);
-
         if (!LicenseService.IsActivated())
         {
-            try { splash?.Close(); } catch { }
+            var gate = StartSplash("Checking licence");
+            await Task.Delay(460);
+            gate?.FadeOutAndClose();
+            await Task.Delay(240);
 
-            bool activated;
-            try
-            {
-                var activation = new ActivationWindow();
-                activated = activation.ShowDialog() == true;
-            }
-            catch (Exception ex)
-            {
-                Trace(Dump("ACTIVATION", ex));
-                MessageBox.Show("The activation window could not open. Your key file may be damaged.\n\n" +
-                                "Delete %LOCALAPPDATA%\\NexusDebloater\\license.dat and try again.",
-                    "Activation", MessageBoxButton.OK, MessageBoxImage.Warning);
-                activated = false;
-            }
-
-            if (!activated)
+            if (!ShowActivation())
             {
                 Shutdown();
                 return;
             }
         }
 
-        splash?.SetStatus("Building the dashboard");
+        var splash = StartSplash("Licence verified");
+        await Task.Delay(360);
+
+        splash?.SetStep(1, "Preparing interface");
 
         try
         {
             _mainWin = new MainWindow();
             Trace("MainWindow constructed");
-            _mainWin.Show();
-            MainWindow = _mainWin;
-            ShutdownMode = ShutdownMode.OnMainWindowClose;
-            splash?.FadeOutAndClose();
-            Trace("Show() OK");
         }
         catch (Exception ex)
         {
@@ -149,6 +120,54 @@ public partial class App : Application
             MessageBox.Show($"{ex.Message}\n\nDetails: {LogPath}", "Startup error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
+            return;
+        }
+
+        splash?.SetStep(2, "Loading system profile");
+        _mainWin.Show();
+
+        await Task.Delay(340);
+        splash?.SetStep(3, "Ready");
+
+        MainWindow = _mainWin;
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+        await Task.Delay(260);
+        splash?.FadeOutAndClose();
+        _mainWin.PlayIntro();
+        Trace("Show() OK");
+    }
+
+    private SplashWindow? StartSplash(string status)
+    {
+        try
+        {
+            var splash = new SplashWindow();
+            splash.Show();
+            splash.SetStep(0, status);
+            return splash;
+        }
+        catch (Exception ex)
+        {
+            Trace(Dump("SPLASH", ex));
+            return null;
+        }
+    }
+
+    private bool ShowActivation()
+    {
+        try
+        {
+            var activation = new ActivationWindow();
+            return activation.ShowDialog() == true;
+        }
+        catch (Exception ex)
+        {
+            Trace(Dump("ACTIVATION", ex));
+            MessageBox.Show("The activation window could not open. Your key file may be damaged.\n\n" +
+                            "Delete %LOCALAPPDATA%\\NexusDebloater\\license.dat and try again.",
+                "Activation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 

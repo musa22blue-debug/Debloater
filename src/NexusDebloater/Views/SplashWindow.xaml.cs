@@ -11,7 +11,9 @@ namespace NexusDebloater.Views;
 /// </summary>
 public partial class SplashWindow : Window
 {
+    private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+    private int _step;
 
     public SplashWindow()
     {
@@ -32,13 +34,6 @@ public partial class SplashWindow : Window
             FillBehavior = FillBehavior.Stop
         });
 
-        var shift = new DoubleAnimation(-120, 470, TimeSpan.FromMilliseconds(1250))
-        {
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-        };
-        ProgressShift.BeginAnimation(TranslateTransform.XProperty, shift);
-
         var pulse = new DoubleAnimation(0.3, 0.85, TimeSpan.FromMilliseconds(900))
         {
             AutoReverse = true,
@@ -47,18 +42,32 @@ public partial class SplashWindow : Window
         LogoGlow.BeginAnimation(OpacityProperty, pulse);
     }
 
-    public void SetStatus(string text)
+    /// <summary>
+    /// Advances the bar to a real step. Three steps: licence, interface, profile.
+    /// </summary>
+    public void SetStep(int step, string text)
     {
         if (!Dispatcher.CheckAccess())
         {
-            Dispatcher.Invoke(() => SetStatus(text));
+            Dispatcher.Invoke(() => SetStep(step, text));
             return;
         }
 
+        _step = Math.Clamp(step, 0, TotalSteps);
+
         StatusText.Text = text;
-        StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.35, 1, TimeSpan.FromMilliseconds(180))
+        StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(200))
         {
             EasingFunction = EaseOut
+        });
+
+        var track = ProgressTrack.ActualWidth;
+        if (track <= 0) track = 444;
+
+        ProgressFill.BeginAnimation(WidthProperty, new DoubleAnimation(track * _step / TotalSteps,
+            TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
     }
 

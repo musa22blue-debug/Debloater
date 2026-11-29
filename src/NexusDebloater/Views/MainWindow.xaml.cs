@@ -45,6 +45,8 @@ public partial class MainWindow : Window
     private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
     private DebloatPlan? _plan;
     private int _score;
+    private int _scoreShown;
+    private DispatcherTimer? _scoreTimer;
     private string _grade = "-";
     private bool _loadingDebloat;
 
@@ -136,7 +138,6 @@ public partial class MainWindow : Window
         var remembered = AppState.Read("page");
         var startPage = string.IsNullOrWhiteSpace(remembered) ? "Home" : remembered;
         ShowPage(startPage, FindNavButton(startPage));
-        AnimateEntrance();
 
         _metrics.Open();
         _ = Task.Run(() => { _sensors.Open(); _sensors.Sample(); });
@@ -319,7 +320,7 @@ public partial class MainWindow : Window
 
             var free = Math.Clamp(100 - used, 0, 100);
             HealthFreeText.Text = $"{free:F0}% free";
-            HealthFreeBar.Value = free;
+            AnimateValue(HealthFreeBar, free);
         }
         else
         {
@@ -335,7 +336,7 @@ public partial class MainWindow : Window
             else if (count > 8) { score -= 20; areas++; }
 
             HealthStartupText.Text = $"{count:N0} entries";
-            HealthStartupBar.Value = Math.Clamp(100 - count * 3d, 0, 100);
+            AnimateValue(HealthStartupBar, Math.Clamp(100 - count * 3d, 0, 100));
         }
         else
         {
@@ -350,7 +351,7 @@ public partial class MainWindow : Window
             else if (count > 250) { score -= 50; areas++; }
 
             HealthServicesText.Text = $"{count:N0} running";
-            HealthServicesBar.Value = count <= 150 ? 100 : Math.Clamp(100 - (count - 150) * 0.5, 0, 100);
+            AnimateValue(HealthServicesBar, count <= 150 ? 100 : Math.Clamp(100 - (count - 150) * 0.5, 0, 100));
         }
         else
         {
@@ -365,7 +366,7 @@ public partial class MainWindow : Window
             else if (count > 120) { score -= 30; areas++; }
 
             HealthAppsText.Text = $"{count:N0} installed";
-            HealthAppsBar.Value = count <= 80 ? 100 : Math.Clamp(100 - (count - 80) * 0.3, 0, 100);
+            AnimateValue(HealthAppsBar, count <= 80 ? 100 : Math.Clamp(100 - (count - 80) * 0.3, 0, 100));
         }
         else
         {
@@ -377,7 +378,7 @@ public partial class MainWindow : Window
 
         _score = score;
         _grade = Grade(score);
-        ScoreValue.Text = score.ToString("N0");
+        AnimateScore(score);
         AnimateValue(ScoreBar, score);
         ScoreGrade.Text = Grade(score);
         ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
@@ -385,6 +386,35 @@ public partial class MainWindow : Window
     }
 
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+
+    /// <summary>Counts the headline score up instead of swapping the text in one frame.</summary>
+    private void AnimateScore(int target)
+    {
+        _scoreTimer?.Stop();
+
+        var from = _scoreShown;
+        if (from == target)
+        {
+            ScoreValue.Text = target.ToString("N0");
+            return;
+        }
+
+        var started = DateTime.Now;
+        _scoreTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _scoreTimer.Tick += (_, _) =>
+        {
+            var t = Math.Clamp((DateTime.Now - started).TotalMilliseconds / 760.0, 0, 1);
+            var eased = 1 - Math.Pow(1 - t, 3);
+            ScoreValue.Text = ((int)Math.Round(from + (target - from) * eased)).ToString("N0");
+
+            if (t < 1) return;
+
+            _scoreTimer?.Stop();
+            _scoreShown = target;
+            ScoreValue.Text = target.ToString("N0");
+        };
+        _scoreTimer.Start();
+    }
 
     private static void AnimateValue(ProgressBar bar, double value)
     {
@@ -592,7 +622,7 @@ public partial class MainWindow : Window
     private async void Rescan_Click(object sender, RoutedEventArgs e)
     {
         await ScanAsync();
-        ShowToast($"Rescan complete - score {ScoreValue.Text}, {ScoreAreas.Text} areas to review");
+        ShowToast($"Rescan complete - score {_score:N0}, {ScoreAreas.Text} areas to review");
     }
 
     private void WhatsNew_Click(object sender, RoutedEventArgs e) =>
@@ -636,6 +666,9 @@ public partial class MainWindow : Window
         if (isDebloat) _ = LoadDebloatAsync();
     }
 
+    /// <summary>Called once the splash has handed over, so the cascade is actually seen.</summary>
+    public void PlayIntro() => AnimateEntrance();
+
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
     private void AnimateEntrance()
     {
@@ -648,14 +681,25 @@ public partial class MainWindow : Window
 
             var delay = TimeSpan.FromMilliseconds(i * 70);
             var offset = new TranslateTransform(0, 18);
-            element.RenderTransform = offset;
+            var scale = new ScaleTransform(0.994, 0.994);
+
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            element.RenderTransform = new TransformGroup { Children = { scale, offset } };
             element.Opacity = 0;
 
-            element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(300))
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(320))
             {
                 BeginTime = delay, EasingFunction = EaseOut
             });
-            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(380))
+            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(400))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(460))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(460))
             {
                 BeginTime = delay, EasingFunction = EaseOut
             });

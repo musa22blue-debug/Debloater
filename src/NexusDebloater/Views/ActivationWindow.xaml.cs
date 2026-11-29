@@ -123,11 +123,19 @@ public partial class ActivationWindow : Window
         KeyBoxBorder.BorderBrush = GoodBorder;
         SetStatus("Licence accepted. Starting Nexus...", false, "#58C79A");
 
+        // Hold the green state briefly, then fade into the splash instead of vanishing.
         var delay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(520) };
         delay.Tick += (_, _) =>
         {
             delay.Stop();
-            DialogResult = true;
+
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(240))
+            {
+                EasingFunction = EaseOut,
+                FillBehavior = FillBehavior.Stop
+            };
+            fade.Completed += (_, _) => DialogResult = true;
+            BeginAnimation(OpacityProperty, fade);
         };
         delay.Start();
     }

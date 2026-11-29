@@ -60,24 +60,26 @@
                                FontSize="12.5" Foreground="{StaticResource Text.Secondary}"/>
                 </StackPanel>
 
-                <Grid Grid.Row="2" Margin="0,14,0,0">
-                    <Border Height="3" CornerRadius="1.5" Background="#14FFFFFF" ClipToBounds="True">
-                        <Border x:Name="ProgressBar" Width="120" HorizontalAlignment="Left" CornerRadius="1.5">
+                <Grid Grid.Row="2" Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="ProgressTrack" Height="3" CornerRadius="1.5" Background="#16FFFFFF" ClipToBounds="True">
+                        <Border x:Name="ProgressFill" Width="0" HorizontalAlignment="Left" CornerRadius="1.5">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#00FF3B21" Offset="0"/>
-                                    <GradientStop Color="#FF6A3D" Offset="0.5"/>
-                                    <GradientStop Color="#00FF3B21" Offset="1"/>
+                                    <GradientStop Color="#B3200C" Offset="0"/>
+                                    <GradientStop Color="#FF5A33" Offset="0.6"/>
+                                    <GradientStop Color="#FFA07C" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
-                            <Border.RenderTransform>
-                                <TranslateTransform x:Name="ProgressShift" X="-120"/>
-                            </Border.RenderTransform>
                         </Border>
                     </Border>
 
-                    <TextBlock Text="Reading local data only" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                               Margin="0,0,0,8" Style="{StaticResource Micro}" FontSize="9"/>
+                    <TextBlock Grid.Row="1" Text="Reading local data only" HorizontalAlignment="Right" Margin="0,9,0,0"
+                               Style="{StaticResource Micro}" FontSize="9"/>
                 </Grid>
             </Grid>
         </Grid>
