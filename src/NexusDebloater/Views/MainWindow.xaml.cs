@@ -61,6 +61,7 @@ public partial class MainWindow : Window
     {
         ApplyIdentity();
         ShowPage("Home", FindNavButton("Home"));
+        AnimateEntrance();
 
         _metrics.Open();
         UpdateMetrics();
@@ -130,8 +131,10 @@ public partial class MainWindow : Window
             ? $"{TrimEdition(specs.WindowsEdition)}, build {specs.BuildNumber}"
             : TrimEdition(specs.WindowsEdition);
 
-        SessionHardware.Text = $"{specs.CpuName} | {specs.RamTotalGb} RAM";
-        SessionHardware.ToolTip = $"{specs.CpuName}\n{specs.GpuName}\n{specs.RamTotalGb} RAM\n{specs.StorageSummary}";
+        SessionCpu.Text = string.IsNullOrWhiteSpace(specs.CpuName) ? "Not detected" : specs.CpuName;
+        SessionGpu.Text = string.IsNullOrWhiteSpace(specs.GpuName) ? "Not detected" : specs.GpuName;
+        SessionMemory.Text = string.IsNullOrWhiteSpace(specs.RamTotalGb) ? "Not detected" : $"{specs.RamTotalGb} installed";
+        SessionCpu.ToolTip = $"{specs.CpuName}\n{specs.CpuCores} cores / {specs.CpuThreads} threads";
 
         SessionDomain.Text = specs.IsDomainJoined
             ? "Domain joined - group policy may override changes"
@@ -247,10 +250,20 @@ public partial class MainWindow : Window
         score = Math.Clamp(score, 0, 1000);
 
         ScoreValue.Text = score.ToString("N0");
-        ScoreBar.Value = score;
+        AnimateValue(ScoreBar, score);
         ScoreGrade.Text = Grade(score);
         ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
         SidebarScoreText.Text = $"{score:N0} / 1,000";
+    }
+
+    private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+
+    private static void AnimateValue(ProgressBar bar, double value)
+    {
+        bar.BeginAnimation(RangeBase.ValueProperty, new DoubleAnimation(value, TimeSpan.FromMilliseconds(700))
+        {
+            EasingFunction = EaseOut
+        });
     }
 
     private static string Grade(int score) => score >= 900 ? "APEX"
@@ -360,7 +373,7 @@ public partial class MainWindow : Window
         var first = _showGpu ? _gpuStart : _cpuStart;
 
         var line = new PointCollection(HistoryLength);
-        var fill = new PointCollection(HistoryLength + 2) { new Point(0, h) };
+        var fill = new PointCollection(HistoryLength + 2);
 
         var samples = HistoryLength - first;
         if (samples < 1)
@@ -373,13 +386,32 @@ public partial class MainWindow : Window
         var span = Math.Max(1, HistoryLength - 1 - first);
         for (var i = first; i < HistoryLength; i++)
         {
-            var value = double.IsNaN(data[i]) ? 0 : Math.Clamp(data[i], 0, 100);
+            var value = double.IsNaN(data[i]) ? double.NaN : Math.Clamp(data[i], 0, 100);
+            if (double.IsNaN(value))
+            {
+                // A gap in the series: break the polyline instead of drawing a false 0%.
+                if (line.Count > 0)
+                {
+                    fill.Add(new Point(line[^1].X, h));
+                    line.Add(new Point(line[^1].X, line[^1].Y));
+                }
+
+                continue;
+            }
+
             var point = new Point((i - first) / span * w, h - value / 100.0 * h);
             line.Add(point);
             fill.Add(point);
         }
 
-        fill.Add(new Point(w, h));
+        if (line.Count > 0)
+        {
+            // Close the area down to the baseline, starting from the first sample:
+            // anchoring at x = 0 drew a red wall down the left edge of the chart.
+            fill.Insert(0, new Point(line[0].X, h));
+            fill.Add(new Point(line[^1].X, h));
+        }
+
         ChartLine.Points = line;
         ChartFill.Points = fill;
     }
@@ -462,12 +494,50 @@ public partial class MainWindow : Window
             OtherDesc.Text = Describe(title);
         }
 
-        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
         {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            EasingFunction = EaseOut
         });
 
+        SlideIn(isHome ? Page_Home : isReview ? Page_Review : Page_Other);
+
         if (isHome) Dispatcher.BeginInvoke(new Action(DrawChart), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
+    private void AnimateEntrance()
+    {
+        FrameworkElement?[] sequence = { HeaderBlock, ScoreHost, GaugeGrid, LowerGrid };
+
+        for (var i = 0; i < sequence.Length; i++)
+        {
+            var element = sequence[i];
+            if (element is null) continue;
+
+            var delay = TimeSpan.FromMilliseconds(i * 70);
+            var offset = new TranslateTransform(0, 18);
+            element.RenderTransform = offset;
+            element.Opacity = 0;
+
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(300))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(380))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+        }
+    }
+
+    private static void SlideIn(FrameworkElement page)
+    {
+        var offset = new TranslateTransform(0, 12);
+        page.RenderTransform = offset;
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(260))
+        {
+            EasingFunction = EaseOut
+        });
     }
 
     private static string Describe(string title) => title switch

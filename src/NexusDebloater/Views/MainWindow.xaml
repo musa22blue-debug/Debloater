@@ -5,7 +5,8 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Nexus Tweaking Utility" Height="900" Width="1440" MinHeight="760" MinWidth="1180"
         WindowStartupLocation="CenterScreen" Background="{StaticResource App.Background}"
-        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True">
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
+        SnapsToDevicePixels="True">
 
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="46" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0"/>
@@ -66,7 +67,6 @@
                     <ctl:PrismStreak Opacity="0.42" IsHitTestVisible="False" Margin="-30,120,-30,0"/>
 
                     <DockPanel LastChildFill="True">
-                        <!-- user -->
                         <Border DockPanel.Dock="Bottom" Margin="10,6,10,12" Padding="10,9" CornerRadius="10"
                                 Background="#191817" BorderBrush="{StaticResource Surface.Border}" BorderThickness="1">
                             <Grid>
@@ -93,7 +93,6 @@
                             </Grid>
                         </Border>
 
-                        <!-- score -->
                         <Border DockPanel.Dock="Bottom" Margin="10,0,10,6" Padding="10,8" CornerRadius="10"
                                 Background="#171514" BorderBrush="#332C22" BorderThickness="1">
                             <Grid>
@@ -122,12 +121,15 @@
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE8F1;" Content="Resources" Click="Nav_Click"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
 
-                                <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,14,20,7"/>
+                                <Border Height="1" Background="#1E1C1B" Margin="20,12,20,4"/>
+
+                                <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,10,20,7"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE713;" Content="General" Click="Nav_Click"/>
                                 <Grid>
                                     <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
                                     <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavDebloatCount" Text="—" FontSize="9.5" Foreground="#8A8785"/>
+                                        <TextBlock x:Name="NavDebloatCount" Text="—" FontSize="9.5" Foreground="#8A8785"
+                                                   TextAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE968;" Content="Networking" Click="Nav_Click"/>
@@ -135,19 +137,23 @@
                                 <Grid>
                                     <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE71D;" Content="Services" Click="Nav_Click"/>
                                     <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavServicesCount" Text="—" FontSize="9.5" Foreground="#8A8785"/>
+                                        <TextBlock x:Name="NavServicesCount" Text="—" FontSize="9.5" Foreground="#8A8785"
+                                                   TextAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <Grid>
                                     <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE950;" Content="App Optimizer" Click="Nav_Click"/>
                                     <Border Style="{StaticResource NavChip}">
-                                        <TextBlock x:Name="NavAppsCount" Text="—" FontSize="9.5" Foreground="#8A8785"/>
+                                        <TextBlock x:Name="NavAppsCount" Text="—" FontSize="9.5" Foreground="#8A8785"
+                                                   TextAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE7FC;" Content="Game Profiles" Click="Nav_Click"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE964;" Content="BIOS" Click="Nav_Click"/>
 
-                                <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,14,20,7"/>
+                                <Border Height="1" Background="#1E1C1B" Margin="20,12,20,4"/>
+
+                                <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,10,20,7"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE74E;" Content="Storage Cleaner" Click="Nav_Click"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE756;" Content="PowerShell Engine" Click="Nav_Click"/>
                                 <Button Style="{StaticResource NavButtonStyle}" Tag="&#xE713;" Content="Settings" Click="Nav_Click"/>
@@ -159,7 +165,6 @@
 
             <!-- ============================ CONTENT ============================ -->
             <Grid Grid.Column="1">
-                <!-- ambient red glow, like the reference landing page -->
                 <Border IsHitTestVisible="False" Opacity="0.55">
                     <Border.Background>
                         <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.85" RadiusY="0.75">
@@ -176,7 +181,7 @@
                         <!-- ======================= HOME ======================= -->
                         <StackPanel x:Name="Page_Home">
 
-                            <Grid Margin="0,0,0,18">
+                            <Grid x:Name="HeaderBlock" Margin="0,0,0,18">
                                 <StackPanel>
                                     <TextBlock Text="Welcome to Nexus Tweaking Utility" Style="{StaticResource H0}"/>
                                     <TextBlock Text="Performance, optimization and troubleshooting, measured on this PC"
@@ -190,7 +195,8 @@
                             </Grid>
 
                             <!-- score -->
-                            <Border Style="{StaticResource CardBorder}" Padding="16" Margin="0,0,0,16">
+                            <Grid x:Name="ScoreHost" Margin="0,0,0,16">
+                            <Border x:Name="ScoreCard" Style="{StaticResource CardBorder}" Padding="16">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
@@ -251,9 +257,10 @@
                                     </Button>
                                 </Grid>
                             </Border>
+                            </Grid>
 
                             <!-- gauges -->
-                            <UniformGrid Columns="3" Margin="0,0,0,16">
+                            <UniformGrid x:Name="GaugeGrid" Columns="3" Margin="0,0,0,16">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="0">
                                     <Grid>
                                         <Border CornerRadius="12" Background="{StaticResource Metric.Glow}"/>
@@ -315,8 +322,8 @@
                                                 <StackPanel VerticalAlignment="Bottom">
                                                     <TextBlock x:Name="MemText" Text="—" Style="{StaticResource Metric}"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                                                        <Ellipse Width="5" Height="5" Fill="{StaticResource Accent.Brush}"
-                                                                 VerticalAlignment="Center" Opacity="0.8"/>
+                                                        <Ellipse Width="5" Height="5" Fill="#3FA9F5"
+                                                                 VerticalAlignment="Center" Opacity="0.85"/>
                                                         <TextBlock x:Name="MemSub" Text="Memory in use" Style="{StaticResource Caption}"
                                                                    Margin="7,0,0,0"/>
                                                     </StackPanel>
@@ -351,8 +358,8 @@
                                                 <StackPanel VerticalAlignment="Bottom">
                                                     <TextBlock x:Name="DiskText" Text="—" Style="{StaticResource Metric}"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                                                        <Ellipse Width="5" Height="5" Fill="{StaticResource Accent.Brush}"
-                                                                 VerticalAlignment="Center" Opacity="0.8"/>
+                                                        <Ellipse Width="5" Height="5" Fill="#3FD0A0"
+                                                                 VerticalAlignment="Center" Opacity="0.85"/>
                                                         <TextBlock x:Name="DiskSub" Text="System drive" Style="{StaticResource Caption}"
                                                                    Margin="7,0,0,0"/>
                                                     </StackPanel>
@@ -364,7 +371,7 @@
                             </UniformGrid>
 
                             <!-- chart + right column -->
-                            <Grid>
+                            <Grid x:Name="LowerGrid">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0">
@@ -379,7 +386,7 @@
                                                 <TextBlock Text="Load monitor" Style="{StaticResource H2}"
                                                            Margin="11,0,0,0" VerticalAlignment="Center"/>
                                             </StackPanel>
-                                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="7"
+                                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8"
                                                     Background="#141312" BorderBrush="#2E2B2A" BorderThickness="1" Padding="2">
                                                 <StackPanel Orientation="Horizontal">
                                                     <ToggleButton x:Name="ChipCpu" Style="{StaticResource ChipToggle}" Content="CPU"
@@ -393,35 +400,51 @@
                                         <Border Height="214" CornerRadius="9" Background="#101010"
                                                 BorderBrush="#242221" BorderThickness="1" ClipToBounds="True">
                                             <Grid>
+                                                <!-- y axis labels, aligned to the plot rows -->
+                                                <Grid Width="40" HorizontalAlignment="Left" Margin="4,18,0,30">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition/><RowDefinition/><RowDefinition/>
+                                                        <RowDefinition/><RowDefinition/>
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Text="100%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
+                                                    <TextBlock Grid.Row="1" Text="80%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
+                                                    <TextBlock Grid.Row="2" Text="60%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
+                                                    <TextBlock Grid.Row="3" Text="40%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
+                                                    <TextBlock Grid.Row="4" Text="20%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
+                                                    <TextBlock Grid.Row="4" Text="0%" Style="{StaticResource Micro}" FontSize="9"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,-6"/>
+                                                </Grid>
+
                                                 <Grid Margin="46,18,18,30">
                                                     <Grid.RowDefinitions>
-                                                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                                        <RowDefinition/><RowDefinition/><RowDefinition/>
+                                                        <RowDefinition/><RowDefinition/>
                                                     </Grid.RowDefinitions>
-                                                    <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Bottom" Fill="#1C1A19"/>
-                                                    <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Bottom" Fill="#1C1A19"/>
-                                                    <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Bottom" Fill="#1C1A19"/>
-                                                    <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Bottom" Fill="#1C1A19"/>
-                                                    <Rectangle Grid.Row="4" Height="1" VerticalAlignment="Bottom" Fill="#1C1A19"/>
+                                                    <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
+                                                    <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
+                                                    <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
+                                                    <Rectangle Grid.Row="4" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
 
-                                                    <Polyline Grid.RowSpan="5" x:Name="ChartFill" StrokeThickness="0" Opacity="0.26">
+                                                    <Polyline Grid.RowSpan="5" x:Name="ChartFill" StrokeThickness="0" Opacity="0.30">
                                                         <Polyline.Fill>
                                                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                                <GradientStop Color="#70FF3B21" Offset="0"/>
+                                                                <GradientStop Color="#88FF3B21" Offset="0"/>
                                                                 <GradientStop Color="#00FF3B21" Offset="1"/>
                                                             </LinearGradientBrush>
                                                         </Polyline.Fill>
                                                     </Polyline>
                                                     <Polyline Grid.RowSpan="5" x:Name="ChartLine" Stroke="{StaticResource Accent.Brush}"
-                                                              StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                                                              StrokeThickness="1.7" StrokeLineJoin="Round">
+                                                        <Polyline.Effect>
+                                                            <DropShadowEffect Color="#FF3B21" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/>
+                                                        </Polyline.Effect>
+                                                    </Polyline>
                                                 </Grid>
-
-                                                <StackPanel Margin="12,18,0,30">
-                                                    <TextBlock Text="100%" Style="{StaticResource Micro}" FontSize="9.5"/>
-                                                    <TextBlock Text="80%" Style="{StaticResource Micro}" FontSize="9.5" Margin="0,20,0,0"/>
-                                                    <TextBlock Text="60%" Style="{StaticResource Micro}" FontSize="9.5" Margin="0,20,0,0"/>
-                                                    <TextBlock Text="40%" Style="{StaticResource Micro}" FontSize="9.5" Margin="0,20,0,0"/>
-                                                    <TextBlock Text="20%" Style="{StaticResource Micro}" FontSize="9.5" Margin="0,20,0,0"/>
-                                                </StackPanel>
 
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"
                                                         CornerRadius="7" Background="#1B1A19" BorderBrush="#302D2C"
@@ -514,28 +537,38 @@
                                             </StackPanel>
 
                                             <Grid Margin="0,0,0,9">
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Text="Windows" Style="{StaticResource Micro}"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionWindows" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="12"
-                                                           TextTrimming="CharacterEllipsis"/>
+                                                           Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
                                             </Grid>
                                             <Grid Margin="0,0,0,9">
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Hardware" Style="{StaticResource Micro}"/>
-                                                <TextBlock Grid.Column="1" x:Name="SessionHardware" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="12"
-                                                           TextTrimming="CharacterEllipsis"/>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="CPU" Style="{StaticResource Micro}"/>
+                                                <TextBlock Grid.Column="1" x:Name="SessionCpu" Text="Detecting…"
+                                                           Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
                                             </Grid>
                                             <Grid Margin="0,0,0,9">
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="GPU" Style="{StaticResource Micro}"/>
+                                                <TextBlock Grid.Column="1" x:Name="SessionGpu" Text="Detecting…"
+                                                           Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,9">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Memory" Style="{StaticResource Micro}"/>
+                                                <TextBlock Grid.Column="1" x:Name="SessionMemory" Text="Detecting…"
+                                                           Style="{StaticResource Body}" FontSize="12"/>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,9">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Text="User" Style="{StaticResource Micro}"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionUser" Text="—"
                                                            Style="{StaticResource Body}" FontSize="12"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </Grid>
                                             <Grid>
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                                 <TextBlock Text="Policy" Style="{StaticResource Micro}"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionDomain" Text="—"
                                                            Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
