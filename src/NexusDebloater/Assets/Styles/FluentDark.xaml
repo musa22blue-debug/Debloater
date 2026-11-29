@@ -2,11 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <SolidColorBrush x:Key="App.Background"     Color="#E60C0B0A"/>
-    <SolidColorBrush x:Key="Card.Background"    Color="#171615"/>
-    <SolidColorBrush x:Key="Surface.Border"     Color="#2A2827"/>
+        <SolidColorBrush x:Key="Surface.Border"     Color="#2A2827"/>
     <SolidColorBrush x:Key="Surface.Hover"      Color="#201E1D"/>
-    <SolidColorBrush x:Key="Surface.Active"     Color="#2B2422"/>
-    <SolidColorBrush x:Key="Track.Background"   Color="#262423"/>
+        <SolidColorBrush x:Key="Track.Background"   Color="#262423"/>
     <SolidColorBrush x:Key="Text.Primary"       Color="#F6F5F4"/>
     <SolidColorBrush x:Key="Text.Secondary"     Color="#BDBAB8"/>
     <SolidColorBrush x:Key="Text.Muted"         Color="#878482"/>
@@ -43,11 +41,7 @@
     <DropShadowEffect x:Key="GoldGlowFx"   Color="#D99A22" BlurRadius="16" ShadowDepth="0" Opacity="0.50"/>
 
     <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/></Style>
-    <Style x:Key="H1" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="22"/><Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
-    </Style>
-    <Style x:Key="H2" TargetType="TextBlock">
+        <Style x:Key="H2" TargetType="TextBlock">
         <Setter Property="FontSize" Value="15.5"/><Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
     </Style>
@@ -110,52 +104,7 @@
         <Setter Property="BorderBrush" Value="#343130"/><Setter Property="BorderThickness" Value="1"/>
     </Style>
 
-    <Style x:Key="NavButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="#00000000"/>
-        <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Margin" Value="10,1"/>
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="8" Padding="11,9">
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="25"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{TemplateBinding Tag}" Style="{StaticResource Glyph}"
-                                           FontSize="14" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
-                                <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" VerticalAlignment="Center"
-                                           Foreground="{TemplateBinding Foreground}"/>
-                            </Grid>
-                        </Border>
-                        <Border x:Name="Bar" Width="3" Height="0" HorizontalAlignment="Left" CornerRadius="2"
-                                Background="{StaticResource Accent.Brush}" Opacity="0"/>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Surface.Hover}"/>
-                            <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
-                            <Trigger.EnterActions>
-                                <BeginStoryboard><Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Height" To="16" Duration="0:0:0.16"/>
-                                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.16"/>
-                                </Storyboard></BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard><Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Height" To="0" Duration="0:0:0.14"/>
-                                    <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
-                                </Storyboard></BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="16,8"/>
@@ -328,18 +277,7 @@
         <Setter Property="FontSize" Value="10.5"/><Setter Property="Foreground" Value="{StaticResource Text.Muted}"/>
     </Style>
 
-    <Style x:Key="NavChip" TargetType="Border">
-        <Setter Property="MinWidth" Value="24"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Background" Value="#232120"/>
-        <Setter Property="Padding" Value="6,2"/>
-        <Setter Property="Margin" Value="0,0,16,0"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="IsHitTestVisible" Value="False"/>
-    </Style>
-
-    <Style x:Key="StatPill" TargetType="Border">
+        <Style x:Key="StatPill" TargetType="Border">
         <Setter Property="CornerRadius" Value="7"/>
         <Setter Property="Background" Value="#141312"/>
         <Setter Property="BorderBrush" Value="#2E2B2A"/>

@@ -107,24 +107,32 @@
             </Setter>
         </Style>
 
-        <!-- A 6px scrollbar instead of the stock 17px chunky one. -->
         <Style TargetType="ScrollBar">
-            <Setter Property="Width" Value="6"/>
+            <Setter Property="Width" Value="7"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ScrollBar">
-                        <Grid Background="Transparent" Width="6">
+                        <Grid Background="Transparent" Width="7">
+                            <Border x:Name="TrackBg" CornerRadius="3" Margin="2,2" Background="#0DFFFFFF"/>
                             <Track x:Name="PART_Track" IsDirectionReversed="True">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0"
                                                   Focusable="False" IsTabStop="False"/>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
-                                    <Thumb Width="6">
+                                    <Thumb Width="7">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border Background="#2EFFFFFF" CornerRadius="2" Margin="1,0"/>
+                                                <Border x:Name="ThumbBg" Background="#3AFFFFFF" CornerRadius="2.5" Margin="2,0"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBg" Property="Background" Value="#6EFFFFFF"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBg" Property="Background" Value="#8CFFFFFF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -135,6 +143,11 @@
                                 </Track.IncreaseRepeatButton>
                             </Track>
                         </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TrackBg" Property="Background" Value="#16FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -255,18 +268,18 @@
                                     <TextBlock Text="GENERAL" Style="{StaticResource Eyebrow}" Margin="20,12,20,8"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE80F;" Content="Home" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE777;" Content="System Restore" Click="Nav_Click"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE8F1;" Content="Resources" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D2;" Content="Resources" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
 
                                     <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D9;" Content="General" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D5;" Content="General" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE968;" Content="Networking" Click="Nav_Click"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7E8;" Content="Advanced" Click="Nav_Click"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE71D;" Content="Services" Click="Nav_Click"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xECA5;" Content="App Optimizer" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9E9;" Content="Advanced" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9F3;" Content="Services" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE71D;" Content="App Optimizer" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7FC;" Content="Game Profiles" Click="Nav_Click"/>
-                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE964;" Content="BIOS" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE770;" Content="BIOS" Click="Nav_Click"/>
 
                                     <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74E;" Content="Storage Cleaner" Click="Nav_Click"/>
@@ -309,7 +322,7 @@
                 </Border>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="26,22,26,26">
-                    <Grid x:Name="PageHost" Opacity="0">
+                    <Grid x:Name="PageHost">
 
                         <!-- ======================= HOME ======================= -->
                         <StackPanel x:Name="Page_Home">
@@ -661,7 +674,7 @@
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
                                                 <Border Style="{StaticResource IconTile}">
-                                                    <TextBlock Text="&#xE7FC;" Style="{StaticResource Glyph}" FontSize="14"
+                                                    <TextBlock Text="&#xE910;" Style="{StaticResource Glyph}" FontSize="14"
                                                                Foreground="{StaticResource Text.Secondary}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
@@ -784,7 +797,7 @@
                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Border Style="{StaticResource IconTile}">
-                                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="14"
+                                        <TextBlock Text="&#xE9F9;" Style="{StaticResource Glyph}" FontSize="14"
                                                    Foreground="#F5C451" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">

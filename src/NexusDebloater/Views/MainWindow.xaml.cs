@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -47,6 +49,18 @@ public partial class MainWindow : Window
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += OnTick;
 
+        RestoreGeometry();
+        Closed += (_, _) => SaveGeometry();
+
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                Rescan_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+        };
+
         Loaded += OnLoaded;
         SizeChanged += (_, _) => DrawChart();
         Closed += (_, _) =>
@@ -70,6 +84,48 @@ public partial class MainWindow : Window
         await ScanAsync();
 
         _timer.Start();
+    }
+
+    // --------------------------------------------------------------- geometry --
+
+    private static string GeometryFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater", "window.txt");
+
+    private void RestoreGeometry()
+    {
+        try
+        {
+            if (!File.Exists(GeometryFile)) return;
+            var parts = File.ReadAllText(GeometryFile).Split(',');
+            if (parts.Length != 4) return;
+
+            if (!double.TryParse(parts[0], out var w) || !double.TryParse(parts[1], out var h) ||
+                !double.TryParse(parts[2], out var l) || !double.TryParse(parts[3], out var t)) return;
+            if (w < MinWidth || h < MinHeight) return;
+            if (l + w < 80 || t + h < 80) return;
+            if (l > SystemParameters.VirtualScreenWidth - 80 || t > SystemParameters.VirtualScreenHeight - 80) return;
+
+            Width = w; Height = h; Left = l; Top = t;
+        }
+        catch
+        {
+            // A corrupt geometry file must never block startup.
+        }
+    }
+
+    private void SaveGeometry()
+    {
+        try
+        {
+            var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            if (bounds.Width < MinWidth) return;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(GeometryFile)!);
+            File.WriteAllText(GeometryFile, $"{bounds.Width},{bounds.Height},{bounds.Left},{bounds.Top}");
+        }
+        catch
+        {
+        }
     }
 
     // --------------------------------------------------------------- identity --
@@ -488,11 +544,6 @@ public partial class MainWindow : Window
             OtherDesc.Text = Describe(title);
         }
 
-        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
-        {
-            EasingFunction = EaseOut
-        });
-
         SlideIn(isHome ? Page_Home : isReview ? Page_Review : Page_Other);
 
         if (isHome) Dispatcher.BeginInvoke(new Action(DrawChart), DispatcherPriority.Loaded);
@@ -524,11 +575,20 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Fades and lifts the incoming page. The host keeps its own opacity: fading
+    /// the host from zero was what flashed black between tabs.
+    /// </summary>
     private static void SlideIn(FrameworkElement page)
     {
         var offset = new TranslateTransform(0, 12);
         page.RenderTransform = offset;
-        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(260))
+        page.Opacity = 1;
+        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+        {
+            EasingFunction = EaseOut, FillBehavior = FillBehavior.Stop
+        });
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(260))
         {
             EasingFunction = EaseOut
         });
