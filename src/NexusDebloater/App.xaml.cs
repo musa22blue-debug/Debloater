@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Windows;
 using NexusDebloater.Services.Detection;
 using NexusDebloater.Views;
@@ -10,11 +11,21 @@ namespace NexusDebloater;
 public partial class App : Application
 {
     private static readonly string LogPath = BuildLogPath();
+    private Mutex? _instanceLock;
     private MainWindow? _mainWin;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        _instanceLock = new Mutex(true, @"Local\NexusDebloater.SingleInstance", out var firstInstance);
+        if (!firstInstance)
+        {
+            MessageBox.Show("Nexus Tweaking Utility is already running.", "Already running",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
 
         try { if (File.Exists(LogPath)) File.Delete(LogPath); } catch { }
         Trace("=== STARTUP ===");

@@ -11,7 +11,10 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using NexusDebloater.Controls;
 using NexusDebloater.Models;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Catalog;
+using NexusDebloater.Services.Planning;
+using NexusDebloater.Services.Reporting;
 using NexusDebloater.Services.Detection;
 
 namespace NexusDebloater.Views;
@@ -35,6 +38,15 @@ public partial class MainWindow : Window
     private bool _chipSync;
     private bool _scanning;
 
+    private readonly HardwareSensors _sensors = new();
+    private TrayHost? _tray;
+    private SystemSpecs? _specs;
+    private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
+    private DebloatPlan? _plan;
+    private int _score;
+    private string _grade = "-";
+    private bool _loadingDebloat;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -49,14 +61,37 @@ public partial class MainWindow : Window
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += OnTick;
 
+        _tray = new TrayHost(
+            () => Dispatcher.Invoke(() => { Show(); WindowState = WindowState.Normal; Activate(); }),
+            () => Dispatcher.Invoke(() => Rescan_Click(this, new RoutedEventArgs())),
+            () => Dispatcher.Invoke(Close));
+
         RestoreGeometry();
         Closed += (_, _) => SaveGeometry();
 
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control)
+            if (Keyboard.Modifiers == ModifierKeys.Control)
             {
-                Rescan_Click(this, new RoutedEventArgs());
+                if (e.Key == Key.R)
+                {
+                    Rescan_Click(this, new RoutedEventArgs());
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.K)
+                {
+                    ToggleNavFilter();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.E)
+                {
+                    ExportReport_Click(this, new RoutedEventArgs());
+                    e.Handled = true;
+                }
+            }
+            else if (e.Key == Key.Escape && NavFilterHost.Visibility == Visibility.Visible)
+            {
+                ToggleNavFilter();
                 e.Handled = true;
             }
         };
@@ -68,16 +103,22 @@ public partial class MainWindow : Window
             _timer.Stop();
             _metrics.Dispose();
             _gpu.Dispose();
+            _sensors.Dispose();
+            _tray?.Dispose();
         };
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         ApplyIdentity();
-        ShowPage("Home", FindNavButton("Home"));
+
+        var remembered = AppState.Read("page");
+        var startPage = string.IsNullOrWhiteSpace(remembered) ? "Home" : remembered;
+        ShowPage(startPage, FindNavButton(startPage));
         AnimateEntrance();
 
         _metrics.Open();
+        _ = Task.Run(() => { _sensors.Open(); _sensors.Sample(); });
         UpdateMetrics();
         DrawChart();
 
@@ -167,6 +208,7 @@ public partial class MainWindow : Window
         try
         {
             var specs = await Task.Run(SystemDetector.Detect);
+            _specs = specs;
             ApplySpecs(specs);
         }
         catch (Exception ex)
@@ -305,6 +347,8 @@ public partial class MainWindow : Window
 
         score = Math.Clamp(score, 0, 1000);
 
+        _score = score;
+        _grade = Grade(score);
         ScoreValue.Text = score.ToString("N0");
         AnimateValue(ScoreBar, score);
         ScoreGrade.Text = Grade(score);
@@ -338,6 +382,7 @@ public partial class MainWindow : Window
     {
         _metrics.Sample();
         _gpu.Sample();
+        _sensors.Sample();
 
         UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
         if (!double.IsNaN(_metrics.CpuLoad))
@@ -345,6 +390,8 @@ public partial class MainWindow : Window
             CpuText.Text = $"{_metrics.CpuLoad:F0}%";
             PushCpu(_metrics.CpuLoad);
         }
+
+        CpuSub.Text = _sensors.CpuTempC is double cpuTemp ? $"CPU usage \u00b7 {cpuTemp:F0}\u00b0C" : "CPU usage";
 
         if (double.IsNaN(_metrics.RamUsedPercent))
         {
@@ -414,7 +461,11 @@ public partial class MainWindow : Window
         if (ChartValue is null) return;
 
         var reading = _showGpu ? _gpu.Utilization : _metrics.CpuLoad;
-        ChartValue.Text = double.IsNaN(reading) ? "n/a" : $"{reading:F0}%";
+        var temp = _showGpu ? _sensors.GpuTempC : _sensors.CpuTempC;
+
+        ChartValue.Text = double.IsNaN(reading)
+            ? "n/a"
+            : temp is double t ? $"{reading:F0}% \u00b7 {t:F0}\u00b0C" : $"{reading:F0}%";
     }
 
     private void DrawChart()
@@ -532,21 +583,29 @@ public partial class MainWindow : Window
 
         var isHome = title == "Home";
         var isReview = title == "Review";
+        var isDebloat = title == "Debloating";
+        var isStartup = title == "Startup";
+        var isOther = !isHome && !isReview && !isDebloat && !isStartup;
 
         Page_Home.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         Page_Review.Visibility = isReview ? Visibility.Visible : Visibility.Collapsed;
-        Page_Other.Visibility = isHome || isReview ? Visibility.Collapsed : Visibility.Visible;
+        Page_Debloat.Visibility = isDebloat ? Visibility.Visible : Visibility.Collapsed;
+        Page_Startup.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
+        Page_Other.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!isHome && !isReview)
+        if (isOther)
         {
             OtherTitle.Text = title;
             OtherGlyph.Text = navButton is NavRow nav ? nav.Icon : "\uE713";
             OtherDesc.Text = Describe(title);
         }
 
-        SlideIn(isHome ? Page_Home : isReview ? Page_Review : Page_Other);
+        AppState.Write("page", title);
+        SlideIn(isHome ? Page_Home : isReview ? Page_Review : isDebloat ? Page_Debloat : isStartup ? Page_Startup : Page_Other);
 
         if (isHome) Dispatcher.BeginInvoke(new Action(DrawChart), DispatcherPriority.Loaded);
+        if (isStartup) _ = LoadStartupAsync();
+        if (isDebloat) _ = LoadDebloatAsync();
     }
 
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
@@ -664,6 +723,169 @@ public partial class MainWindow : Window
 
     private void Maximize_Click(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    // ----------------------------------------------------------- nav filter --
+
+    private void ToggleNavFilter()
+    {
+        var showing = NavFilterHost.Visibility != Visibility.Visible;
+        NavFilterHost.Visibility = showing ? Visibility.Visible : Visibility.Collapsed;
+
+        if (showing)
+        {
+            NavFilter.Text = string.Empty;
+            NavFilter.Focus();
+        }
+        else
+        {
+            NavFilter.Text = string.Empty;
+            FilterNav(string.Empty);
+            NavList.Focus();
+        }
+    }
+
+    private void NavFilter_TextChanged(object sender, TextChangedEventArgs e) => FilterNav(NavFilter.Text);
+
+    private void FilterNav(string query)
+    {
+        foreach (var button in EnumerateButtons(NavList))
+        {
+            if (button is not NavRow row) continue;
+            var label = row.Content?.ToString() ?? string.Empty;
+            row.Visibility = string.IsNullOrWhiteSpace(query) ||
+                             label.Contains(query, StringComparison.OrdinalIgnoreCase)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+    }
+
+    // --------------------------------------------------------------- startup --
+
+    private async Task LoadStartupAsync()
+    {
+        if (StartupSubtitle is null) return;
+        StartupSubtitle.Text = "Reading startup entries...";
+
+        try
+        {
+            _startup = await Task.Run(StartupInventory.Read);
+            StartupList.ItemsSource = _startup;
+            StartupEmpty.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            var disabled = _startup.Count(e => !e.Enabled);
+            var broken = _startup.Count(e => !e.TargetExists);
+            StartupSubtitle.Text = $"{_startup.Count:N0} entries \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target";
+        }
+        catch (Exception ex)
+        {
+            StartupSubtitle.Text = "Startup inventory unavailable: " + ex.Message;
+            StartupEmpty.Visibility = Visibility.Visible;
+        }
+    }
+
+    private async void RefreshStartup_Click(object sender, RoutedEventArgs e) => await LoadStartupAsync();
+
+    // --------------------------------------------------------------- debloat --
+
+    private async Task LoadDebloatAsync()
+    {
+        if (_loadingDebloat || DebloatSubtitle is null) return;
+        _loadingDebloat = true;
+        DebloatSubtitle.Text = "Scanning installed packages...";
+
+        try
+        {
+            _plan = await Task.Run(DebloatPlanner.Build);
+
+            if (_plan.Error is not null)
+            {
+                DebloatSubtitle.Text = _plan.Error;
+                DebloatList.ItemsSource = null;
+                DebloatEmpty.Text = _plan.Error;
+                DebloatEmpty.Visibility = Visibility.Visible;
+                return;
+            }
+
+            DebloatList.ItemsSource = _plan.Matches;
+            DebloatCatalogue.Text = _plan.CatalogueSize.ToString("N0");
+            DebloatMatches.Text = _plan.Matches.Count.ToString("N0");
+            DebloatRecommended.Text = _plan.Matches.Count(m => m.SelectedByDefault).ToString("N0");
+            DebloatEmpty.Visibility = _plan.Matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            DebloatSubtitle.Text = $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only";
+        }
+        catch (Exception ex)
+        {
+            DebloatSubtitle.Text = "Package scan failed: " + ex.Message;
+        }
+        finally
+        {
+            _loadingDebloat = false;
+        }
+    }
+
+    private async void RefreshDebloat_Click(object sender, RoutedEventArgs e) => await LoadDebloatAsync();
+
+    // ---------------------------------------------------------------- export --
+
+    private void ExportReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export system report",
+                FileName = $"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}",
+                Filter = "HTML report (*.html)|*.html|Markdown (*.md)|*.md",
+                DefaultExt = ".html",
+                AddExtension = true
+            };
+
+            if (dialog.ShowDialog(this) != true) return;
+
+            var snapshot = BuildSnapshot();
+            var isMarkdown = Path.GetExtension(dialog.FileName).Equals(".md", StringComparison.OrdinalIgnoreCase);
+            var content = isMarkdown ? ReportExporter.ToMarkdown(snapshot) : ReportExporter.ToHtml(snapshot);
+
+            File.WriteAllText(dialog.FileName, content, new System.Text.UTF8Encoding(false));
+            ShowToast(isMarkdown ? "Markdown report exported" : "HTML report exported - opens in Chrome");
+
+            if (!isMarkdown)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Export failed: " + ex.Message);
+        }
+    }
+
+    private ReportSnapshot BuildSnapshot()
+    {
+        var specs = _specs;
+        return new ReportSnapshot(
+            DateTime.Now,
+            Environment.MachineName,
+            specs is null ? "Unknown" : TrimEdition(specs.WindowsEdition) + (specs.BuildNumber > 0 ? $", build {specs.BuildNumber}" : ""),
+            specs?.CpuName ?? "Unknown",
+            specs?.GpuName ?? "Unknown",
+            specs?.RamTotalGb ?? "Unknown",
+            _score,
+            _grade,
+            Fix(_metrics.CpuLoad),
+            Fix(_gpu.Utilization),
+            _sensors.CpuTempC,
+            _sensors.GpuTempC,
+            Fix(_metrics.RamUsedPercent),
+            Fix(_metrics.DiskUsedPercent),
+            specs?.StorageSummary ?? "-",
+            specs?.RunningServiceCount ?? -1,
+            specs?.InstalledAppCount ?? -1,
+            _startup.Count,
+            _startup,
+            _plan?.Matches ?? Array.Empty<DebloatCandidate>(),
+            _plan?.CatalogueSize ?? 0);
+    }
+
+    private static double? Fix(double value) => double.IsNaN(value) ? null : value;
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

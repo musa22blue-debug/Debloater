@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:NexusDebloater.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Nexus Tweaking Utility" Height="900" Width="1440" MinHeight="760" MinWidth="1180"
+        Title="Nexus Tweaking Utility" Icon="/Assets/nexus.ico" Height="900" Width="1440" MinHeight="760" MinWidth="1180"
         WindowStartupLocation="CenterScreen" Background="{StaticResource App.Background}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
         SnapsToDevicePixels="True">
@@ -152,6 +152,72 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <DataTemplate x:Key="StartupRow">
+            <Border Padding="0,9" BorderBrush="#1F1C1B" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="84"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Text.Primary}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Command}" FontSize="10.5" Foreground="#6E6866"
+                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5" Foreground="#6E6866"
+                               VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <Border Grid.Column="2" CornerRadius="5" Padding="7,2" HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#16281F"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                        <Setter Property="Background" Value="#201D1C"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="ENABLED"/>
+                                    <Setter Property="Foreground" Value="#4FBF92"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                            <Setter Property="Text" Value="DISABLED"/>
+                                            <Setter Property="Foreground" Value="#8B8583"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="DebloatRow">
+            <Border Padding="0,9" BorderBrush="#1F1C1B" BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Text.Primary}"/>
+                        <TextBlock Text="{Binding AppId}" FontSize="10.5" Foreground="#6E6866" Margin="0,2,0,0"
+                                   FontFamily="Cascadia Mono, Consolas"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" CornerRadius="5" Padding="7,2" VerticalAlignment="Center" Background="#1E1C1B">
+                        <TextBlock Text="{Binding Recommendation}" FontSize="9" Foreground="#C0A87A"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
     </Window.Resources>
 
 
@@ -261,7 +327,28 @@
                         </Border>
 
                                                 <Grid>
-                            <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto"
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border x:Name="NavFilterHost" Grid.Row="0" Margin="10,6,10,2" Padding="10,5" CornerRadius="8"
+                    Background="#141312" BorderBrush="#2E2B2A" BorderThickness="1" Visibility="Collapsed"
+                    Panel.ZIndex="3">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
+                               Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                    <TextBox x:Name="NavFilter" Grid.Column="1" Margin="9,0,6,0" Background="Transparent"
+                             BorderThickness="0" Foreground="{StaticResource Text.Primary}"
+                             CaretBrush="{StaticResource Accent.Brush}" FontSize="12.5"
+                             TextChanged="NavFilter_TextChanged"/>
+                    <TextBlock Grid.Column="2" Text="ESC" Style="{StaticResource Micro}" FontSize="8.5"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+                            <ScrollViewer x:Name="NavScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled" Focusable="False"
                                           Padding="0,2,0,8">
                                 <StackPanel x:Name="NavList" Margin="0,2,0,0">
@@ -274,6 +361,7 @@
                                     <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D5;" Content="General" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
+                                    <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7E8;" Content="Startup" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE968;" Content="Networking" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9E9;" Content="Advanced" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9F3;" Content="Services" Click="Nav_Click"/>
@@ -288,7 +376,7 @@
                                 </StackPanel>
                             </ScrollViewer>
 
-                            <Border VerticalAlignment="Top" Height="18" IsHitTestVisible="False">
+                            <Border Grid.Row="1" VerticalAlignment="Top" Height="18" IsHitTestVisible="False">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                         <GradientStop Color="#F20F0E0D" Offset="0"/>
@@ -296,7 +384,7 @@
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
-                            <Border VerticalAlignment="Bottom" Height="18" IsHitTestVisible="False">
+                            <Border Grid.Row="1" VerticalAlignment="Bottom" Height="18" IsHitTestVisible="False">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                         <GradientStop Color="#000F0E0D" Offset="0"/>
@@ -334,6 +422,7 @@
                                                Style="{StaticResource Caption}" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Report" Style="{StaticResource GhostButton}" Margin="0,0,10,0" Click="ExportReport_Click"/>
                                     <Button Content="What's New" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
                                             Click="WhatsNew_Click"/>
                                     <Button Content="Rescan" Style="{StaticResource PrimaryButtonStyle}" Click="Rescan_Click"/>
@@ -811,6 +900,84 @@
                         </StackPanel>
 
                         <!-- ======================= PLACEHOLDER ======================= -->
+                        <!-- ======================= STARTUP ======================= -->
+                        <StackPanel x:Name="Page_Startup" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Startup" Style="{StaticResource H0}"/>
+                                    <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..." Style="{StaticResource Caption}"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Refresh" Style="{StaticResource GhostButton}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Click="RefreshStartup_Click"/>
+                            </Grid>
+
+                            <Border Style="{StaticResource CardBorder}" Padding="18,4,18,12">
+                                <StackPanel>
+                                    <Grid Margin="0,10,0,2">
+                                        <TextBlock Text="ENTRY" Style="{StaticResource Eyebrow}"/>
+                                        <TextBlock Text="LOCATION" Style="{StaticResource Eyebrow}" HorizontalAlignment="Right"
+                                                   Margin="0,0,96,0"/>
+                                    </Grid>
+                                    <ItemsControl x:Name="StartupList" ItemTemplate="{StaticResource StartupRow}"/>
+                                    <TextBlock x:Name="StartupEmpty" Text="No startup entries found." Style="{StaticResource Caption}"
+                                               Margin="0,14,0,4" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Micro}" FontSize="10.5" Margin="2,12,0,0" TextWrapping="Wrap"
+                                       Text="Broken entries are listed first. Windows exposes no per-entry boot cost without a boot trace, so this page ranks what it can prove instead of inventing an impact score."/>
+                        </StackPanel>
+
+                        <!-- ======================= DEBLOAT ======================= -->
+                        <StackPanel x:Name="Page_Debloat" Visibility="Collapsed">
+                            <Grid Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Debloating" Style="{StaticResource H0}"/>
+                                    <TextBlock x:Name="DebloatSubtitle" Text="Scanning installed packages..." Style="{StaticResource Caption}"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Rescan packages" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
+                                            Click="RefreshDebloat_Click"/>
+                                    <Button Content="Export report" Style="{StaticResource GoldButtonStyle}"
+                                            Click="ExportReport_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <UniformGrid Columns="3" Margin="0,0,0,14">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="CATALOGUE" Style="{StaticResource Micro}"/>
+                                        <TextBlock x:Name="DebloatCatalogue" Text="-" Style="{StaticResource Metric}" FontSize="26"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="4,0" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="INSTALLED MATCHES" Style="{StaticResource Micro}"/>
+                                        <TextBlock x:Name="DebloatMatches" Text="-" Style="{StaticResource Metric}" FontSize="26"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="SELECTED BY DEFAULT" Style="{StaticResource Micro}"/>
+                                        <TextBlock x:Name="DebloatRecommended" Text="-" Style="{StaticResource Metric}" FontSize="26"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Border Style="{StaticResource CardBorder}" Padding="18,4,18,12">
+                                <StackPanel>
+                                    <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource DebloatRow}"/>
+                                    <TextBlock x:Name="DebloatEmpty" Text="No installed apps match the catalogue." Style="{StaticResource Caption}"
+                                               Margin="0,14,0,4" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Micro}" FontSize="10.5" Margin="2,12,0,0" TextWrapping="Wrap"
+                                       Text="Preview only: this page matches the bundled Win11Debloat catalogue against your installed packages and never removes anything. Export the report to take the list with you."/>
+                        </StackPanel>
+
                         <StackPanel x:Name="Page_Other" Visibility="Collapsed">
                             <TextBlock x:Name="OtherTitle" Style="{StaticResource H0}" Margin="0,0,0,5"/>
                             <TextBlock Text="This section has no engine behind it yet" Style="{StaticResource Caption}"

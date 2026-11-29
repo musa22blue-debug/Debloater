@@ -8,13 +8,20 @@
     <RootNamespace>NexusDebloater</RootNamespace>
     <AssemblyName>NexusDebloater</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.2.0-phase2</Version>
+    <Version>0.3.0</Version>
     <Authors>NexusDebloater</Authors>
+    <ApplicationIcon>Assets\nexus.ico</ApplicationIcon>
     <Description>NEXUS DEBLOATER - modern Windows debloater front-end over Win11Debloat.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="System.Management" Version="9.0.0" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.4" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Assets\nexus.ico" />
+    <Resource Include="Assets\nexus.ico" />
   </ItemGroup>
 </Project>
