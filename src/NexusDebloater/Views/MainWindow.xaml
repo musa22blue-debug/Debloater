@@ -808,6 +808,12 @@
                                                 <TextBlock Grid.Column="1" x:Name="SessionDomain" Text="—"
                                                            Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
                                             </Grid>
+                                            <Grid Margin="0,9,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Licence" Style="{StaticResource Micro}"/>
+                                                <TextBlock Grid.Column="1" x:Name="SessionLicence" Text="—"
+                                                           Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap"/>
+                                            </Grid>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>

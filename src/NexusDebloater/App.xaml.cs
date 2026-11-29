@@ -2,8 +2,10 @@
 using System.IO;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using NexusDebloater.Services.Detection;
+using NexusDebloater.Services.Licensing;
 using NexusDebloater.Views;
 
 namespace NexusDebloater;
@@ -38,6 +40,8 @@ public partial class App : Application
             Shutdown();
         };
 
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
             Trace(Dump("APPDOMAIN", args.ExceptionObject as Exception ?? new Exception("unknown")));
 
@@ -51,16 +55,59 @@ public partial class App : Application
             return;
         }
 
+        _ = BootAsync();
+    }
+
+    /// <summary>
+    /// Splash -> licence gate -> dashboard. Deliberately explicit about ordering so a
+    /// cancelled activation never leaves a half-built window behind.
+    /// </summary>
+    private async Task BootAsync()
+    {
+        SplashWindow? splash = null;
+        try
+        {
+            splash = new SplashWindow();
+            splash.Show();
+            await Task.Delay(220);
+        }
+        catch (Exception ex)
+        {
+            Trace(Dump("SPLASH", ex));
+        }
+
+        splash?.SetStatus("Checking licence");
+        await Task.Delay(160);
+
+        if (!LicenseService.IsActivated())
+        {
+            try { splash?.Close(); } catch { }
+
+            var activation = new ActivationWindow();
+            if (activation.ShowDialog() != true)
+            {
+                Shutdown();
+                return;
+            }
+        }
+
+        splash?.SetStatus("Building the dashboard");
+
         try
         {
             _mainWin = new MainWindow();
             Trace("MainWindow constructed");
             _mainWin.Show();
+            MainWindow = _mainWin;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            splash?.FadeOutAndClose();
             Trace("Show() OK");
         }
         catch (Exception ex)
         {
             Trace(Dump("CONSTRUCTION", ex));
+            try { splash?.Close(); } catch { }
+
             MessageBox.Show($"{ex.Message}\n\nDetails: {LogPath}", "Startup error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();

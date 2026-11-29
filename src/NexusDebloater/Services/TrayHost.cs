@@ -12,7 +12,7 @@ public sealed class TrayHost : IDisposable
 {
     private readonly TaskbarIcon _icon;
 
-    public TrayHost(Action open, Action rescan, Action exit)
+    public TrayHost(Action open, Action rescan, Action exit, Action? deactivate = null)
     {
         _icon = new TaskbarIcon
         {
@@ -22,15 +22,22 @@ public sealed class TrayHost : IDisposable
         };
 
         _icon.TrayMouseDoubleClick += (_, _) => open();
-        _icon.ContextMenu = BuildMenu(open, rescan, exit);
+        _icon.ContextMenu = BuildMenu(open, rescan, exit, deactivate);
     }
 
-    private static ContextMenu BuildMenu(Action open, Action rescan, Action exit)
+    private static ContextMenu BuildMenu(Action open, Action rescan, Action exit, Action? deactivate)
     {
         var menu = new ContextMenu();
         menu.Items.Add(Item("Open dashboard", open));
         menu.Items.Add(Item("Rescan now", rescan));
         menu.Items.Add(new Separator());
+
+        if (deactivate is not null)
+        {
+            menu.Items.Add(Item("Deactivate this device", deactivate));
+            menu.Items.Add(new Separator());
+        }
+
         menu.Items.Add(Item("Exit", exit));
         return menu;
     }

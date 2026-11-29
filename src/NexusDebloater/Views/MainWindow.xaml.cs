@@ -13,6 +13,7 @@ using NexusDebloater.Controls;
 using NexusDebloater.Models;
 using NexusDebloater.Services;
 using NexusDebloater.Services.Catalog;
+using NexusDebloater.Services.Licensing;
 using NexusDebloater.Services.Planning;
 using NexusDebloater.Services.Reporting;
 using NexusDebloater.Services.Detection;
@@ -64,7 +65,12 @@ public partial class MainWindow : Window
         _tray = new TrayHost(
             () => Dispatcher.Invoke(() => { Show(); WindowState = WindowState.Normal; Activate(); }),
             () => Dispatcher.Invoke(() => Rescan_Click(this, new RoutedEventArgs())),
-            () => Dispatcher.Invoke(Close));
+            () => Dispatcher.Invoke(Close),
+            () => Dispatcher.Invoke(() =>
+            {
+                LicenseService.Deactivate();
+                ShowToast("Licence removed from this device - restart to activate again");
+            }));
 
         RestoreGeometry();
         Closed += (_, _) => SaveGeometry();
@@ -181,6 +187,13 @@ public partial class MainWindow : Window
         UserInitialText.Text = string.IsNullOrEmpty(user) ? "N" : user[..1].ToUpperInvariant();
         SessionUser.Text = $"{user} ({(elevated ? "elevated" : "not elevated")})";
         SessionDomain.Text = "Checking...";
+
+        var key = LicenseService.ActivatedKey();
+        SessionLicence.Text = string.IsNullOrWhiteSpace(key)
+            ? "Not activated on this device"
+            : $"Activated \u00b7 {key[..5]}-\u00b7\u00b7\u00b7\u00b7\u00b7-{key[^5..]}";
+        SessionLicence.Foreground = (System.Windows.Media.Brush)(TryFindResource(
+            string.IsNullOrWhiteSpace(key) ? "Text.Muted" : "Text.Secondary") ?? System.Windows.Media.Brushes.Gray);
     }
 
     private static bool IsElevated()
