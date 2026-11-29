@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -18,18 +19,28 @@ public partial class MainWindow : Window
     private const int HistoryLength = 60;
 
     private readonly double[] _cpuHistory = new double[HistoryLength];
+    private readonly double[] _gpuHistory = new double[HistoryLength];
     private readonly DispatcherTimer _timer;
     private readonly LiveMetrics _metrics = new();
+    private readonly GpuMetrics _gpu = new();
+
     private DispatcherTimer? _toastTimer;
     private Button? _active;
-    private int _historyStart = HistoryLength;
+    private int _cpuStart = HistoryLength;
+    private int _gpuStart = HistoryLength;
     private int _catalogueCount = -1;
+    private bool _showGpu;
+    private bool _chipSync;
     private bool _scanning;
 
     public MainWindow()
     {
         InitializeComponent();
-        for (var i = 0; i < HistoryLength; i++) _cpuHistory[i] = double.NaN;
+        for (var i = 0; i < HistoryLength; i++)
+        {
+            _cpuHistory[i] = double.NaN;
+            _gpuHistory[i] = double.NaN;
+        }
 
         SourceInitialized += (_, _) => NativeBlur.Apply(this);
 
@@ -38,7 +49,12 @@ public partial class MainWindow : Window
 
         Loaded += OnLoaded;
         SizeChanged += (_, _) => DrawChart();
-        Closed += (_, _) => { _timer.Stop(); _metrics.Dispose(); };
+        Closed += (_, _) =>
+        {
+            _timer.Stop();
+            _metrics.Dispose();
+            _gpu.Dispose();
+        };
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -60,14 +76,12 @@ public partial class MainWindow : Window
     private void ApplyIdentity()
     {
         var elevated = IsElevated();
+        var user = Environment.UserName;
 
-        UserNameText.Text = Environment.UserName;
+        UserNameText.Text = user;
         UserRoleText.Text = elevated ? "Administrator" : "Standard user";
-        MachineNameText.Text = Environment.MachineName;
-
-        SessionUser.Text = Environment.UserName;
-        SessionRole.Text = elevated ? "Elevated (admin token)" : "Not elevated";
-        SessionMachine.Text = Environment.MachineName;
+        UserInitialText.Text = string.IsNullOrEmpty(user) ? "N" : user[..1].ToUpperInvariant();
+        SessionUser.Text = $"{user} ({(elevated ? "elevated" : "not elevated")})";
         SessionDomain.Text = "Checking...";
     }
 
@@ -91,7 +105,7 @@ public partial class MainWindow : Window
     {
         if (_scanning) return;
         _scanning = true;
-        ScanStatus.Text = "Scanning system...";
+        ScoreLastScan.Text = "scanning...";
 
         try
         {
@@ -100,7 +114,9 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ScanStatus.Text = "Scan failed: " + ex.Message;
+            ScoreLastScan.Text = "failed";
+            ScoreGrade.Text = "SCAN ERROR";
+            OtherDesc.Text = ex.Message;
         }
         finally
         {
@@ -110,28 +126,22 @@ public partial class MainWindow : Window
 
     private void ApplySpecs(SystemSpecs specs)
     {
-        SysEdition.Text = TrimEdition(specs.WindowsEdition);
-        SysVersion.Text = specs.BuildNumber > 0
-            ? $"Build {specs.BuildNumber} | {specs.Architecture}"
-            : specs.Architecture;
+        SessionWindows.Text = specs.BuildNumber > 0
+            ? $"{TrimEdition(specs.WindowsEdition)}, build {specs.BuildNumber}"
+            : TrimEdition(specs.WindowsEdition);
 
-        SysApps.Text = Count(specs.InstalledAppCount);
-        SysStartup.Text = Count(specs.StartupEntryCount);
-        SysServices.Text = Count(specs.RunningServiceCount);
-
-        SysCpu.Text = specs.CpuName;
-        SysCpu.ToolTip = $"{specs.CpuCores} cores / {specs.CpuThreads} threads";
-        SysGpu.Text = specs.GpuName;
-        SysGpu.ToolTip = specs.GpuName;
-        SysRam.Text = specs.RamTotalGb;
-        SysStorage.Text = specs.StorageSummary;
+        SessionHardware.Text = $"{specs.CpuName} | {specs.RamTotalGb} RAM";
+        SessionHardware.ToolTip = $"{specs.CpuName}\n{specs.GpuName}\n{specs.RamTotalGb} RAM\n{specs.StorageSummary}";
 
         SessionDomain.Text = specs.IsDomainJoined
             ? "Domain joined - group policy may override changes"
             : "Not domain joined";
 
-        ScanStatus.Text = $"Scanned {specs.ScannedAt:HH:mm:ss}";
+        ScoreLastScan.Text = $"{specs.ScannedAt:HH:mm}";
         ReviewSubtitle.Text = $"Measured on {Environment.MachineName} at {specs.ScannedAt:HH:mm}";
+
+        NavAppsCount.Text = specs.InstalledAppCount >= 0 ? specs.InstalledAppCount.ToString("N0") : "n/a";
+        NavServicesCount.Text = specs.RunningServiceCount >= 0 ? specs.RunningServiceCount.ToString("N0") : "n/a";
 
         ReviewApps.Text = specs.InstalledAppCount >= 0
             ? $"{specs.InstalledAppCount:N0} packages detected (Appx + winget)"
@@ -157,9 +167,96 @@ public partial class MainWindow : Window
         ReviewCatalogue.Text = _catalogueCount >= 0
             ? $"{_catalogueCount:N0} entries in the bundled Win11Debloat catalogue"
             : "Catalogue not found next to the app";
+        NavDebloatCount.Text = _catalogueCount >= 0 ? _catalogueCount.ToString("N0") : "n/a";
+
+        ComputeScore(specs);
     }
 
-    private static string Count(int value) => value >= 0 ? value.ToString("N0") : "n/a";
+    /// <summary>
+    /// Deliberately simple, documented heuristic: 1000 minus penalties for the
+    /// signals we can actually measure. It never invents data, only weights it.
+    /// </summary>
+    private void ComputeScore(SystemSpecs specs)
+    {
+        var score = 1000;
+        var areas = 0;
+
+        if (!double.IsNaN(_metrics.DiskUsedPercent))
+        {
+            var used = _metrics.DiskUsedPercent;
+            if (used > 90) { score -= 150; areas++; }
+            else if (used > 80) { score -= 80; areas++; }
+            else if (used > 70) { score -= 30; areas++; }
+
+            var free = Math.Clamp(100 - used, 0, 100);
+            HealthFreeText.Text = $"{free:F0}% free";
+            HealthFreeBar.Value = free;
+        }
+        else
+        {
+            HealthFreeText.Text = "n/a";
+            HealthFreeBar.Value = 0;
+        }
+
+        if (specs.StartupEntryCount >= 0)
+        {
+            var count = specs.StartupEntryCount;
+            if (count > 25) { score -= 120; areas++; }
+            else if (count > 15) { score -= 60; areas++; }
+            else if (count > 8) { score -= 20; areas++; }
+
+            HealthStartupText.Text = $"{count:N0} entries";
+            HealthStartupBar.Value = Math.Clamp(100 - count * 3d, 0, 100);
+        }
+        else
+        {
+            HealthStartupText.Text = "n/a";
+            HealthStartupBar.Value = 0;
+        }
+
+        if (specs.RunningServiceCount >= 0)
+        {
+            var count = specs.RunningServiceCount;
+            if (count > 300) { score -= 100; areas++; }
+            else if (count > 250) { score -= 50; areas++; }
+
+            HealthServicesText.Text = $"{count:N0} running";
+            HealthServicesBar.Value = count <= 150 ? 100 : Math.Clamp(100 - (count - 150) * 0.5, 0, 100);
+        }
+        else
+        {
+            HealthServicesText.Text = "n/a";
+            HealthServicesBar.Value = 0;
+        }
+
+        if (specs.InstalledAppCount >= 0)
+        {
+            var count = specs.InstalledAppCount;
+            if (count > 200) { score -= 60; areas++; }
+            else if (count > 120) { score -= 30; areas++; }
+
+            HealthAppsText.Text = $"{count:N0} installed";
+            HealthAppsBar.Value = count <= 80 ? 100 : Math.Clamp(100 - (count - 80) * 0.3, 0, 100);
+        }
+        else
+        {
+            HealthAppsText.Text = "n/a";
+            HealthAppsBar.Value = 0;
+        }
+
+        score = Math.Clamp(score, 0, 1000);
+
+        ScoreValue.Text = score.ToString("N0");
+        ScoreBar.Value = score;
+        ScoreGrade.Text = Grade(score);
+        ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
+        SidebarScoreText.Text = $"{score:N0} / 1,000";
+    }
+
+    private static string Grade(int score) => score >= 900 ? "APEX"
+        : score >= 780 ? "GOOD"
+        : score >= 620 ? "FAIR"
+        : "NEEDS WORK";
 
     private static string TrimEdition(string edition) =>
         string.IsNullOrWhiteSpace(edition) ? "Windows" : edition.Replace("Microsoft ", string.Empty).Trim();
@@ -171,22 +268,13 @@ public partial class MainWindow : Window
     private void UpdateMetrics()
     {
         _metrics.Sample();
+        _gpu.Sample();
 
-        var cpu = _metrics.CpuLoad;
-        if (double.IsNaN(cpu))
+        UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
+        if (!double.IsNaN(_metrics.CpuLoad))
         {
-            CpuRing.Value = 0;
-            CpuText.Text = "n/a";
-            CpuSub.Text = "CPU counter unavailable";
-            ChartValue.Text = "n/a";
-        }
-        else
-        {
-            CpuRing.Value = cpu;
-            CpuText.Text = $"{cpu:F0}%";
-            CpuSub.Text = "CPU usage";
-            ChartValue.Text = $"{cpu:F0}%";
-            PushCpu(cpu);
+            CpuText.Text = $"{_metrics.CpuLoad:F0}%";
+            PushCpu(_metrics.CpuLoad);
         }
 
         if (double.IsNaN(_metrics.RamUsedPercent))
@@ -199,7 +287,7 @@ public partial class MainWindow : Window
         {
             MemRing.Value = _metrics.RamUsedPercent;
             MemText.Text = $"{ToGb(_metrics.RamUsedBytes):F1}GB";
-            MemSub.Text = $"{ToGb(_metrics.RamUsedBytes):F1} / {ToGb(_metrics.RamTotalBytes):F1} GB used";
+            MemSub.Text = $"{ToGb(_metrics.RamUsedBytes):F1} / {ToGb(_metrics.RamTotalBytes):F1} GB";
         }
 
         if (double.IsNaN(_metrics.DiskUsedPercent))
@@ -215,7 +303,25 @@ public partial class MainWindow : Window
             DiskSub.Text = $"{ToGb((ulong)_metrics.DiskUsedBytes):F0} / {ToGb((ulong)_metrics.DiskTotalBytes):F0} GB used";
         }
 
+        if (!double.IsNaN(_gpu.Utilization)) PushGpu(_gpu.Utilization);
+
+        UpdateChartReadout();
         DrawChart();
+    }
+
+    private static void UpdateGauge(RingGauge ring, TextBlock value, TextBlock caption, double reading, string captionText)
+    {
+        if (double.IsNaN(reading))
+        {
+            ring.Value = 0;
+            value.Text = "n/a";
+            caption.Text = "unavailable";
+            return;
+        }
+
+        ring.Value = reading;
+        value.Text = $"{reading:F0}%";
+        caption.Text = captionText;
     }
 
     private static double ToGb(ulong bytes) => bytes / 1024d / 1024d / 1024d;
@@ -224,20 +330,38 @@ public partial class MainWindow : Window
     {
         Array.Copy(_cpuHistory, 1, _cpuHistory, 0, HistoryLength - 1);
         _cpuHistory[^1] = value;
-        if (_historyStart > 0) _historyStart--;
+        if (_cpuStart > 0) _cpuStart--;
+    }
+
+    private void PushGpu(double value)
+    {
+        Array.Copy(_gpuHistory, 1, _gpuHistory, 0, HistoryLength - 1);
+        _gpuHistory[^1] = value;
+        if (_gpuStart > 0) _gpuStart--;
+    }
+
+    private void UpdateChartReadout()
+    {
+        if (ChartValue is null) return;
+
+        var reading = _showGpu ? _gpu.Utilization : _metrics.CpuLoad;
+        ChartValue.Text = double.IsNaN(reading) ? "n/a" : $"{reading:F0}%";
     }
 
     private void DrawChart()
     {
+        if (ChartLine is null || ChartFill is null) return;
         if (ChartLine.Parent is not FrameworkElement host) return;
 
         double w = host.ActualWidth, h = host.ActualHeight;
         if (w < 20 || h < 20) return;
 
+        var data = _showGpu ? _gpuHistory : _cpuHistory;
+        var first = _showGpu ? _gpuStart : _cpuStart;
+
         var line = new PointCollection(HistoryLength);
         var fill = new PointCollection(HistoryLength + 2) { new Point(0, h) };
 
-        var first = _historyStart;
         var samples = HistoryLength - first;
         if (samples < 1)
         {
@@ -249,7 +373,7 @@ public partial class MainWindow : Window
         var span = Math.Max(1, HistoryLength - 1 - first);
         for (var i = first; i < HistoryLength; i++)
         {
-            var value = double.IsNaN(_cpuHistory[i]) ? 0 : Math.Clamp(_cpuHistory[i], 0, 100);
+            var value = double.IsNaN(data[i]) ? 0 : Math.Clamp(data[i], 0, 100);
             var point = new Point((i - first) / span * w, h - value / 100.0 * h);
             line.Add(point);
             fill.Add(point);
@@ -258,6 +382,28 @@ public partial class MainWindow : Window
         fill.Add(new Point(w, h));
         ChartLine.Points = line;
         ChartFill.Points = fill;
+    }
+
+    // ----------------------------------------------------------------- chips --
+
+    private void Chip_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_chipSync || ChipCpu is null || ChipGpu is null) return;
+        if (sender is not ToggleButton chip) return;
+
+        _chipSync = true;
+        try
+        {
+            _showGpu = ReferenceEquals(chip, ChipGpu);
+            ChipCpu.IsChecked = !_showGpu;
+            ChipGpu.IsChecked = _showGpu;
+            UpdateChartReadout();
+            DrawChart();
+        }
+        finally
+        {
+            _chipSync = false;
+        }
     }
 
     // ------------------------------------------------------------- navigation --
@@ -277,8 +423,11 @@ public partial class MainWindow : Window
     private async void Rescan_Click(object sender, RoutedEventArgs e)
     {
         await ScanAsync();
-        ShowToast($"Rescan complete - {SysApps.Text} packages, {SysServices.Text} services");
+        ShowToast($"Rescan complete - score {ScoreValue.Text}, {ScoreAreas.Text} areas to review");
     }
+
+    private void WhatsNew_Click(object sender, RoutedEventArgs e) =>
+        ShowToast("v0.2 - live CPU/RAM/disk, GPU engine counters, real system scan and catalogue");
 
     private void ShowPage(string title, Button? navButton)
     {
@@ -313,7 +462,7 @@ public partial class MainWindow : Window
             OtherDesc.Text = Describe(title);
         }
 
-        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(230))
+        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
@@ -323,9 +472,9 @@ public partial class MainWindow : Window
 
     private static string Describe(string title) => title switch
     {
-        "Debloating" => "The app catalogue is bundled and parsed (see Review), but no removal is wired yet. When the engine lands, this page will list every removable package with its recommendation.",
-        "Services" => "Service and scheduled-task tweaks will live here. The dashboard already reports how many services are running, so you can see the effect of a change.",
-        "Storage Cleaner" => "The Review page shows real used/free space on the system drive. Cleanup targets will be listed here once the engine is wired in.",
+        "Debloating" => "The Win11Debloat catalogue is bundled and parsed (see Review), but no removal is wired yet. When the engine lands, this page will list every removable package with its recommendation.",
+        "Services" => "Service and scheduled-task tweaks will live here. The dashboard already counts running services, so you can see the effect of a change.",
+        "Storage Cleaner" => "The Review page shows real used and free space on the system drive. Cleanup targets will be listed here once the engine is wired in.",
         "System Restore" => "Restore points and registry backups will be created and listed here. Nothing on this page changes your system today.",
         _ => "This section is a placeholder. Live data currently covers the dashboard, the system scan and the bundled debloat catalogue."
     };
@@ -366,7 +515,7 @@ public partial class MainWindow : Window
         });
 
         _toastTimer?.Stop();
-        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.6) };
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.8) };
         _toastTimer.Tick += (_, _) =>
         {
             _toastTimer?.Stop();
