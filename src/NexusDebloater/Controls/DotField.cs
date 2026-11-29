@@ -1,4 +1,3 @@
-﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -7,6 +6,10 @@ namespace NexusDebloater.Controls;
 
 public class DotField : FrameworkElement
 {
+    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
+        nameof(CornerRadius), typeof(double), typeof(DotField),
+        new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private static readonly Brush Tile;
 
     static DotField()
@@ -29,15 +32,28 @@ public class DotField : FrameworkElement
         Tile.Freeze();
     }
 
+    /// <summary>Matches the host card, so the dots never square off its corners.</summary>
+    public double CornerRadius
+    {
+        get => (double)GetValue(CornerRadiusProperty);
+        set => SetValue(CornerRadiusProperty, value);
+    }
+
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 4 || h < 4) return;
+
+        var radius = CornerRadius;
+        var rounded = radius > 0.5;
+        if (rounded) dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), radius, radius));
+
         var mask = new LinearGradientBrush(
             Color.FromArgb(0x00, 0, 0, 0), Color.FromArgb(0xB0, 0, 0, 0), 90);
-        var g = new GeometryGroup();
         dc.PushOpacityMask(mask);
         dc.DrawRectangle(Tile, null, new Rect(0, 0, w, h));
         dc.Pop();
+
+        if (rounded) dc.Pop();
     }
 }

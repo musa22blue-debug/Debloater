@@ -263,9 +263,9 @@
                             <UniformGrid x:Name="GaugeGrid" Columns="3" Margin="0,0,0,16">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="0">
                                     <Grid>
-                                        <Border CornerRadius="12" Background="{StaticResource Metric.Glow}"/>
-                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False"/>
-                                        <Border CornerRadius="12" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Metric.Glow}"/>
+                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False" CornerRadius="14"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
                                         <Grid Margin="18,15,18,16">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                             <Grid>
@@ -299,9 +299,9 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="4,0" Padding="0">
                                     <Grid>
-                                        <Border CornerRadius="12" Background="{StaticResource Metric.Glow}"/>
-                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False"/>
-                                        <Border CornerRadius="12" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Metric.Glow}"/>
+                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False" CornerRadius="14"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
                                         <Grid Margin="18,15,18,16">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                             <Grid>
@@ -335,9 +335,9 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="0">
                                     <Grid>
-                                        <Border CornerRadius="12" Background="{StaticResource Metric.Glow}"/>
-                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False"/>
-                                        <Border CornerRadius="12" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Metric.Glow}"/>
+                                        <ctl:DotField Opacity="0.5" IsHitTestVisible="False" CornerRadius="14"/>
+                                        <Border CornerRadius="14" Background="{StaticResource Card.TopSheen}" IsHitTestVisible="False"/>
                                         <Grid Margin="18,15,18,16">
                                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                             <Grid>

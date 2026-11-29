@@ -73,7 +73,7 @@
         <Setter Property="Background" Value="{StaticResource Card.Gradient}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Surface.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="18"/>
         <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
@@ -355,10 +355,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="4" ClipToBounds="True">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="8" ClipToBounds="True">
                         <Grid>
                             <Border x:Name="PART_Track"/>
-                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="4"
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="8"
                                     Background="{TemplateBinding Foreground}"/>
                         </Grid>
                     </Border>
