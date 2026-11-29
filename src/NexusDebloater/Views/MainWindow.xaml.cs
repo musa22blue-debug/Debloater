@@ -798,10 +798,13 @@ public partial class MainWindow : Window
 
     // ----------------------------------------------------------- nav filter --
 
+    private void NavSearch_Click(object sender, RoutedEventArgs e) => ToggleNavFilter();
+
     private void ToggleNavFilter()
     {
         var showing = NavFilterHost.Visibility != Visibility.Visible;
         NavFilterHost.Visibility = showing ? Visibility.Visible : Visibility.Collapsed;
+        NavSearchButton.Visibility = showing ? Visibility.Collapsed : Visibility.Visible;
 
         if (showing)
         {
@@ -903,26 +906,18 @@ public partial class MainWindow : Window
     {
         try
         {
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Title = "Export system report",
-                FileName = $"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}",
-                Filter = "HTML report (*.html)|*.html|Markdown (*.md)|*.md",
-                DefaultExt = ".html",
-                AddExtension = true
-            };
-
-            if (dialog.ShowDialog(this) != true) return;
+            var dialog = new SaveReportDialog($"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}");
+            if (dialog.ShowDialog() != true || dialog.SavedPath.Length == 0) return;
 
             var snapshot = BuildSnapshot();
-            var isMarkdown = Path.GetExtension(dialog.FileName).Equals(".md", StringComparison.OrdinalIgnoreCase);
+            var isMarkdown = dialog.SavedPath.EndsWith(".md", StringComparison.OrdinalIgnoreCase);
             var content = isMarkdown ? ReportExporter.ToMarkdown(snapshot) : ReportExporter.ToHtml(snapshot);
 
-            File.WriteAllText(dialog.FileName, content, new System.Text.UTF8Encoding(false));
+            File.WriteAllText(dialog.SavedPath, content, new System.Text.UTF8Encoding(false));
             ShowToast(isMarkdown ? "Markdown report exported" : "HTML report exported - opens in Chrome");
 
             if (!isMarkdown)
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dialog.SavedPath) { UseShellExecute = true });
         }
         catch (Exception ex)
         {

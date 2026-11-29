@@ -88,22 +88,17 @@ public partial class App : Application
 
     private async Task BootCoreAsync()
     {
-        if (!LicenseService.IsActivated())
+        if (!LicenseService.IsActivated() && !ShowActivation())
         {
-            var gate = StartSplash("Checking licence");
-            await Task.Delay(460);
-            gate?.FadeOutAndClose();
-            await Task.Delay(240);
-
-            if (!ShowActivation())
-            {
-                Shutdown();
-                return;
-            }
+            Shutdown();
+            return;
         }
 
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var splash = StartSplash("Licence verified");
-        await Task.Delay(360);
+
+        // One frame so the splash paints before construction blocks the UI thread.
+        await Task.Delay(50);
 
         splash?.SetStep(1, "Preparing interface");
 
@@ -126,13 +121,16 @@ public partial class App : Application
         splash?.SetStep(2, "Loading system profile");
         _mainWin.Show();
 
-        await Task.Delay(340);
+        // Only keep the splash up long enough to read, never as padding.
+        var remaining = 420 - (int)clock.ElapsedMilliseconds;
+        if (remaining > 0) await Task.Delay(remaining);
+
         splash?.SetStep(3, "Ready");
+        await Task.Delay(110);
 
         MainWindow = _mainWin;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-        await Task.Delay(260);
         splash?.FadeOutAndClose();
         _mainWin.PlayIntro();
         Trace("Show() OK");

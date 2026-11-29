@@ -1,0 +1,196 @@
+using System;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace NexusDebloater.Views;
+
+/// <summary>
+/// In-app dark replacement for the white system SaveFileDialog. Validates the
+/// folder and file name inline and only closes when the path is usable.
+/// </summary>
+public partial class SaveReportDialog : Window
+{
+    private static readonly Brush OkBorder = Frozen(0x2E, 0x2A, 0x29);
+    private static readonly Brush BadBorder = Frozen(0xC2, 0x4B, 0x3A);
+    private static readonly Brush WarnFg = Frozen(0xE0, 0xA5, 0x6A);
+    private static readonly Brush ErrorFg = Frozen(0xF0, 0x7A, 0x6A);
+    private static readonly Brush QuietFg = Frozen(0xB9, 0xB2, 0xAF);
+
+    private bool _markdown;
+
+    public string SavedPath { get; private set; } = string.Empty;
+
+    public SaveReportDialog(string baseName)
+    {
+        InitializeComponent();
+
+        NameBox.Text = baseName;
+        FolderBox.Text = DefaultFolder();
+
+        Loaded += (_, _) =>
+        {
+            NameBox.Focus();
+            NameBox.SelectAll();
+            RefreshHint();
+        };
+    }
+
+    private static Brush Frozen(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static string DefaultFolder()
+    {
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        if (!string.IsNullOrWhiteSpace(desktop) && Directory.Exists(desktop)) return desktop;
+
+        var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (!string.IsNullOrWhiteSpace(docs) && Directory.Exists(docs)) return docs;
+
+        return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    }
+
+    private string Extension => _markdown ? ".md" : ".html";
+
+    private string FullPath
+    {
+        get
+        {
+            var name = Sanitise(NameBox.Text);
+            var folder = FolderBox.Text.Trim().Trim('"');
+            return string.IsNullOrEmpty(name) || string.IsNullOrEmpty(folder)
+                ? string.Empty
+                : Path.Combine(folder, name + Extension);
+        }
+    }
+
+    private static string Sanitise(string raw)
+    {
+        var name = raw.Trim();
+        foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '-');
+        return name.Trim('.', ' ');
+    }
+
+    private void NameBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshHint();
+
+    private void FolderBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshHint();
+
+    private void RefreshHint()
+    {
+        if (Hint is null) return;
+
+        var name = Sanitise(NameBox.Text);
+        if (name.Length == 0)
+        {
+            name = string.Empty;
+            SetHint("Give the file a name.", ErrorFg, BadBorder, NameField);
+            return;
+        }
+
+        var folder = FolderBox.Text.Trim().Trim('"');
+        if (folder.Length == 0 || !Directory.Exists(folder))
+        {
+            SetHint("That folder does not exist. Use a shortcut below or paste a valid path.",
+                ErrorFg, BadBorder, FolderField, NameField);
+            return;
+        }
+
+        var path = FullPath;
+        if (File.Exists(path))
+        {
+            SetHint("This file already exists - saving replaces it.", WarnFg, OkBorder, NameField, FolderField);
+            SaveButton.Content = "Replace file";
+        }
+        else
+        {
+            SetHint("Ready to save in " + folder, QuietFg, OkBorder, NameField, FolderField);
+            SaveButton.Content = "Save report";
+        }
+    }
+
+    private void SetHint(string text, Brush fg, Brush border, params Border[] fields)
+    {
+        Hint.Text = text;
+        Hint.Foreground = fg;
+
+        foreach (var field in fields)
+        {
+            field.BorderBrush = border;
+        }
+    }
+
+    private void SetFormat(bool markdown)
+    {
+        _markdown = markdown;
+        ExtensionLabel.Text = Extension;
+        HtmlChip.IsChecked = !markdown;
+        MdChip.IsChecked = markdown;
+        RefreshHint();
+    }
+
+    private void FormatHtml_Click(object sender, RoutedEventArgs e) => SetFormat(false);
+
+    private void FormatMarkdown_Click(object sender, RoutedEventArgs e) => SetFormat(true);
+
+    private void QuickDesktop_Click(object sender, RoutedEventArgs e) =>
+        FolderBox.Text = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
+    private void QuickDocuments_Click(object sender, RoutedEventArgs e) =>
+        FolderBox.Text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+    private void QuickDownloads_Click(object sender, RoutedEventArgs e) =>
+        FolderBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        var path = FullPath;
+        var folder = FolderBox.Text.Trim().Trim('"');
+
+        if (Sanitise(NameBox.Text).Length == 0 || !Directory.Exists(folder) || path.Length == 0)
+        {
+            RefreshHint();
+            return;
+        }
+
+        SavedPath = path;
+        DialogResult = true;
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    private void Header_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left) return;
+
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // Button released before the drag started.
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            DialogResult = false;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            Save_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
+
+        base.OnKeyDown(e);
+    }
+}

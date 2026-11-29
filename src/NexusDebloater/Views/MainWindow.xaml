@@ -9,6 +9,25 @@
         SnapsToDevicePixels="True">
 
     <Window.Resources>
+        <Style x:Key="NavSearchStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="8" Padding="9,6" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#151312"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#211E1D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="NavRowStyle" TargetType="{x:Type ctl:NavRow}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
@@ -331,7 +350,27 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Border x:Name="NavFilterHost" Grid.Row="0" Margin="10,6,10,2" Padding="10,5" CornerRadius="8"
+                            <StackPanel Grid.Row="0">
+                                    <Button x:Name="NavSearchButton" Style="{StaticResource NavSearchStyle}"
+                                            Click="NavSearch_Click" Margin="10,4,10,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
+                                                       Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Search sections" FontSize="12"
+                                                       Foreground="{StaticResource Text.Muted}" Margin="9,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                            <Border Grid.Column="2" CornerRadius="4" Background="#1B1918" Padding="5,1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="Ctrl K" FontSize="8.5" Foreground="#6E6866"/>
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                    <Border x:Name="NavFilterHost" Margin="10,4,10,2" Padding="10,5" CornerRadius="8"
                     Background="#141312" BorderBrush="#2E2B2A" BorderThickness="1" Visibility="Collapsed"
                     Panel.ZIndex="3">
                 <Grid>
@@ -348,17 +387,34 @@
                                VerticalAlignment="Center"/>
                 </Grid>
             </Border>
+                                </StackPanel>
                             <ScrollViewer x:Name="NavScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled" Focusable="False"
                                           Padding="0,2,0,8">
                                 <StackPanel x:Name="NavList" Margin="0,2,0,0">
-                                    <TextBlock Text="GENERAL" Style="{StaticResource Eyebrow}" Margin="20,12,20,8"/>
+                                    <Grid Margin="20,12,20,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="GENERAL" Style="{StaticResource Eyebrow}"/>
+                                        <Border Grid.Column="1" Height="1" Background="#1E1C1B" VerticalAlignment="Center"
+                                                Margin="10,0,0,1"/>
+                                    </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE80F;" Content="Home" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE777;" Content="System Restore" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D2;" Content="Resources" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
 
-                                    <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
+                                    <Grid Margin="20,16,20,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="TWEAKS" Style="{StaticResource Eyebrow}"/>
+                                        <Border Grid.Column="1" Height="1" Background="#1E1C1B" VerticalAlignment="Center"
+                                                Margin="10,0,0,1"/>
+                                    </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D5;" Content="General" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7E8;" Content="Startup" Click="Nav_Click"/>
@@ -369,7 +425,15 @@
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7FC;" Content="Game Profiles" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE770;" Content="BIOS" Click="Nav_Click"/>
 
-                                    <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}" Margin="20,16,20,8"/>
+                                    <Grid Margin="20,16,20,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="TOOLS" Style="{StaticResource Eyebrow}"/>
+                                        <Border Grid.Column="1" Height="1" Background="#1E1C1B" VerticalAlignment="Center"
+                                                Margin="10,0,0,1"/>
+                                    </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74E;" Content="Storage Cleaner" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE756;" Content="PowerShell Engine" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE713;" Content="Settings" Click="Nav_Click"/>

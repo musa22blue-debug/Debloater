@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -112,7 +112,10 @@ public sealed class LiveMetrics : IDisposable
 
             RamTotalBytes = status.TotalPhys;
             RamUsedBytes = status.TotalPhys - status.AvailPhys;
-            RamUsedPercent = Math.Clamp(status.MemoryLoad, 0d, 100d);
+            // Derive the ring from the same bytes the label shows, so they never disagree.
+            RamUsedPercent = RamTotalBytes > 0
+                ? Math.Clamp((double)RamUsedBytes / RamTotalBytes * 100d, 0d, 100d)
+                : double.NaN;
         }
         catch
         {
