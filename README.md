@@ -16,6 +16,23 @@ On Linux/macOS (compile check only, WPF still needs Windows to run):
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
 
+## Update and run
+
+From the repository root on Windows. Close any running Nexus window first so the
+build can replace the binaries:
+
+```powershell
+git switch main
+git pull origin main
+dotnet run --project src\NexusDebloater
+```
+
+The title bar shows the running version. `git log -1 --oneline` should show the
+latest release commit; if it does not, the pull did not update `main`.
+
+If Git refuses the pull because of local changes, inspect them first with
+`git status` and commit or stash anything you want to keep before pulling.
+
 ## Layout
 
 - `src/NexusDebloater/Views/MainWindow.xaml` - shell, dashboard, review page
