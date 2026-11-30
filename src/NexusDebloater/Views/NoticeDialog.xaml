@@ -1,6 +1,7 @@
 ﻿<Window x:Class="NexusDebloater.Views.NoticeDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:NexusDebloater.Controls"
         Title="Nexus" Width="496" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterScreen"
@@ -33,7 +34,7 @@
 
             <StackPanel Grid.Row="1" Margin="24,16,24,22">
                 <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
+                              HorizontalScrollBarVisibility="Disabled" ctl:SmoothScroll.Enabled="True">
                     <TextBlock x:Name="MessageText" Style="{StaticResource Body}" FontSize="12.5"
                                TextWrapping="Wrap" LineHeight="19"/>
                 </ScrollViewer>

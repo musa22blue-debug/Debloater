@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
@@ -46,6 +47,11 @@ public partial class SaveReportDialog : Window
 
         Loaded += (_, _) =>
         {
+            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
             NameBox.Focus();
             NameBox.SelectAll();
             RefreshHint();

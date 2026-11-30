@@ -134,7 +134,7 @@ public partial class App : Application
         var remaining = 420 - (int)clock.ElapsedMilliseconds;
         if (remaining > 0) await Task.Delay(remaining);
 
-        splash?.SetStep(3, "Ready");
+        splash?.SetStep(3, "Opening dashboard");
         await Task.Delay(110);
 
         MainWindow = _mainWin;

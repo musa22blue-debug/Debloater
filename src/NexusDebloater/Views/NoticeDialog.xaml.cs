@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace NexusDebloater.Views;
 
@@ -48,6 +49,15 @@ public partial class NoticeDialog : Window
             _folder = folder;
             OpenFolderButton.Visibility = Visibility.Visible;
         }
+
+        Loaded += (_, _) =>
+        {
+            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
+        };
     }
 
     private static Brush Frozen(byte r, byte g, byte b)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -13,6 +13,8 @@ public partial class SplashWindow : Window
 {
     private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+    private static readonly Brush PipOn = Frozen(Color.FromRgb(0xFF, 0x5A, 0x33));
+    private static readonly Brush PipOff = Frozen(Color.FromRgb(0x2E, 0x2A, 0x28));
     private int _step;
 
     public SplashWindow()
@@ -34,12 +36,28 @@ public partial class SplashWindow : Window
             FillBehavior = FillBehavior.Stop
         });
 
-        var pulse = new DoubleAnimation(0.3, 0.85, TimeSpan.FromMilliseconds(900))
+        // The card settles in from just under full size while the window fades.
+        ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(430)) { EasingFunction = EaseOut });
+        ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(430)) { EasingFunction = EaseOut });
+
+        OrbitRotate.BeginAnimation(RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.6)) { RepeatBehavior = RepeatBehavior.Forever });
+
+        var glow = new DoubleAnimation(0.28, 0.7, TimeSpan.FromMilliseconds(1100))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
         };
-        LogoGlow.BeginAnimation(OpacityProperty, pulse);
+        LogoGlow.BeginAnimation(OpacityProperty, glow);
+
+        var dot = new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(750))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever
+        };
+        StatusDot.BeginAnimation(OpacityProperty, dot);
     }
 
     /// <summary>
@@ -61,14 +79,24 @@ public partial class SplashWindow : Window
             EasingFunction = EaseOut
         });
 
-        var track = ProgressTrack.ActualWidth;
-        if (track <= 0) track = 444;
+        // A short lift makes the status hand-off legible instead of a text swap.
+        var shift = new TranslateTransform(0, 5);
+        StatusText.RenderTransform = shift;
+        shift.BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(0, TimeSpan.FromMilliseconds(210)) { EasingFunction = EaseOut });
 
-        ProgressFill.BeginAnimation(WidthProperty, new DoubleAnimation(track * _step / TotalSteps,
-            TimeSpan.FromMilliseconds(420))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        });
+        Pip1.Fill = _step >= 1 ? PipOn : PipOff;
+        Pip2.Fill = _step >= 2 ? PipOn : PipOff;
+        Pip3.Fill = _step >= 3 ? PipOn : PipOff;
+
+        var track = ProgressTrack.ActualWidth;
+        if (track <= 0) track = 476;
+
+        ProgressFill.BeginAnimation(WidthProperty,
+            new DoubleAnimation(ProgressFill.ActualWidth, track * _step / TotalSteps, TimeSpan.FromMilliseconds(420))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
     }
 
     public void FadeOutAndClose()
@@ -83,5 +111,17 @@ public partial class SplashWindow : Window
             try { Close(); } catch { }
         };
         BeginAnimation(OpacityProperty, fade);
+
+        ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.985, TimeSpan.FromMilliseconds(190)) { EasingFunction = EaseOut });
+        ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.985, TimeSpan.FromMilliseconds(190)) { EasingFunction = EaseOut });
+    }
+
+    private static Brush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
     }
 }

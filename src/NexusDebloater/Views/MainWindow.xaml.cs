@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using NexusDebloater.Controls;
 using NexusDebloater.Models;
@@ -41,6 +42,7 @@ public partial class MainWindow : Window
     private bool _scanning;
 
     private readonly HardwareSensors _sensors = new();
+    private Task _sensorTask = Task.CompletedTask;
     private TrayHost? _tray;
     private SystemSpecs? _specs;
     private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
@@ -50,6 +52,8 @@ public partial class MainWindow : Window
     private DispatcherTimer? _scoreTimer;
     private string _grade = "-";
     private bool _loadingDebloat;
+    private bool _loadingStartup;
+    private bool _startMaximized;
 
     public MainWindow()
     {
@@ -120,11 +124,27 @@ public partial class MainWindow : Window
                     e.Handled = true;
                 }
             }
+            else if (e.Key == Key.F5)
+            {
+                Rescan_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
             else if (e.Key == Key.Escape && NavFilterHost.Visibility == Visibility.Visible)
             {
                 ToggleNavFilter();
                 e.Handled = true;
             }
+        };
+
+        StartupLoadingCard.SizeChanged += (_, _) =>
+        {
+            if (StartupLoadingCard.IsVisible)
+                StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
+        };
+        DebloatLoadingCard.SizeChanged += (_, _) =>
+        {
+            if (DebloatLoadingCard.IsVisible)
+                StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
         };
 
         Loaded += OnLoaded;
@@ -134,7 +154,7 @@ public partial class MainWindow : Window
             _timer.Stop();
             _metrics.Dispose();
             _gpu.Dispose();
-            _sensors.Dispose();
+            if (_sensorTask.IsCompleted) _sensors.Dispose();
             _tray?.Dispose();
         };
     }
@@ -142,6 +162,7 @@ public partial class MainWindow : Window
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         ApplyIdentity();
+        if (_startMaximized) WindowState = WindowState.Maximized;
 
         if (AppState.Read("chart") == "gpu")
         {
@@ -152,18 +173,25 @@ public partial class MainWindow : Window
             _chipSync = false;
         }
 
+        ApplyChartSeriesColor();
+
         var remembered = AppState.Read("page");
         var startPage = string.IsNullOrWhiteSpace(remembered) ? "Home" : remembered;
         ShowPage(startPage, FindNavButton(startPage));
 
         _metrics.Open();
-        _ = Task.Run(() => { _sensors.Open(); _sensors.Sample(); });
+
+        // Driver-level sensor open holds a lock; keep it off the UI thread and
+        // never sample through that lock until the open has finished.
+        _sensorTask = Task.Run(() => { _sensors.Open(); _sensors.Sample(); });
+
         UpdateMetrics();
         DrawChart();
 
-        await ScanAsync();
-
+        // Live readings keep ticking while the profile scan runs in parallel.
         _timer.Start();
+
+        await ScanAsync();
     }
 
     // --------------------------------------------------------------- geometry --
@@ -177,7 +205,7 @@ public partial class MainWindow : Window
         {
             if (!File.Exists(GeometryFile)) return;
             var parts = File.ReadAllText(GeometryFile).Split(',');
-            if (parts.Length != 4) return;
+            if (parts.Length < 4) return;
 
             if (!double.TryParse(parts[0], out var w) || !double.TryParse(parts[1], out var h) ||
                 !double.TryParse(parts[2], out var l) || !double.TryParse(parts[3], out var t)) return;
@@ -186,6 +214,8 @@ public partial class MainWindow : Window
             if (l > SystemParameters.VirtualScreenWidth - 80 || t > SystemParameters.VirtualScreenHeight - 80) return;
 
             Width = w; Height = h; Left = l; Top = t;
+            _startMaximized = parts.Length >= 5 &&
+                              string.Equals(parts[4].Trim(), "max", StringComparison.OrdinalIgnoreCase);
         }
         catch
         {
@@ -201,7 +231,8 @@ public partial class MainWindow : Window
             if (bounds.Width < MinWidth) return;
 
             Directory.CreateDirectory(Path.GetDirectoryName(GeometryFile)!);
-            File.WriteAllText(GeometryFile, $"{bounds.Width},{bounds.Height},{bounds.Left},{bounds.Top}");
+            var state = WindowState == WindowState.Maximized ? "max" : "normal";
+            File.WriteAllText(GeometryFile, $"{bounds.Width},{bounds.Height},{bounds.Left},{bounds.Top},{state}");
         }
         catch
         {
@@ -249,7 +280,25 @@ public partial class MainWindow : Window
     {
         if (_scanning) return true;
         _scanning = true;
+
+        // The score is the one card whose content arrives asynchronously; let it
+        // breathe while the real read happens instead of sitting on a dead dash.
+        SetRescanBusy(true);
         ScoreLastScan.Text = "scanning...";
+        ScoreLastScan.ToolTip = null;
+        ScoreGrade.Text = "SCANNING";
+        ScoreValue.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.4, TimeSpan.FromMilliseconds(520))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever
+        });
+        HealthStateText.Text = "reading profile…";
+        HealthStateText.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(420))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever
+        });
+        PulseHealthBars(true);
 
         try
         {
@@ -261,13 +310,20 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ScoreLastScan.Text = "failed";
+            ScoreLastScan.ToolTip = ex.Message;
             ScoreGrade.Text = "SCAN ERROR";
-            OtherDesc.Text = ex.Message;
             return false;
         }
         finally
         {
             _scanning = false;
+            ScoreValue.BeginAnimation(OpacityProperty, null);
+            ScoreValue.Opacity = 1;
+            HealthStateText.BeginAnimation(OpacityProperty, null);
+            HealthStateText.Opacity = 1;
+            HealthStateText.Text = _specs is null ? "unavailable" : "heuristic";
+            PulseHealthBars(false);
+            SetRescanBusy(false);
         }
     }
 
@@ -405,6 +461,9 @@ public partial class MainWindow : Window
     }
 
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
+    private static readonly Brush ErrorAccent = Frozen(Color.FromRgb(0xF0, 0x7A, 0x6A));
+    private static readonly Brush ErrorBorder = Frozen(Color.FromRgb(0x5A, 0x2E, 0x27));
+    private static readonly Brush ToastBorder = Frozen(Color.FromRgb(0x3A, 0x34, 0x32));
 
     /// <summary>Counts the headline score up instead of swapping the text in one frame.</summary>
     private void AnimateScore(int target)
@@ -437,10 +496,31 @@ public partial class MainWindow : Window
 
     private static void AnimateValue(ProgressBar bar, double value)
     {
-        bar.BeginAnimation(RangeBase.ValueProperty, new DoubleAnimation(value, TimeSpan.FromMilliseconds(700))
+        bar.BeginAnimation(RangeBase.ValueProperty,
+            new DoubleAnimation(bar.Value, value, TimeSpan.FromMilliseconds(700)) { EasingFunction = EaseOut });
+    }
+
+    /// <summary>Breathes the health bars while their readings are still being gathered.</summary>
+    private void PulseHealthBars(bool on)
+    {
+        ProgressBar[] bars = { HealthFreeBar, HealthStartupBar, HealthServicesBar, HealthAppsBar };
+
+        foreach (var bar in bars)
         {
-            EasingFunction = EaseOut
-        });
+            if (on)
+            {
+                bar.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(520))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever
+                });
+            }
+            else
+            {
+                bar.BeginAnimation(OpacityProperty, null);
+                bar.Opacity = 1;
+            }
+        }
     }
 
     private static string Grade(int score) => score >= 900 ? "APEX"
@@ -459,7 +539,7 @@ public partial class MainWindow : Window
     {
         _metrics.Sample();
         _gpu.Sample();
-        _sensors.Sample();
+        if (_sensorTask.IsCompleted) _sensors.Sample();
 
         UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
         if (!double.IsNaN(_metrics.CpuLoad))
@@ -518,6 +598,13 @@ public partial class MainWindow : Window
     }
 
     private static double ToGb(ulong bytes) => bytes / 1024d / 1024d / 1024d;
+
+    private static Brush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
 
     private void PushCpu(double value)
     {
@@ -614,6 +701,7 @@ public partial class MainWindow : Window
             ChipCpu.IsChecked = !_showGpu;
             ChipGpu.IsChecked = _showGpu;
             AppState.Write("chart", _showGpu ? "gpu" : "cpu");
+            ApplyChartSeriesColor();
             UpdateChartReadout();
             DrawChart();
         }
@@ -621,6 +709,25 @@ public partial class MainWindow : Window
         {
             _chipSync = false;
         }
+    }
+
+    /// <summary>Moves the chart line, fill and glow to the colour of the selected series.</summary>
+    private void ApplyChartSeriesColor()
+    {
+        if (ChartLine is null || ChartFill is null) return;
+
+        var line = TryFindResource(_showGpu ? "Gpu.Brush" : "Accent.Brush") as Brush;
+        var fill = TryFindResource(_showGpu ? "Gpu.ChartFill" : "Accent.ChartFill") as Brush;
+        if (line is not null) ChartLine.Stroke = line;
+        if (fill is not null) ChartFill.Fill = fill;
+
+        ChartLine.Effect = new DropShadowEffect
+        {
+            Color = _showGpu ? Color.FromRgb(0x3F, 0xA9, 0xF5) : Color.FromRgb(0xFF, 0x3B, 0x21),
+            BlurRadius = 10,
+            ShadowDepth = 0,
+            Opacity = 0.55
+        };
     }
 
     // ------------------------------------------------------------- navigation --
@@ -643,22 +750,31 @@ public partial class MainWindow : Window
     {
         if (_scanning) return;
 
-        RescanButton.IsEnabled = false;
-        RescanButton.Content = "Scanning…";
+        var ok = await ScanAsync();
+        if (ok)
+        {
+            var areas = ScoreAreas.Text;
+            var summary = areas == "None"
+                ? "nothing flagged"
+                : $"{areas} area{(areas == "1" ? string.Empty : "s")} to review";
+            ShowToast($"Rescan complete - score {_score:N0} - {summary}");
+        }
+        else
+        {
+            ShowToast("Rescan failed - see the log for details", true);
+        }
+    }
 
-        try
-        {
-            var ok = await ScanAsync();
-            if (ok)
-                ShowToast($"Rescan complete - score {_score:N0}, {ScoreAreas.Text} areas to review");
-            else
-                ShowToast("Rescan failed - see the log for details", true);
-        }
-        finally
-        {
-            RescanButton.Content = "Rescan";
-            RescanButton.IsEnabled = true;
-        }
+    private void SetRescanBusy(bool busy)
+    {
+        RescanButton.IsHitTestVisible = !busy;
+        if (RescanLabel is not null) RescanLabel.Text = busy ? "Scanning" : "Rescan";
+        if (RescanSpinner is null || RescanSpin is null) return;
+
+        RescanSpinner.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        RescanSpin.BeginAnimation(RotateTransform.AngleProperty, busy
+            ? new DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.85)) { RepeatBehavior = RepeatBehavior.Forever }
+            : null);
     }
 
     private void SidebarScore_Click(object sender, MouseButtonEventArgs e) =>
@@ -691,7 +807,7 @@ public partial class MainWindow : Window
     }
 
     private void WhatsNew_Click(object sender, RoutedEventArgs e) =>
-        ShowToast("v0.3 - folder browser, dark tooltips, copyable session, faster boot");
+        ShowToast("v0.3 - animated splash, shimmer loading, smooth scroll, richer cards");
 
     private void ShowPage(string title, Button? navButton)
     {
@@ -726,6 +842,19 @@ public partial class MainWindow : Window
         Page_Startup.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
         Page_Other.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
 
+        // Don't keep a shimmer ticking on a page nobody is looking at; resume it on return.
+        if (!isStartup) StopShimmer(StartupShimmer);
+        else if (StartupLoadingCard.Visibility == Visibility.Visible)
+            StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
+
+        if (!isDebloat) StopShimmer(DebloatShimmer);
+        else if (DebloatLoadingCard.Visibility == Visibility.Visible)
+            StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
+
+        // A page opened while the previous one was scrolled halfway down should start at its own top.
+        SmoothScroll.Cancel(PageScroll);
+        PageScroll.ScrollToTop();
+
         if (isOther)
         {
             OtherTitle.Text = title;
@@ -757,7 +886,7 @@ public partial class MainWindow : Window
         NavList.RenderTransform = offset;
         NavList.Opacity = 0;
 
-        NavList.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(360))
+        NavList.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
         {
             BeginTime = TimeSpan.FromMilliseconds(50), EasingFunction = EaseOut
         });
@@ -768,51 +897,80 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Fade + rise helper. A style-owned RenderTransform (CardBorder's ScaleTransform
-    /// for its hover) is left alone: a neutral scale is still identity, so checking
-    /// the matrix value is not enough - the transform type is what matters.
+    /// Fade + rise helper. Cards own a scale transform for hover motion, so the
+    /// offset is appended to whatever transform is already there instead of
+    /// replacing it (or skipping the animation entirely).
     /// </summary>
     private static void RiseIn(FrameworkElement element, TimeSpan delay, bool scaleIn = false)
     {
-        element.Opacity = 0;
-        element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(260))
+        try
         {
-            BeginTime = delay, EasingFunction = EaseOut
-        });
-
-        var existing = element.RenderTransform;
-        if (existing is not null && existing is not MatrixTransform)
-        {
-            // Re-entering a page reuses the offset we created the first time.
-            if (existing is TranslateTransform reusable)
+            element.Opacity = 0;
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
             {
-                reusable.BeginAnimation(TranslateTransform.YProperty,
-                    new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(340)) { BeginTime = delay, EasingFunction = EaseOut });
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+
+            var offset = FindOffset(element.RenderTransform);
+            if (offset is null)
+            {
+                offset = new TranslateTransform(0, scaleIn ? 18 : 12);
+                AttachTransform(element, offset);
             }
 
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+
+            if (scaleIn)
+            {
+                var grow = new ScaleTransform(0.996, 0.996);
+                AttachTransform(element, grow);
+                grow.BeginAnimation(ScaleTransform.ScaleXProperty,
+                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
+                grow.BeginAnimation(ScaleTransform.ScaleYProperty,
+                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
+            }
+
+            offset.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(scaleIn ? 18 : 12, 0, TimeSpan.FromMilliseconds(360))
+                {
+                    BeginTime = delay, EasingFunction = EaseOut
+                });
+        }
+        catch
+        {
+            // Entrance motion is cosmetic; it must never block navigation.
+        }
+    }
+
+    private static void AttachTransform(FrameworkElement element, Transform transform)
+    {
+        var current = element.RenderTransform;
+        if (current is null || ReferenceEquals(current, Transform.Identity))
+        {
+            element.RenderTransform = transform;
             return;
         }
 
-        var offset = new TranslateTransform(0, scaleIn ? 18 : 12);
-
-        if (scaleIn)
+        if (current is TransformGroup { IsFrozen: false } group)
         {
-            var grow = new ScaleTransform(0.996, 0.996);
-            element.RenderTransformOrigin = new Point(0.5, 0.5);
-            element.RenderTransform = new TransformGroup { Children = { grow, offset } };
-            grow.BeginAnimation(ScaleTransform.ScaleXProperty,
-                new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
-            grow.BeginAnimation(ScaleTransform.ScaleYProperty,
-                new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
-        }
-        else
-        {
-            element.RenderTransform = offset;
-            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            group.Children.Add(transform);
+            return;
         }
 
-        offset.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(0, TimeSpan.FromMilliseconds(360)) { BeginTime = delay, EasingFunction = EaseOut });
+        element.RenderTransform = new TransformGroup { Children = { current, transform } };
+    }
+
+    private static TranslateTransform? FindOffset(Transform? transform)
+    {
+        if (transform is TranslateTransform direct) return direct;
+        if (transform is not TransformGroup group) return null;
+
+        foreach (var child in group.Children)
+        {
+            if (FindOffset(child) is { } found) return found;
+        }
+
+        return null;
     }
 
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
@@ -894,11 +1052,12 @@ public partial class MainWindow : Window
 
     private void ShowToast(string message, bool error = false)
     {
+        var accent = error ? ErrorAccent : (Brush)FindResource("Accent.Brush");
         ToastText.Text = message;
         ToastGlyph.Text = error ? "\uE783" : "\uE73E";
-        ToastGlyph.Foreground = error
-            ? new SolidColorBrush(Color.FromRgb(0xF0, 0x7A, 0x6A))
-            : (Brush)FindResource("Accent.Brush");
+        ToastGlyph.Foreground = accent;
+        ToastAccent.Background = accent;
+        Toast.BorderBrush = error ? ErrorBorder : ToastBorder;
         Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -938,6 +1097,9 @@ public partial class MainWindow : Window
 
         if (showing)
         {
+            NavFilterHost.Opacity = 0;
+            NavFilterHost.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = EaseOut });
             NavFilter.Text = string.Empty;
             NavFilter.Focus();
         }
@@ -968,8 +1130,12 @@ public partial class MainWindow : Window
 
     private async Task LoadStartupAsync()
     {
-        if (StartupSubtitle is null) return;
+        if (StartupSubtitle is null || _loadingStartup) return;
+        _loadingStartup = true;
         StartupSubtitle.Text = "Reading startup entries...";
+
+        var firstLoad = StartupList.ItemsSource is null;
+        if (firstLoad) SetStartupLoading(true);
 
         try
         {
@@ -986,6 +1152,21 @@ public partial class MainWindow : Window
             StartupSubtitle.Text = "Startup inventory unavailable: " + ex.Message;
             StartupEmpty.Visibility = Visibility.Visible;
         }
+        finally
+        {
+            _loadingStartup = false;
+            if (firstLoad) SetStartupLoading(false);
+        }
+    }
+
+    private void SetStartupLoading(bool loading)
+    {
+        if (StartupLoadingCard is null || StartupListCard is null) return;
+        StartupLoadingCard.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+        StartupListCard.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+
+        if (loading) StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
+        else StopShimmer(StartupShimmer);
     }
 
     private async void RefreshStartup_Click(object sender, RoutedEventArgs e) => await LoadStartupAsync();
@@ -997,6 +1178,9 @@ public partial class MainWindow : Window
         if (_loadingDebloat || DebloatSubtitle is null) return;
         _loadingDebloat = true;
         DebloatSubtitle.Text = "Scanning installed packages...";
+
+        var firstLoad = _plan is null;
+        if (firstLoad) SetDebloatLoading(true);
 
         try
         {
@@ -1023,8 +1207,37 @@ public partial class MainWindow : Window
         finally
         {
             _loadingDebloat = false;
+            if (firstLoad) SetDebloatLoading(false);
         }
     }
+
+    private void SetDebloatLoading(bool loading)
+    {
+        if (DebloatLoadingCard is null || DebloatContent is null) return;
+        DebloatLoadingCard.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+        DebloatContent.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+
+        if (loading) StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
+        else StopShimmer(DebloatShimmer);
+    }
+
+    /// <summary>
+    /// Sweeps the highlight across the whole skeleton card, whatever its width,
+    /// and only while that card is actually on screen.
+    /// </summary>
+    private static void StartShimmer(FrameworkElement card, FrameworkElement band, TranslateTransform offset)
+    {
+        var width = Math.Max(640, card.ActualWidth);
+        var bandWidth = band.ActualWidth > 0 ? band.ActualWidth : 260;
+        offset.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(-bandWidth - 40, width + 40, TimeSpan.FromMilliseconds(1900))
+            {
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+    }
+
+    private static void StopShimmer(TranslateTransform offset) =>
+        offset.BeginAnimation(TranslateTransform.XProperty, null);
 
     private async void RefreshDebloat_Click(object sender, RoutedEventArgs e) => await LoadDebloatAsync();
 
