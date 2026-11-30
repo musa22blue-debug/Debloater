@@ -88,10 +88,21 @@ public partial class App : Application
 
     private async Task BootCoreAsync()
     {
-        if (!LicenseService.IsActivated() && !ShowActivation())
+        if (!LicenseService.IsActivated())
         {
-            Shutdown();
-            return;
+            // Short brand beat, not a wait: the licence check itself is instant.
+            var gate = StartSplash("Starting up");
+            gate?.SetStep(1, "Starting up");
+
+            await Task.Delay(240);
+            gate?.FadeOutAndClose();
+            await Task.Delay(170);
+
+            if (!ShowActivation())
+            {
+                Shutdown();
+                return;
+            }
         }
 
         var clock = System.Diagnostics.Stopwatch.StartNew();

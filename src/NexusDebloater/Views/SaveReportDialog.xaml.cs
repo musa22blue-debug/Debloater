@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
 
@@ -28,7 +29,19 @@ public partial class SaveReportDialog : Window
         InitializeComponent();
 
         NameBox.Text = baseName;
-        FolderBox.Text = DefaultFolder();
+
+        var remembered = AppState.Read("exportFolder");
+        FolderBox.Text = !string.IsNullOrWhiteSpace(remembered) && Directory.Exists(remembered)
+            ? remembered
+            : DefaultFolder();
+
+        if (AppState.Read("exportFormat") == "md")
+        {
+            _markdown = true;
+            ExtensionLabel.Text = ".md";
+            HtmlChip.IsChecked = false;
+            MdChip.IsChecked = true;
+        }
 
         Loaded += (_, _) =>
         {
@@ -159,7 +172,20 @@ public partial class SaveReportDialog : Window
         }
 
         SavedPath = path;
+        AppState.Write("exportFolder", folder);
+        AppState.Write("exportFormat", _markdown ? "md" : "html");
         DialogResult = true;
+    }
+
+    private void Browse_Click(object sender, RoutedEventArgs e)
+    {
+        var start = FolderBox.Text.Trim();
+        var picker = new FolderBrowserDialog(Directory.Exists(start) ? start : DefaultFolder()) { Owner = this };
+
+        if (picker.ShowDialog() == true && picker.SelectedPath.Length > 0)
+        {
+            FolderBox.Text = picker.SelectedPath;
+        }
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
 using System.Windows;
@@ -135,6 +136,15 @@ public partial class MainWindow : Window
     {
         ApplyIdentity();
 
+        if (AppState.Read("chart") == "gpu")
+        {
+            _chipSync = true;
+            ChipCpu.IsChecked = false;
+            ChipGpu.IsChecked = true;
+            _showGpu = true;
+            _chipSync = false;
+        }
+
         var remembered = AppState.Read("page");
         var startPage = string.IsNullOrWhiteSpace(remembered) ? "Home" : remembered;
         ShowPage(startPage, FindNavButton(startPage));
@@ -228,9 +238,9 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------- scan --
 
-    private async Task ScanAsync()
+    private async Task<bool> ScanAsync()
     {
-        if (_scanning) return;
+        if (_scanning) return true;
         _scanning = true;
         ScoreLastScan.Text = "scanning...";
 
@@ -239,12 +249,14 @@ public partial class MainWindow : Window
             var specs = await Task.Run(SystemDetector.Detect);
             _specs = specs;
             ApplySpecs(specs);
+            return true;
         }
         catch (Exception ex)
         {
             ScoreLastScan.Text = "failed";
             ScoreGrade.Text = "SCAN ERROR";
             OtherDesc.Text = ex.Message;
+            return false;
         }
         finally
         {
@@ -594,6 +606,7 @@ public partial class MainWindow : Window
             _showGpu = ReferenceEquals(chip, ChipGpu);
             ChipCpu.IsChecked = !_showGpu;
             ChipGpu.IsChecked = _showGpu;
+            AppState.Write("chart", _showGpu ? "gpu" : "cpu");
             UpdateChartReadout();
             DrawChart();
         }
@@ -621,12 +634,57 @@ public partial class MainWindow : Window
 
     private async void Rescan_Click(object sender, RoutedEventArgs e)
     {
-        await ScanAsync();
-        ShowToast($"Rescan complete - score {_score:N0}, {ScoreAreas.Text} areas to review");
+        if (_scanning) return;
+
+        RescanButton.IsEnabled = false;
+        RescanButton.Content = "Scanning…";
+
+        try
+        {
+            var ok = await ScanAsync();
+            if (ok)
+                ShowToast($"Rescan complete - score {_score:N0}, {ScoreAreas.Text} areas to review");
+            else
+                ShowToast("Rescan failed - see the log for details", true);
+        }
+        finally
+        {
+            RescanButton.Content = "Rescan";
+            RescanButton.IsEnabled = true;
+        }
+    }
+
+    private void SidebarScore_Click(object sender, MouseButtonEventArgs e) =>
+        ShowPage("Home", FindNavButton("Home"));
+
+    private void CopySession_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var lines = new[]
+            {
+                "Nexus Tweaking Utility - session summary",
+                $"Score: {_score:N0}/1000 ({ScoreGrade.Text})",
+                $"Windows: {SessionWindows.Text}",
+                $"CPU: {SessionCpu.Text}",
+                $"GPU: {SessionGpu.Text}",
+                $"Memory: {SessionMemory.Text}",
+                $"User: {SessionUser.Text}",
+                $"Policy: {SessionDomain.Text}",
+                $"Licence: {SessionLicence.Text}"
+            };
+
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            ShowToast("Session summary copied to the clipboard");
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Could not copy: " + ex.Message, true);
+        }
     }
 
     private void WhatsNew_Click(object sender, RoutedEventArgs e) =>
-        ShowToast("v0.2 - live CPU/RAM/disk, GPU engine counters, real system scan and catalogue");
+        ShowToast("v0.3 - folder browser, dark tooltips, copyable session, faster boot");
 
     private void ShowPage(string title, Button? navButton)
     {
@@ -638,6 +696,16 @@ public partial class MainWindow : Window
         }
 
         CrumbText.Text = title;
+        CrumbText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(190))
+        {
+            EasingFunction = EaseOut, FillBehavior = FillBehavior.Stop
+        });
+        var crumbOffset = new TranslateTransform(0, -3);
+        CrumbText.RenderTransform = crumbOffset;
+        crumbOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
+        {
+            EasingFunction = EaseOut
+        });
 
         var isHome = title == "Home";
         var isReview = title == "Review";
@@ -667,7 +735,27 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Called once the splash has handed over, so the cascade is actually seen.</summary>
-    public void PlayIntro() => AnimateEntrance();
+    public void PlayIntro()
+    {
+        AnimateEntrance();
+        AnimateSidebar();
+    }
+
+    private void AnimateSidebar()
+    {
+        var offset = new TranslateTransform(-14, 0);
+        NavList.RenderTransform = offset;
+        NavList.Opacity = 0;
+
+        NavList.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(360))
+        {
+            BeginTime = TimeSpan.FromMilliseconds(50), EasingFunction = EaseOut
+        });
+        offset.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(430))
+        {
+            BeginTime = TimeSpan.FromMilliseconds(50), EasingFunction = EaseOut
+        });
+    }
 
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
     private void AnimateEntrance()
@@ -766,9 +854,13 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ toast --
 
-    private void ShowToast(string message)
+    private void ShowToast(string message, bool error = false)
     {
         ToastText.Text = message;
+        ToastGlyph.Text = error ? "\uE783" : "\uE73E";
+        ToastGlyph.Foreground = error
+            ? new SolidColorBrush(Color.FromRgb(0xF0, 0x7A, 0x6A))
+            : (Brush)FindResource("Accent.Brush");
         Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
@@ -881,12 +973,10 @@ public partial class MainWindow : Window
                 return;
             }
 
-            DebloatList.ItemsSource = _plan.Matches;
             DebloatCatalogue.Text = _plan.CatalogueSize.ToString("N0");
             DebloatMatches.Text = _plan.Matches.Count.ToString("N0");
             DebloatRecommended.Text = _plan.Matches.Count(m => m.SelectedByDefault).ToString("N0");
-            DebloatEmpty.Visibility = _plan.Matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            DebloatSubtitle.Text = $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only";
+            ApplyDebloatFilter();
         }
         catch (Exception ex)
         {
@@ -899,6 +989,42 @@ public partial class MainWindow : Window
     }
 
     private async void RefreshDebloat_Click(object sender, RoutedEventArgs e) => await LoadDebloatAsync();
+
+    private void DebloatFilter_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (DebloatFilterHint is null || DebloatFilter is null) return;
+
+        DebloatFilterHint.Visibility = DebloatFilter.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ApplyDebloatFilter();
+    }
+
+    private void ApplyDebloatFilter()
+    {
+        if (_plan is null || DebloatList is null) return;
+
+        var query = DebloatFilter?.Text.Trim() ?? string.Empty;
+        IEnumerable<DebloatCandidate> source = _plan.Matches;
+
+        if (query.Length > 0)
+        {
+            source = source.Where(m =>
+                m.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                m.AppId.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                m.Recommendation.Contains(query, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        var shown = source.ToList();
+        DebloatList.ItemsSource = shown;
+
+        DebloatEmpty.Text = _plan.Matches.Count == 0
+            ? "No installed apps match the catalogue."
+            : "No apps match that filter.";
+        DebloatEmpty.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        DebloatSubtitle.Text = query.Length == 0
+            ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only"
+            : $"{shown.Count:N0} of {_plan.Matches.Count:N0} matches shown \u00b7 preview only";
+    }
 
     // ---------------------------------------------------------------- export --
 
@@ -921,7 +1047,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ShowToast("Export failed: " + ex.Message);
+            ShowToast("Export failed: " + ex.Message, true);
         }
     }
 

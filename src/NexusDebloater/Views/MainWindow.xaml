@@ -57,10 +57,14 @@
                                     </Grid.ColumnDefinitions>
                                     <Border x:Name="IconBox" Width="24" Height="24" CornerRadius="6"
                                             Background="Transparent" HorizontalAlignment="Left">
-                                        <TextBlock Text="{TemplateBinding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                        <TextBlock x:Name="IconGlyph" Text="{TemplateBinding Icon}"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                                    FontSize="14.5" Margin="0,-1,0,0"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   Foreground="{TemplateBinding Foreground}"/>
+                                                   RenderTransformOrigin="0.5,0.5"
+                                                   Foreground="{TemplateBinding Foreground}">
+                                            <TextBlock.RenderTransform><ScaleTransform/></TextBlock.RenderTransform>
+                                        </TextBlock>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" VerticalAlignment="Center"
                                                Margin="3,0,0,0" TextTrimming="CharacterEllipsis"
@@ -103,12 +107,23 @@
                                 <Setter TargetName="ChipText" Property="Foreground" Value="#FF8A70"/>
                                 <Setter TargetName="ChipText" Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="IconBox" Property="Background" Value="#1FFFFFFF"/>
+                                <Setter TargetName="IconGlyph" Property="Foreground" Value="#FF9C82"/>
                                 <Trigger.EnterActions>
                                     <BeginStoryboard><Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Height"
                                                          To="14" Duration="0:0:0.18"/>
                                         <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity"
                                                          To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconGlyph"
+                                                Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                            <LinearDoubleKeyFrame Value="1.18" KeyTime="0:0:0.13"/>
+                                            <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.32"/>
+                                        </DoubleAnimationUsingKeyFrames>
+                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="IconGlyph"
+                                                Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                            <LinearDoubleKeyFrame Value="1.18" KeyTime="0:0:0.13"/>
+                                            <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.32"/>
+                                        </DoubleAnimationUsingKeyFrames>
                                     </Storyboard></BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
@@ -275,10 +290,20 @@
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <Border Style="{StaticResource StatPill}" Margin="0,0,10,0">
+                <Border Style="{StaticResource StatPill}" Margin="0,0,10,0" ToolTip="Live readings refresh every second">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="6" Height="6" Fill="#3FD0A0" VerticalAlignment="Center">
+                        <Ellipse x:Name="LiveDot" Width="6" Height="6" Fill="#3FD0A0" VerticalAlignment="Center">
                             <Ellipse.Effect><DropShadowEffect Color="#3FD0A0" BlurRadius="7" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
+                            <Ellipse.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard AutoReverse="True" RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.3"
+                                                             Duration="0:0:1.1"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Ellipse.Triggers>
                         </Ellipse>
                         <TextBlock Text="LIVE" Style="{StaticResource Eyebrow}" Margin="7,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -326,7 +351,9 @@
                         </Border>
 
                         <Border DockPanel.Dock="Bottom" Margin="10,0,10,6" Padding="10,8" CornerRadius="10"
-                                Background="#171514" BorderBrush="#332C22" BorderThickness="1">
+                                Background="#171514" BorderBrush="#332C22" BorderThickness="1"
+                                Cursor="Hand" ToolTip="Open the dashboard"
+                                MouseLeftButtonUp="SidebarScore_Click">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
@@ -340,7 +367,7 @@
                                     <TextBlock x:Name="SidebarScoreText" Text="—" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{StaticResource Text.Secondary}"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Text="&#xE74E;" Style="{StaticResource Glyph}" FontSize="12"
+                                <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="11"
                                            Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
@@ -489,7 +516,7 @@
                                     <Button Content="Report" Style="{StaticResource GhostButton}" Margin="0,0,10,0" Click="ExportReport_Click"/>
                                     <Button Content="What's New" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
                                             Click="WhatsNew_Click"/>
-                                    <Button Content="Rescan" Style="{StaticResource PrimaryButtonStyle}" Click="Rescan_Click"/>
+                                    <Button x:Name="RescanButton" Content="Rescan" Style="{StaticResource PrimaryButtonStyle}" Click="Rescan_Click"/>
                                 </StackPanel>
                             </Grid>
 
@@ -573,10 +600,10 @@
                                                                Foreground="{StaticResource Text.Secondary}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="5"
-                                                        Background="#1E1C1B" BorderBrush="#302D2C" BorderThickness="1" Padding="8,3">
-                                                    <TextBlock Text="VIEW DETAILS" Style="{StaticResource Eyebrow}"/>
-                                                </Border>
+                                                <Button Content="VIEW DETAILS" Style="{StaticResource MicroButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Tag="Resources" Click="GoToPage_Click"
+                                                        ToolTip="Open the Resources page"/>
                                             </Grid>
                                             <Grid Grid.Row="1" Margin="0,16,0,0">
                                                 <ctl:RingGauge x:Name="CpuRing" Width="92" Height="92" HorizontalAlignment="Right"
@@ -609,10 +636,10 @@
                                                                Foreground="{StaticResource Text.Secondary}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="5"
-                                                        Background="#1E1C1B" BorderBrush="#302D2C" BorderThickness="1" Padding="8,3">
-                                                    <TextBlock Text="VIEW DETAILS" Style="{StaticResource Eyebrow}"/>
-                                                </Border>
+                                                <Button Content="VIEW DETAILS" Style="{StaticResource MicroButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Tag="Resources" Click="GoToPage_Click"
+                                                        ToolTip="Open the Resources page"/>
                                             </Grid>
                                             <Grid Grid.Row="1" Margin="0,16,0,0">
                                                 <ctl:RingGauge x:Name="MemRing" Width="92" Height="92" HorizontalAlignment="Right"
@@ -645,10 +672,10 @@
                                                                Foreground="{StaticResource Text.Secondary}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="5"
-                                                        Background="#1E1C1B" BorderBrush="#302D2C" BorderThickness="1" Padding="8,3">
-                                                    <TextBlock Text="VIEW DETAILS" Style="{StaticResource Eyebrow}"/>
-                                                </Border>
+                                                <Button Content="VIEW DETAILS" Style="{StaticResource MicroButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Tag="Resources" Click="GoToPage_Click"
+                                                        ToolTip="Open the Resources page"/>
                                             </Grid>
                                             <Grid Grid.Row="1" Margin="0,16,0,0">
                                                 <ctl:RingGauge x:Name="DiskRing" Width="92" Height="92" HorizontalAlignment="Right"
@@ -689,9 +716,10 @@
                                                     Background="#141312" BorderBrush="#2E2B2A" BorderThickness="1" Padding="2">
                                                 <StackPanel Orientation="Horizontal">
                                                     <ToggleButton x:Name="ChipCpu" Style="{StaticResource ChipToggle}" Content="CPU"
-                                                                  IsChecked="True" Checked="Chip_Checked"/>
+                                                                  IsChecked="True" Checked="Chip_Checked"
+                                                                  ToolTip="Processor load"/>
                                                     <ToggleButton x:Name="ChipGpu" Style="{StaticResource ChipToggle}" Content="GPU"
-                                                                  Checked="Chip_Checked"/>
+                                                                  Checked="Chip_Checked" ToolTip="Graphics engine load"/>
                                                 </StackPanel>
                                             </Border>
                                         </Grid>
@@ -825,15 +853,21 @@
 
                                     <Border Style="{StaticResource CardBorder}">
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
-                                                <Border Style="{StaticResource IconTile}">
-                                                    <TextBlock Text="&#xE910;" Style="{StaticResource Glyph}" FontSize="14"
-                                                               Foreground="{StaticResource Text.Secondary}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock Text="Session" Style="{StaticResource H2}"
-                                                           Margin="11,0,0,0" VerticalAlignment="Center"/>
-                                            </StackPanel>
+                                            <Grid Margin="0,0,0,13">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Style="{StaticResource IconTile}">
+                                                        <TextBlock Text="&#xE910;" Style="{StaticResource Glyph}" FontSize="14"
+                                                                   Foreground="{StaticResource Text.Secondary}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="Session" Style="{StaticResource H2}"
+                                                               Margin="11,0,0,0" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <Button Content="COPY" Style="{StaticResource MicroButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Click="CopySession_Click"
+                                                        ToolTip="Copy this session summary to the clipboard"/>
+                                            </Grid>
 
                                             <Grid Margin="0,0,0,9">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -1036,6 +1070,27 @@
                                 </Border>
                             </UniformGrid>
 
+                            <Border Height="36" CornerRadius="9" Background="#141312" BorderBrush="#2A2727"
+                                    BorderThickness="1" Padding="10,0" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
+                                               Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                    <Grid Grid.Column="1" Margin="9,0,0,0">
+                                        <TextBox x:Name="DebloatFilter" Background="Transparent" BorderThickness="0"
+                                                 Foreground="{StaticResource Text.Primary}" FontSize="12.5"
+                                                 CaretBrush="{StaticResource Accent.Brush}"
+                                                 VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
+                                        <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
+                                                   FontSize="12.5" Foreground="#6E6866" VerticalAlignment="Center"
+                                                   IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
                             <Border Style="{StaticResource CardBorder}" Padding="18,4,18,12">
                                 <StackPanel>
                                     <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource DebloatRow}"/>
@@ -1078,7 +1133,7 @@
                 CornerRadius="10" Padding="16,10" Opacity="0" IsHitTestVisible="False">
             <Border.RenderTransform><TranslateTransform x:Name="ToastTx"/></Border.RenderTransform>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="12"
+                <TextBlock x:Name="ToastGlyph" Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="12"
                            Foreground="{StaticResource Accent.Brush}" VerticalAlignment="Center"/>
                 <TextBlock x:Name="ToastText" Text="" Margin="8,0,0,0" FontSize="12.5"
                            Foreground="{StaticResource Text.Primary}"/>

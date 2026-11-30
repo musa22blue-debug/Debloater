@@ -1,4 +1,4 @@
-<Window x:Class="NexusDebloater.Views.SaveReportDialog"
+﻿<Window x:Class="NexusDebloater.Views.SaveReportDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Export report" Width="560" Height="470"
@@ -110,8 +110,16 @@
 
                 <TextBlock Text="FOLDER" Style="{StaticResource Eyebrow}" Margin="0,18,0,7"/>
                 <Border x:Name="FolderField" Height="40" CornerRadius="9" Background="#171514"
-                        BorderBrush="#2E2A29" BorderThickness="1" Padding="12,0">
-                    <TextBox x:Name="FolderBox" Style="{StaticResource Field}" TextChanged="FolderBox_TextChanged"/>
+                        BorderBrush="#2E2A29" BorderThickness="1" Padding="12,0,6,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="FolderBox" Style="{StaticResource Field}" TextChanged="FolderBox_TextChanged"/>
+                        <Button Grid.Column="1" Content="Browse" Style="{StaticResource Quiet}"
+                                Click="Browse_Click" Margin="8,0,0,0" ToolTip="Pick a folder without typing a path"/>
+                    </Grid>
                 </Border>
 
                 <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
