@@ -30,19 +30,17 @@ public partial class MainWindow : Window
     private readonly double[] _gpuHistory = new double[HistoryLength];
     private readonly DispatcherTimer _timer;
     private readonly LiveMetrics _metrics = new();
-    private readonly GpuMetrics _gpu = new();
+    private readonly HardwareSampler _sampler = new();
 
     private DispatcherTimer? _toastTimer;
     private Button? _active;
-    private int _cpuStart = HistoryLength;
-    private int _gpuStart = HistoryLength;
     private int _catalogueCount = -1;
     private bool _showGpu;
     private bool _chipSync;
     private bool _scanning;
 
-    private readonly HardwareSensors _sensors = new();
-    private Task _sensorTask = Task.CompletedTask;
+    private bool _samplingActive;
+    private bool _chartQueued;
     private TrayHost? _tray;
     private SystemSpecs? _specs;
     private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
@@ -58,6 +56,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.4.0");
+
         for (var i = 0; i < HistoryLength; i++)
         {
             _cpuHistory[i] = double.NaN;
@@ -148,14 +149,14 @@ public partial class MainWindow : Window
         };
 
         Loaded += OnLoaded;
-        SizeChanged += (_, _) => DrawChart();
+        SizeChanged += (_, _) => QueueChartDraw();
         Closed += (_, _) =>
         {
             _timer.Stop();
+            _sampler.Dispose();
             _metrics.Dispose();
-            _gpu.Dispose();
-            if (_sensorTask.IsCompleted) _sensors.Dispose();
             _tray?.Dispose();
+            AppState.Flush();
         };
     }
 
@@ -180,17 +181,21 @@ public partial class MainWindow : Window
         ShowPage(startPage, FindNavButton(startPage));
 
         _metrics.Open();
-
-        // Driver-level sensor open holds a lock; keep it off the UI thread and
-        // never sample through that lock until the open has finished.
-        _sensorTask = Task.Run(() => { _sensors.Open(); _sensors.Sample(); });
-
         UpdateMetrics();
         DrawChart();
 
-        // Live readings keep ticking while the profile scan runs in parallel.
-        _timer.Start();
+        // Paint the last real profile immediately; the scan below replaces it.
+        ApplyCachedProfile();
+        AnnounceUpdate();
 
+        IsVisibleChanged += (_, _) => UpdateSamplingState();
+        StateChanged += (_, _) => UpdateSamplingState();
+
+        _sampler.Start();
+        _timer.Start();
+        _samplingActive = true;
+
+        // Live readings keep ticking while the profile scan runs in parallel.
         await ScanAsync();
     }
 
@@ -239,6 +244,61 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>A previous real scan makes the first frame useful instead of empty.</summary>
+    private void ApplyCachedProfile()
+    {
+        var cached = ScanCache.Load();
+        if (cached is null) return;
+
+        _specs = cached;
+        ApplySpecs(cached);
+        ScoreLastScan.Text = $"cached {cached.ScannedAt:HH:mm}";
+    }
+
+    private void AnnounceUpdate()
+    {
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.4.0";
+        if (AppState.Read("seenVersion") == version) return;
+
+        AppState.Write("seenVersion", version);
+        ShowToast($"v{version} is ready - open What's New for the release log");
+    }
+
+    // ---------------------------------------------------------------- hardware --
+
+    /// <summary>Pauses live sampling and chart drawing when there is no window to update.</summary>
+    private void UpdateSamplingState()
+    {
+        var active = IsVisible && WindowState != WindowState.Minimized;
+        _sampler.Paused = !active;
+
+        if (active)
+        {
+            if (_samplingActive) return;
+
+            _samplingActive = true;
+            ResetHistory();
+            _timer.Start();
+            UpdateMetrics();
+            QueueChartDraw();
+        }
+        else
+        {
+            _samplingActive = false;
+            _timer.Stop();
+        }
+    }
+
+    /// <summary>Clears the 60 s window after a pause so the line never fakes continuity.</summary>
+    private void ResetHistory()
+    {
+        for (var i = 0; i < HistoryLength; i++)
+        {
+            _cpuHistory[i] = double.NaN;
+            _gpuHistory[i] = double.NaN;
+        }
+    }
+
     // --------------------------------------------------------------- identity --
 
     private void ApplyIdentity()
@@ -283,34 +343,50 @@ public partial class MainWindow : Window
 
         // The score is the one card whose content arrives asynchronously; let it
         // breathe while the real read happens instead of sitting on a dead dash.
+        var hasProfile = _specs is not null;
+        var cachedAt = _specs?.ScannedAt;
         SetRescanBusy(true);
-        ScoreLastScan.Text = "scanning...";
-        ScoreLastScan.ToolTip = null;
+        ScoreLastScan.Text = cachedAt is DateTime at ? $"cached {at:HH:mm}" : "scanning...";
+        ScoreLastScan.ToolTip = hasProfile ? "Refreshing - the visible profile is from the cached scan" : null;
         ScoreGrade.Text = "SCANNING";
         ScoreValue.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.4, TimeSpan.FromMilliseconds(520))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
         });
-        HealthStateText.Text = "reading profile…";
+        HealthStateText.Text = hasProfile ? "refreshing profile…" : "reading profile…";
         HealthStateText.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(420))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
         });
-        PulseHealthBars(true);
+        if (!hasProfile) PulseHealthBars(true);
 
         try
         {
             var specs = await Task.Run(SystemDetector.Detect);
+
+            // A rescan can run from the tray while the live timer is paused;
+            // score the disk as it is now, not as it was when the window hid.
+            _metrics.Sample();
+
             _specs = specs;
             ApplySpecs(specs);
+
+            // Write the cache off the UI thread; it is only a warm-start aid.
+            _ = Task.Run(() => ScanCache.Save(specs));
             return true;
         }
         catch (Exception ex)
         {
+            // With no previous profile, replace the transient "Detecting…"
+            // placeholders with an explicit unavailable state.
+            if (_specs is null) ShowUnavailableProfile();
+
             ScoreLastScan.Text = "failed";
-            ScoreLastScan.ToolTip = ex.Message;
+            ScoreLastScan.ToolTip = _specs is null
+                ? ex.Message
+                : $"Refresh failed: {ex.Message}\nShowing the previous profile from {_specs.ScannedAt:HH:mm}.";
             ScoreGrade.Text = "SCAN ERROR";
             return false;
         }
@@ -327,20 +403,43 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowUnavailableProfile()
+    {
+        SessionWindows.Text = "n/a";
+        SessionCpu.Text = "n/a";
+        SessionGpu.Text = "n/a";
+        SessionMemory.Text = "n/a";
+        SessionCpu.ToolTip = "Processor details unavailable";
+        SessionDomain.Text = "Domain status unavailable";
+        ReviewDisk.Text = "n/a";
+        ReviewApps.Text = "Package scan unavailable";
+        ReviewServices.Text = "Service scan unavailable";
+    }
+
     private void ApplySpecs(SystemSpecs specs)
     {
-        SessionWindows.Text = specs.BuildNumber > 0
-            ? $"{TrimEdition(specs.WindowsEdition)}, build {specs.BuildNumber}"
+        var edition = string.IsNullOrWhiteSpace(specs.WindowsEdition) || specs.WindowsEdition == "n/a"
+            ? "n/a"
             : TrimEdition(specs.WindowsEdition);
+        SessionWindows.Text = specs.BuildNumber > 0 && edition != "n/a"
+            ? $"{edition}, build {specs.BuildNumber}"
+            : edition;
 
-        SessionCpu.Text = string.IsNullOrWhiteSpace(specs.CpuName) ? "Not detected" : specs.CpuName;
-        SessionGpu.Text = string.IsNullOrWhiteSpace(specs.GpuName) ? "Not detected" : specs.GpuName;
-        SessionMemory.Text = string.IsNullOrWhiteSpace(specs.RamTotalGb) ? "Not detected" : $"{specs.RamTotalGb} installed";
-        SessionCpu.ToolTip = $"{specs.CpuName}\n{specs.CpuCores} cores / {specs.CpuThreads} threads";
+        SessionCpu.Text = string.IsNullOrWhiteSpace(specs.CpuName) ? "n/a" : specs.CpuName;
+        SessionGpu.Text = string.IsNullOrWhiteSpace(specs.GpuName) ? "n/a" : specs.GpuName;
+        SessionMemory.Text = string.IsNullOrWhiteSpace(specs.RamTotalGb) || specs.RamTotalGb == "n/a"
+            ? "n/a"
+            : $"{specs.RamTotalGb} installed";
+        SessionCpu.ToolTip = specs.CpuCores > 0 && specs.CpuThreads > 0
+            ? $"{specs.CpuName}\n{specs.CpuCores} cores / {specs.CpuThreads} threads"
+            : "Processor details unavailable";
 
-        SessionDomain.Text = specs.IsDomainJoined
-            ? "Domain joined - group policy may override changes"
-            : "Not domain joined";
+        SessionDomain.Text = specs.IsDomainJoined switch
+        {
+            true => "Domain joined - group policy may override changes",
+            false => "Not domain joined",
+            null => "Domain status unavailable"
+        };
 
         ScoreLastScan.Text = $"{specs.ScannedAt:HH:mm}";
         ReviewSubtitle.Text = $"Measured on {Environment.MachineName} at {specs.ScannedAt:HH:mm}";
@@ -537,18 +636,22 @@ public partial class MainWindow : Window
 
     private void UpdateMetrics()
     {
+        if (!IsVisible || WindowState == WindowState.Minimized) return;
+
         _metrics.Sample();
-        _gpu.Sample();
-        if (_sensorTask.IsCompleted) _sensors.Sample();
+        var hardware = _sampler.Latest;
 
         UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
-        if (!double.IsNaN(_metrics.CpuLoad))
-        {
-            CpuText.Text = $"{_metrics.CpuLoad:F0}%";
-            PushCpu(_metrics.CpuLoad);
-        }
+        if (!double.IsNaN(_metrics.CpuLoad)) CpuText.Text = $"{_metrics.CpuLoad:F0}%";
 
-        CpuSub.Text = _sensors.CpuTempC is double cpuTemp ? $"CPU usage \u00b7 {cpuTemp:F0}\u00b0C" : "CPU usage";
+        // Push gaps too: a failed sample must not leave a stale line at "now".
+        PushCpu(_metrics.CpuLoad);
+
+        CpuSub.Text = double.IsNaN(_metrics.CpuLoad)
+            ? "CPU readings unavailable"
+            : double.IsNaN(hardware.CpuTempC)
+                ? "CPU usage"
+                : $"CPU usage \u00b7 {hardware.CpuTempC:F0}\u00b0C";
 
         if (double.IsNaN(_metrics.RamUsedPercent))
         {
@@ -576,10 +679,10 @@ public partial class MainWindow : Window
             DiskSub.Text = $"{ToGb((ulong)_metrics.DiskUsedBytes):F0} / {ToGb((ulong)_metrics.DiskTotalBytes):F0} GB used";
         }
 
-        if (!double.IsNaN(_gpu.Utilization)) PushGpu(_gpu.Utilization);
+        PushGpu(hardware.GpuUtilization);
 
         UpdateChartReadout();
-        DrawChart();
+        QueueChartDraw();
     }
 
     private static void UpdateGauge(RingGauge ring, TextBlock value, TextBlock caption, double reading, string captionText)
@@ -610,81 +713,117 @@ public partial class MainWindow : Window
     {
         Array.Copy(_cpuHistory, 1, _cpuHistory, 0, HistoryLength - 1);
         _cpuHistory[^1] = value;
-        if (_cpuStart > 0) _cpuStart--;
     }
 
     private void PushGpu(double value)
     {
         Array.Copy(_gpuHistory, 1, _gpuHistory, 0, HistoryLength - 1);
         _gpuHistory[^1] = value;
-        if (_gpuStart > 0) _gpuStart--;
     }
 
     private void UpdateChartReadout()
     {
         if (ChartValue is null) return;
 
-        var reading = _showGpu ? _gpu.Utilization : _metrics.CpuLoad;
-        var temp = _showGpu ? _sensors.GpuTempC : _sensors.CpuTempC;
+        var hardware = _sampler.Latest;
+        var reading = _showGpu ? hardware.GpuUtilization : _metrics.CpuLoad;
+        var temp = _showGpu ? hardware.GpuTempC : hardware.CpuTempC;
 
         ChartValue.Text = double.IsNaN(reading)
             ? "n/a"
-            : temp is double t ? $"{reading:F0}% \u00b7 {t:F0}\u00b0C" : $"{reading:F0}%";
+            : !double.IsNaN(temp)
+                ? $"{reading:F0}% \u00b7 {temp:F0}\u00b0C"
+                : $"{reading:F0}%";
+    }
+
+    /// <summary>Queues one chart redraw at render priority instead of drawing per event/tick.</summary>
+    private void QueueChartDraw()
+    {
+        if (_chartQueued || !IsVisible || WindowState == WindowState.Minimized) return;
+        if (Page_Home is null || Page_Home.Visibility != Visibility.Visible) return;
+
+        _chartQueued = true;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _chartQueued = false;
+            if (IsVisible && Page_Home.Visibility == Visibility.Visible) DrawChart();
+        }), DispatcherPriority.Render);
     }
 
     private void DrawChart()
     {
-        if (ChartLine is null || ChartFill is null) return;
+        if (ChartLine is null || ChartFill is null || ChartDot is null) return;
+        if (Page_Home is null || Page_Home.Visibility != Visibility.Visible) return;
         if (ChartLine.Parent is not FrameworkElement host) return;
 
         double w = host.ActualWidth, h = host.ActualHeight;
         if (w < 20 || h < 20) return;
 
         var data = _showGpu ? _gpuHistory : _cpuHistory;
-        var first = _showGpu ? _gpuStart : _cpuStart;
 
-        var line = new PointCollection(HistoryLength);
-        var fill = new PointCollection(HistoryLength + 2);
+        var lineGeometry = new PathGeometry();
+        var fillGeometry = new PathGeometry();
+        var run = new List<Point>();
+        Point? last = null;
 
-        var samples = HistoryLength - first;
-        if (samples < 1)
+        void FinishRun()
         {
-            ChartLine.Points = line;
-            ChartFill.Points = fill;
-            return;
+            if (run.Count == 0) return;
+
+            // Each contiguous run is its own figure, so a missing sample is a real
+            // break in the chart instead of a false connection across the gap.
+            if (run.Count > 1)
+            {
+                var lineFigure = new PathFigure { StartPoint = run[0], IsClosed = false };
+                var lineSegment = new PolyLineSegment();
+                for (var i = 1; i < run.Count; i++) lineSegment.Points.Add(run[i]);
+                lineFigure.Segments.Add(lineSegment);
+                lineGeometry.Figures.Add(lineFigure);
+            }
+
+            var fillFigure = new PathFigure { StartPoint = new Point(run[0].X, h), IsClosed = true };
+            var fillSegment = new PolyLineSegment();
+            foreach (var point in run) fillSegment.Points.Add(point);
+            fillSegment.Points.Add(new Point(run[^1].X, h));
+            fillFigure.Segments.Add(fillSegment);
+            fillGeometry.Figures.Add(fillFigure);
+
+            run.Clear();
         }
 
-        var span = Math.Max(1, HistoryLength - 1 - first);
-        for (var i = first; i < HistoryLength; i++)
+        // The array is ordered oldest -> newest, so index 59 is "now" on the
+        // right edge. Leading NaNs stay empty instead of shifting the series.
+        for (var i = 0; i < HistoryLength; i++)
         {
             var value = double.IsNaN(data[i]) ? double.NaN : Math.Clamp(data[i], 0, 100);
             if (double.IsNaN(value))
             {
-                // A gap in the series: break the polyline instead of drawing a false 0%.
-                if (line.Count > 0)
-                {
-                    fill.Add(new Point(line[^1].X, h));
-                    line.Add(new Point(line[^1].X, line[^1].Y));
-                }
-
+                FinishRun();
                 continue;
             }
 
-            var point = new Point((i - first) / span * w, h - value / 100.0 * h);
-            line.Add(point);
-            fill.Add(point);
+            var point = new Point(i / (double)(HistoryLength - 1) * w, h - value / 100.0 * h);
+            run.Add(point);
+            last = point;
         }
 
-        if (line.Count > 0)
+        FinishRun();
+
+        ChartLine.Data = lineGeometry;
+        ChartFill.Data = fillGeometry;
+
+        if (last is Point newest)
         {
-            // Close the area down to the baseline, starting from the first sample:
-            // anchoring at x = 0 drew a red wall down the left edge of the chart.
-            fill.Insert(0, new Point(line[0].X, h));
-            fill.Add(new Point(line[^1].X, h));
+            // Keep the glowing tip fully inside the plot, even at the newest edge.
+            var x = Math.Clamp(newest.X, 4, Math.Max(4, w - 4));
+            var y = Math.Clamp(newest.Y, 4, Math.Max(4, h - 4));
+            ChartDot.Margin = new Thickness(x - 3.5, y - 3.5, 0, 0);
+            ChartDot.Visibility = Visibility.Visible;
         }
-
-        ChartLine.Points = line;
-        ChartFill.Points = fill;
+        else
+        {
+            ChartDot.Visibility = Visibility.Collapsed;
+        }
     }
 
     // ----------------------------------------------------------------- chips --
@@ -703,7 +842,7 @@ public partial class MainWindow : Window
             AppState.Write("chart", _showGpu ? "gpu" : "cpu");
             ApplyChartSeriesColor();
             UpdateChartReadout();
-            DrawChart();
+            QueueChartDraw();
         }
         finally
         {
@@ -718,16 +857,30 @@ public partial class MainWindow : Window
 
         var line = TryFindResource(_showGpu ? "Gpu.Brush" : "Accent.Brush") as Brush;
         var fill = TryFindResource(_showGpu ? "Gpu.ChartFill" : "Accent.ChartFill") as Brush;
+        var glow = _showGpu ? Color.FromRgb(0x3F, 0xA9, 0xF5) : Color.FromRgb(0xFF, 0x3B, 0x21);
+
         if (line is not null) ChartLine.Stroke = line;
         if (fill is not null) ChartFill.Fill = fill;
 
         ChartLine.Effect = new DropShadowEffect
         {
-            Color = _showGpu ? Color.FromRgb(0x3F, 0xA9, 0xF5) : Color.FromRgb(0xFF, 0x3B, 0x21),
+            Color = glow,
             BlurRadius = 10,
             ShadowDepth = 0,
             Opacity = 0.55
         };
+
+        if (ChartDot is not null)
+        {
+            if (line is not null) ChartDot.Fill = line;
+            ChartDot.Effect = new DropShadowEffect
+            {
+                Color = glow,
+                BlurRadius = 8,
+                ShadowDepth = 0,
+                Opacity = 0.9
+            };
+        }
     }
 
     // ------------------------------------------------------------- navigation --
@@ -806,8 +959,18 @@ public partial class MainWindow : Window
         }
     }
 
-    private void WhatsNew_Click(object sender, RoutedEventArgs e) =>
-        ShowToast("v0.3 - animated splash, shimmer loading, smooth scroll, richer cards");
+    private void WhatsNew_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            new WhatsNewDialog { Owner = this }.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            // A missing style or dialog failure must not shut the app down.
+            ShowToast("Could not open the release log: " + ex.Message, true);
+        }
+    }
 
     private void ShowPage(string title, Button? navButton)
     {
@@ -868,7 +1031,7 @@ public partial class MainWindow : Window
         SlideIn(page);
         if (!isHome) StaggerChildren(page);
 
-        if (isHome) Dispatcher.BeginInvoke(new Action(DrawChart), DispatcherPriority.Loaded);
+        if (isHome) QueueChartDraw();
         if (isStartup) _ = LoadStartupAsync();
         if (isDebloat) _ = LoadDebloatAsync();
     }
@@ -996,14 +1159,26 @@ public partial class MainWindow : Window
 
     private static void SlideIn(FrameworkElement page)
     {
+        var scale = new ScaleTransform(0.996, 0.996);
         var offset = new TranslateTransform(0, 12);
-        page.RenderTransform = offset;
+
+        page.RenderTransform = new TransformGroup { Children = { scale, offset } };
+        page.RenderTransformOrigin = new Point(0.5, 0.5);
         page.Opacity = 1;
+
         page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
         {
             EasingFunction = EaseOut, FillBehavior = FillBehavior.Stop
         });
         offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(260))
+        {
+            EasingFunction = EaseOut
+        });
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(300))
+        {
+            EasingFunction = EaseOut
+        });
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(300))
         {
             EasingFunction = EaseOut
         });
@@ -1305,6 +1480,7 @@ public partial class MainWindow : Window
     private ReportSnapshot BuildSnapshot()
     {
         var specs = _specs;
+        var hardware = _sampler.Latest;
         return new ReportSnapshot(
             DateTime.Now,
             Environment.MachineName,
@@ -1315,9 +1491,9 @@ public partial class MainWindow : Window
             _score,
             _grade,
             Fix(_metrics.CpuLoad),
-            Fix(_gpu.Utilization),
-            _sensors.CpuTempC,
-            _sensors.GpuTempC,
+            Fix(hardware.GpuUtilization),
+            double.IsNaN(hardware.CpuTempC) ? null : hardware.CpuTempC,
+            double.IsNaN(hardware.GpuTempC) ? null : hardware.GpuTempC,
             Fix(_metrics.RamUsedPercent),
             Fix(_metrics.DiskUsedPercent),
             specs?.StorageSummary ?? "-",

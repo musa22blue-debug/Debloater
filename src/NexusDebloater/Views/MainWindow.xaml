@@ -297,6 +297,11 @@
                            Foreground="{StaticResource Text.Primary}" VerticalAlignment="Center"/>
                 <TextBlock Text="Tweaking Utility" FontSize="12.5" Margin="6,0,0,0"
                            Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                <Border Background="#1B1918" CornerRadius="4" Padding="5,1" Margin="8,0,0,0"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="AppVersionText" Text="v0.4.0" FontSize="8.5"
+                               Foreground="#6E6866"/>
+                </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="22,0" VerticalAlignment="Center">
@@ -310,7 +315,8 @@
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <Border Style="{StaticResource StatPill}" Margin="0,0,10,0" ToolTip="Live readings refresh every second">
+                <Border Style="{StaticResource StatPill}" Margin="0,0,10,0"
+                        ToolTip="Live readings refresh every second and pause while the window is minimized">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="LiveDot" Width="6" Height="6" Fill="#3FD0A0" VerticalAlignment="Center">
                             <Ellipse.Effect><DropShadowEffect Color="#3FD0A0" BlurRadius="7" ShadowDepth="0" Opacity="0.8"/></Ellipse.Effect>
@@ -557,7 +563,7 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Button Content="Report" Style="{StaticResource GhostButton}" Margin="0,0,10,0" Click="ExportReport_Click"/>
                                     <Button Content="What's New" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
-                                            Click="WhatsNew_Click"/>
+                                            ToolTip="Release notes and update log" Click="WhatsNew_Click"/>
                                     <Button x:Name="RescanButton" Style="{StaticResource PrimaryButtonStyle}"
                                             MinWidth="112" AutomationProperties.Name="Rescan system profile"
                                             Click="Rescan_Click">
@@ -827,14 +833,22 @@
                                                     <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
                                                     <Rectangle Grid.Row="4" Height="1" VerticalAlignment="Top" Fill="#1B1918"/>
 
-                                                    <Polyline Grid.RowSpan="5" x:Name="ChartFill" StrokeThickness="0" Opacity="0.30"
-                                                              Fill="{StaticResource Accent.ChartFill}"/>
-                                                    <Polyline Grid.RowSpan="5" x:Name="ChartLine" Stroke="{StaticResource Accent.Brush}"
-                                                              StrokeThickness="1.7" StrokeLineJoin="Round">
-                                                        <Polyline.Effect>
+                                                    <Path Grid.RowSpan="5" x:Name="ChartFill" Opacity="0.30"
+                                                          Fill="{StaticResource Accent.ChartFill}"/>
+                                                    <Path Grid.RowSpan="5" x:Name="ChartLine" Stroke="{StaticResource Accent.Brush}"
+                                                          StrokeThickness="1.7" StrokeLineJoin="Round">
+                                                        <Path.Effect>
                                                             <DropShadowEffect Color="#FF3B21" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/>
-                                                        </Polyline.Effect>
-                                                    </Polyline>
+                                                        </Path.Effect>
+                                                    </Path>
+                                                    <Ellipse x:Name="ChartDot" Grid.RowSpan="5" Width="7" Height="7"
+                                                             HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                             Fill="{StaticResource Accent.Brush}" Visibility="Collapsed"
+                                                             IsHitTestVisible="False">
+                                                        <Ellipse.Effect>
+                                                            <DropShadowEffect Color="#FF3B21" BlurRadius="8" ShadowDepth="0" Opacity="0.9"/>
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
                                                 </Grid>
 
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"

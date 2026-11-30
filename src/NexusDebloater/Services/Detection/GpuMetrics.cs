@@ -32,12 +32,19 @@ public sealed class GpuMetrics : IDisposable
             }
 
             var total = 0d;
+            var measured = 0;
             foreach (var counter in _counters)
             {
-                try { total += counter.NextValue(); } catch { }
+                try
+                {
+                    total += counter.NextValue();
+                    measured++;
+                }
+                catch { }
             }
 
-            Utilization = Math.Clamp(total, 0d, 100d);
+            // If every counter failed there is no measurement; 0% would be a guess.
+            Utilization = measured > 0 ? Math.Clamp(total, 0d, 100d) : double.NaN;
         }
         catch
         {

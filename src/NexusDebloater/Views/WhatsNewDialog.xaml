@@ -1,0 +1,184 @@
+﻿<Window x:Class="NexusDebloater.Views.WhatsNewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:NexusDebloater.Controls"
+        Title="What's New" Width="660" Height="640"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
+        SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <Style x:Key="ReleaseCard" TargetType="Border">
+            <Setter Property="Background" Value="#151312"/>
+            <Setter Property="BorderBrush" Value="#2A2625"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="ReleaseBullet" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+    </Window.Resources>
+
+    <Border CornerRadius="18" Background="#121110" BorderBrush="#2E2A28" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="40" ShadowDepth="12" Opacity="0.65"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Margin="24,22,18,0" MouseLeftButtonDown="Shell_MouseDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Width="42" Height="42" CornerRadius="12" Background="#241C1A"
+                        BorderBrush="#4A2A20" BorderThickness="1">
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="18" Foreground="#FF9C82"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
+                    <TextBlock x:Name="VersionLine" Text="" Style="{StaticResource Micro}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="2" Content="&#xE8BB;" Style="{StaticResource GhostButton}"
+                        Padding="9,5" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                        AutomationProperties.Name="Close release notes"
+                        VerticalAlignment="Top" Click="Close_Click"/>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" Margin="24,16,20,0" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" ctl:SmoothScroll.Enabled="True"
+                          Padding="0,0,4,0">
+                <StackPanel>
+                    <Border CornerRadius="12" Padding="18,16" Margin="0,0,0,16"
+                            BorderThickness="1" BorderBrush="#4A2A20">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2A1712" Offset="0"/>
+                                <GradientStop Color="#151110" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock Text="v0.4.0 — PERFORMANCE &amp; POLISH"
+                                       Style="{StaticResource Eyebrow}" Foreground="#FF9C82"/>
+                            <TextBlock Text="Faster where it counts, smoother where you look."
+                                       Style="{StaticResource H2}" FontSize="17" Margin="0,6,0,4"/>
+                            <TextBlock Text="GPU and temperature polling moved off the UI thread, the dashboard is useful from the first frame, and the motion and cards got another pass."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReleaseCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="13"
+                                           Foreground="#FF8A70" VerticalAlignment="Center"/>
+                                <TextBlock Text="Performance" Style="{StaticResource H2}" FontSize="13.5"
+                                           Margin="9,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,12,0,0">
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> GPU and temperature polling now runs on one background loop; the window never waits on a driver read.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Live sampling and chart drawing pause while the app is minimized or hidden, then resume with an honest fresh window.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Chart redraws are coalesced, and pages other than the dashboard no longer repaint a hidden chart.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Independent scan probes run in parallel, and the last successful profile is cached so the first frame shows real values and their real scan time while a fresh scan runs.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> One installed-app inventory is shared for 30 seconds, so opening Debloating no longer repeats the dashboard's PowerShell and winget scan.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Navigation and chart choices are cached in memory and flushed in the background instead of rewriting a file on every click.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReleaseCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="13"
+                                           Foreground="#D9B45C" VerticalAlignment="Center"/>
+                                <TextBlock Text="Motion &amp; cards" Style="{StaticResource H2}" FontSize="13.5"
+                                           Margin="9,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,12,0,0">
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#D9B45C">•</Run> Page changes settle with a subtle scale and rise, and the chart gained a glowing live point at the newest real sample.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#D9B45C">•</Run> Every card lifts with a stronger shadow on hover, and the title bar carries the running version.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReleaseCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="13"
+                                           Foreground="#5FCFA4" VerticalAlignment="Center"/>
+                                <TextBlock Text="Fixes" Style="{StaticResource H2}" FontSize="13.5"
+                                           Margin="9,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,12,0,0">
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> The chart anchors its newest sample at "now" and renders missing samples as real gaps instead of a false connecting line.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> A rescan started from the tray reads the disk again before scoring, instead of using a reading from before the window hid.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> Domain membership is now joined, not joined, or unavailable when WMI cannot answer - never a guessed "not joined" that gets cached.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> The cached profile keeps its "cached HH:mm" label during a refresh, and a failed refresh explains which scan is still on screen.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> GPU and temperature readings are cleared while hidden, so the first frame after resume cannot show stale values.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#5FCFA4">•</Run> WMI searchers and their result sets are released after every scan probe.
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Full history is in CHANGELOG.md."
+                               Style="{StaticResource Micro}" Margin="2,4,0,8"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" Margin="24,12,24,20">
+                <TextBlock Text="Nexus Tweaking Utility · read-only release log"
+                           Style="{StaticResource Micro}" VerticalAlignment="Center"/>
+                <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
+                        HorizontalAlignment="Right" Click="Close_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

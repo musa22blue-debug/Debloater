@@ -65,6 +65,10 @@ public sealed class HardwareSensors : IDisposable
 
     private void SampleCore()
     {
+        // Never let a failed read inherit the previous temperature.
+        CpuTempC = null;
+        GpuTempC = null;
+
         if (_computer is null) return;
 
         try
@@ -87,8 +91,8 @@ public sealed class HardwareSensors : IDisposable
                 else gpu = temps.Max();
             }
 
-            if (cpu.HasValue) CpuTempC = cpu;
-            if (gpu.HasValue) GpuTempC = gpu;
+            CpuTempC = cpu;
+            GpuTempC = gpu;
         }
         catch (Exception ex)
         {

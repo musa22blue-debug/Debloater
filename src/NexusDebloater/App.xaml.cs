@@ -197,6 +197,13 @@ public partial class App : Application
         }
     }
 
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // Flush any debounced UI state before the process disappears.
+        Services.AppState.Flush();
+        base.OnExit(e);
+    }
+
     private static string Dump(string tag, Exception ex)
     {
         var sb = new StringBuilder();

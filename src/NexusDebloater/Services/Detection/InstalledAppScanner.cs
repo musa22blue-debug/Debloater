@@ -12,15 +12,37 @@ namespace NexusDebloater.Services.Detection;
 public static class InstalledAppScanner
 {
     private const int ProcessTimeoutMs = 15000;
+    private static readonly object Gate = new();
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(30);
+    private static HashSet<string>? _cached;
+    private static DateTime _cachedAt;
 
+    /// <summary>
+    /// Returns a shared inventory for a short window. The dashboard scan and the
+    /// Debloat planner ask for the same data seconds apart; without this they each
+    /// launch PowerShell and winget for the same answer.
+    /// </summary>
     public static HashSet<string> ScanInstalledIds()
     {
-        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        lock (Gate)
+        {
+            if (_cached is not null && DateTime.UtcNow - _cachedAt < CacheLifetime)
+                return new HashSet<string>(_cached, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var name in GetAppxPackageNames()) ids.Add(name);
-        foreach (var id in GetWingetIds()) ids.Add(id);
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in GetAppxPackageNames()) ids.Add(name);
+            foreach (var id in GetWingetIds()) ids.Add(id);
 
-        return ids;
+            // Never cache an empty result: both probes may have failed, and a
+            // 30-second empty cache would hide every installed app.
+            if (ids.Count > 0)
+            {
+                _cached = ids;
+                _cachedAt = DateTime.UtcNow;
+            }
+
+            return new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+        }
     }
 
     private static List<string> GetAppxPackageNames()

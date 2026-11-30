@@ -66,6 +66,7 @@
     </LinearGradientBrush>
 
     <DropShadowEffect x:Key="CardShadow"   Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.40"/>
+    <DropShadowEffect x:Key="CardShadowHover" Color="#000000" BlurRadius="25" ShadowDepth="7" Opacity="0.48"/>
     <DropShadowEffect x:Key="AccentGlowFx" Color="#FF3B21" BlurRadius="14" ShadowDepth="0" Opacity="0.50"/>
     <DropShadowEffect x:Key="GoldGlowFx"   Color="#D99A22" BlurRadius="16" ShadowDepth="0" Opacity="0.50"/>
 
@@ -126,6 +127,7 @@
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="BorderBrush" Value="#4B413C"/>
                 <Setter Property="Background" Value="{StaticResource Card.GradientHover}"/>
+                <Setter Property="Effect" Value="{StaticResource CardShadowHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>

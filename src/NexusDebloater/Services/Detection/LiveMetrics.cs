@@ -95,11 +95,13 @@ public sealed class LiveMetrics : IDisposable
 
     private void SampleMemory()
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            RamUsedPercent = double.NaN;
-            return;
-        }
+        // Bytes are cleared with the percentage: an unavailable sample must not
+        // leave a plausible-looking size from the previous tick.
+        RamUsedBytes = 0;
+        RamTotalBytes = 0;
+        RamUsedPercent = double.NaN;
+
+        if (!OperatingSystem.IsWindows()) return;
 
         try
         {
@@ -125,6 +127,10 @@ public sealed class LiveMetrics : IDisposable
 
     private void SampleDisk()
     {
+        DiskUsedBytes = 0;
+        DiskTotalBytes = 0;
+        DiskUsedPercent = double.NaN;
+
         try
         {
             var root = Path.GetPathRoot(Environment.SystemDirectory);
