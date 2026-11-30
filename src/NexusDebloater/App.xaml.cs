@@ -23,8 +23,8 @@ public partial class App : Application
         _instanceLock = new Mutex(true, @"Local\NexusDebloater.SingleInstance", out var firstInstance);
         if (!firstInstance)
         {
-            MessageBox.Show("Nexus Tweaking Utility is already running.", "Already running",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            NoticeDialog.Show("Already running",
+                "Nexus Tweaking Utility is already open. Close the other window and try again.", error: false);
             Shutdown();
             return;
         }
@@ -37,7 +37,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
         {
             Trace(Dump("DISPATCHER", args.Exception));
-            MessageBox.Show(args.Exception.Message, "Render error", MessageBoxButton.OK, MessageBoxImage.Error);
+            NoticeDialog.Show("Render error", args.Exception.Message, LogPath, folder: DataFolder);
             args.Handled = true;
             Shutdown();
         };
@@ -48,9 +48,9 @@ public partial class App : Application
         var platform = PlatformDetector.Detect();
         if (!PlatformDetector.IsSupported(platform))
         {
-            MessageBox.Show(
+            NoticeDialog.Show("Unsupported platform",
                 $"Nexus Debloater needs Windows 10 or 11.\nDetected: {PlatformDetector.Describe(platform)}",
-                "Unsupported platform", MessageBoxButton.OK, MessageBoxImage.Warning);
+                error: false);
             Shutdown();
             return;
         }
@@ -80,8 +80,7 @@ public partial class App : Application
             {
             }
 
-            MessageBox.Show($"{ex.Message}\n\nDetails: {LogPath}", "Startup error",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            NoticeDialog.Show("Startup error", ex.Message, LogPath, folder: DataFolder);
             Shutdown();
         }
     }
@@ -96,7 +95,7 @@ public partial class App : Application
 
             await Task.Delay(240);
             gate?.FadeOutAndClose();
-            await Task.Delay(170);
+            await Task.Delay(230);   // let the 200 ms fade finish so the splash cannot cover the licence window
 
             if (!ShowActivation())
             {
@@ -123,8 +122,7 @@ public partial class App : Application
             Trace(Dump("CONSTRUCTION", ex));
             try { splash?.Close(); } catch { }
 
-            MessageBox.Show($"{ex.Message}\n\nDetails: {LogPath}", "Startup error",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            NoticeDialog.Show("Startup error", ex.Message, LogPath, folder: DataFolder);
             Shutdown();
             return;
         }
@@ -173,14 +171,17 @@ public partial class App : Application
         catch (Exception ex)
         {
             Trace(Dump("ACTIVATION", ex));
-            MessageBox.Show("The activation window could not open. Your key file may be damaged.\n\n" +
-                            "Delete %LOCALAPPDATA%\\NexusDebloater\\license.dat and try again.",
-                "Activation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            NoticeDialog.Show("Activation",
+                "The activation window could not open. Your key file may be damaged.\n\n" +
+                "Delete license.dat in the folder below and try again.",
+                "license.dat  \u00b7  " + DataFolder, error: false, folder: DataFolder);
             return false;
         }
     }
 
     /// <summary>Logs live under %LOCALAPPDATA% instead of cluttering the Desktop.</summary>
+    private static string DataFolder => Path.GetDirectoryName(LogPath) ?? Path.GetTempPath();
+
     private static string BuildLogPath()
     {
         try

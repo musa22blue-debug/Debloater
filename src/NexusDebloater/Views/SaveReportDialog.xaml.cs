@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using NexusDebloater.Services;
@@ -101,8 +102,8 @@ public partial class SaveReportDialog : Window
         var name = Sanitise(NameBox.Text);
         if (name.Length == 0)
         {
-            name = string.Empty;
             SetHint("Give the file a name.", ErrorFg, BadBorder, NameField);
+            FolderField.BorderBrush = Directory.Exists(FolderBox.Text.Trim().Trim('"')) ? OkBorder : BadBorder;
             return;
         }
 
@@ -206,6 +207,12 @@ public partial class SaveReportDialog : Window
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.Handled)
+        {
+            base.OnKeyDown(e);
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             DialogResult = false;
@@ -213,7 +220,12 @@ public partial class SaveReportDialog : Window
         }
         else if (e.Key == Key.Enter)
         {
-            Save_Click(this, new RoutedEventArgs());
+            // Enter presses the focused button (Browse, Cancel, a format chip)
+            // and only saves when focus is in a text field.
+            if (Keyboard.FocusedElement is ButtonBase focused)
+                focused.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            else
+                Save_Click(this, new RoutedEventArgs());
             e.Handled = true;
         }
 

@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace NexusDebloater.Views;
 
@@ -83,7 +84,7 @@ public partial class FolderBrowserDialog : Window
             {
                 try
                 {
-                    if (drive.DriveType is not (DriveType.Fixed or DriveType.Removable)) continue;
+                    if (drive.DriveType is not (DriveType.Fixed or DriveType.Removable or DriveType.Network)) continue;
                     if (!drive.IsReady) continue;
 
                     var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
@@ -112,25 +113,35 @@ public partial class FolderBrowserDialog : Window
             ToolTip = path
         };
 
-        button.Click += (_, _) => Navigate(path);
+        button.Click += (_, _) =>
+        {
+            NewFolderRow.Visibility = Visibility.Collapsed;
+            Navigate(path);
+        };
+
         (host ?? QuickPanel).Children.Add(button);
     }
 
+    /// <summary>
+    /// Reads the target folder first and only then adopts it, so a rejected or
+    /// protected folder never leaves the path and the list disagreeing.
+    /// </summary>
     private void Navigate(string path)
     {
+        string full;
+        List<FolderEntry> items;
+
         try
         {
-            var full = Path.GetFullPath(path);
+            full = Path.GetFullPath(path);
+
             if (!Directory.Exists(full))
             {
                 Hint.Text = "That folder no longer exists.";
                 return;
             }
 
-            _current = full;
-            PathBox.Text = full;
-
-            var items = new List<FolderEntry>();
+            items = new List<FolderEntry>();
             foreach (var sub in Directory.GetDirectories(full))
             {
                 try
@@ -145,26 +156,33 @@ public partial class FolderBrowserDialog : Window
                     // One unreadable child must not stop the listing.
                 }
             }
-
-            items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
-
-            EntriesList.ItemsSource = items;
-            EmptyText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            Hint.Text = items.Count == 0
-                ? "No subfolders. Choose this folder to use it."
-                : $"{items.Count} folder{(items.Count == 1 ? string.Empty : "s")} - double-click one to open it";
-
-            UpdateChoiceText();
-            EntriesList.Focus();
         }
         catch (UnauthorizedAccessException)
         {
-            Hint.Text = "That folder is protected. Try another location.";
+            Hint.Text = "That folder is protected. Choose another location.";
+            return;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            Hint.Text = ex.Message;
+            Hint.Text = "That folder could not be opened.";
+            return;
         }
+
+        items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+
+        _current = full;
+        PathBox.Text = full;
+        EntriesList.ItemsSource = items;
+        EntriesList.SelectedItem = null;
+
+        EmptyText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Hint.Text = items.Count == 0
+            ? "No subfolders. Choose this folder to use it."
+            : $"{items.Count} folder{(items.Count == 1 ? string.Empty : "s")} - double-click one to open it";
+
+        UpButton.IsEnabled = Directory.GetParent(full) is not null;
+        UpdateChoiceText();
+        EntriesList.Focus();
     }
 
     private string ChoicePath => EntriesList.SelectedItem is FolderEntry entry ? entry.FullPath : _current;
@@ -177,6 +195,21 @@ public partial class FolderBrowserDialog : Window
     }
 
     private void Entries_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateChoiceText();
+
+    private void PathBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            Navigate(PathBox.Text.Trim().Trim('"'));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            PathBox.Text = _current;
+            EntriesList.Focus();
+            e.Handled = true;
+        }
+    }
 
     private void Entries_DoubleClick(object sender, MouseButtonEventArgs e)
     {
@@ -191,6 +224,74 @@ public partial class FolderBrowserDialog : Window
         var parent = Directory.GetParent(_current);
         if (parent is not null) Navigate(parent.FullName);
     }
+
+    // ------------------------------------------------------------ new folder --
+
+    private void NewFolder_Click(object sender, RoutedEventArgs e)
+    {
+        NewFolderRow.Visibility = Visibility.Visible;
+        NewFolderName.Text = "New folder";
+        NewFolderName.Focus();
+        NewFolderName.SelectAll();
+    }
+
+    private void CancelNewFolder_Click(object sender, RoutedEventArgs e) =>
+        NewFolderRow.Visibility = Visibility.Collapsed;
+
+    private void NewFolderName_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            NewFolderRow.Visibility = Visibility.Collapsed;
+            EntriesList.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            CreateFolder_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
+    }
+
+    private void CreateFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var name = NewFolderName.Text.Trim();
+        foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '-');
+        name = name.Trim('.', ' ');
+
+        if (name.Length == 0)
+        {
+            Hint.Text = "Give the folder a name first.";
+            return;
+        }
+
+        var target = Path.Combine(_current, name);
+
+        try
+        {
+            Directory.CreateDirectory(target);
+        }
+        catch (Exception)
+        {
+            Hint.Text = "That folder could not be created here.";
+            return;
+        }
+
+        NewFolderRow.Visibility = Visibility.Collapsed;
+        Navigate(_current);
+
+        var created = EntriesList.Items.OfType<FolderEntry>()
+            .FirstOrDefault(x => string.Equals(x.FullPath, target, StringComparison.OrdinalIgnoreCase));
+        if (created is not null)
+        {
+            EntriesList.SelectedItem = created;
+            EntriesList.ScrollIntoView(created);
+        }
+
+        Hint.Text = "Created " + name;
+    }
+
+    // ------------------------------------------------------------------ exit --
 
     private void Accept_Click(object sender, RoutedEventArgs e)
     {
@@ -223,6 +324,12 @@ public partial class FolderBrowserDialog : Window
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.Handled)
+        {
+            base.OnKeyDown(e);
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.Escape:
@@ -231,7 +338,11 @@ public partial class FolderBrowserDialog : Window
                 break;
 
             case Key.Enter:
-                Accept_Click(this, new RoutedEventArgs());
+                // Enter presses whatever button has focus, otherwise it confirms.
+                if (Keyboard.FocusedElement is ButtonBase focused)
+                    focused.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                else
+                    Accept_Click(this, new RoutedEventArgs());
                 e.Handled = true;
                 break;
 
@@ -244,26 +355,25 @@ public partial class FolderBrowserDialog : Window
             }
 
             case Key.Up:
-                if (EntriesList.Items.Count > 0)
-                {
-                    var index = Math.Max(0, EntriesList.SelectedIndex - 1);
-                    EntriesList.SelectedIndex = index;
-                    EntriesList.ScrollIntoView(EntriesList.SelectedItem);
-                }
+                MoveSelection(-1);
                 e.Handled = true;
                 break;
 
             case Key.Down:
-                if (EntriesList.Items.Count > 0)
-                {
-                    var index = Math.Min(EntriesList.Items.Count - 1, EntriesList.SelectedIndex + 1);
-                    EntriesList.SelectedIndex = index;
-                    EntriesList.ScrollIntoView(EntriesList.SelectedItem);
-                }
+                MoveSelection(1);
                 e.Handled = true;
                 break;
         }
 
         base.OnKeyDown(e);
+    }
+
+    private void MoveSelection(int delta)
+    {
+        if (EntriesList.Items.Count == 0) return;
+
+        var index = Math.Clamp(EntriesList.SelectedIndex + delta, 0, EntriesList.Items.Count - 1);
+        EntriesList.SelectedIndex = index;
+        EntriesList.ScrollIntoView(EntriesList.SelectedItem);
     }
 }

@@ -727,7 +727,10 @@ public partial class MainWindow : Window
         }
 
         AppState.Write("page", title);
-        SlideIn(isHome ? Page_Home : isReview ? Page_Review : isDebloat ? Page_Debloat : isStartup ? Page_Startup : Page_Other);
+
+        var page = isHome ? Page_Home : isReview ? Page_Review : isDebloat ? Page_Debloat : isStartup ? Page_Startup : Page_Other;
+        SlideIn(page);
+        if (!isHome) StaggerChildren(page);
 
         if (isHome) Dispatcher.BeginInvoke(new Action(DrawChart), DispatcherPriority.Loaded);
         if (isStartup) _ = LoadStartupAsync();
@@ -798,6 +801,29 @@ public partial class MainWindow : Window
     /// Fades and lifts the incoming page. The host keeps its own opacity: fading
     /// the host from zero was what flashed black between tabs.
     /// </summary>
+    /// <summary>Cards on the inner pages rise in one after another instead of appearing at once.</summary>
+    private static void StaggerChildren(StackPanel page)
+    {
+        for (var i = 0; i < page.Children.Count; i++)
+        {
+            if (page.Children[i] is not FrameworkElement child) continue;
+
+            var delay = TimeSpan.FromMilliseconds(i * 45);
+            var offset = new TranslateTransform(0, 10);
+            child.RenderTransform = offset;
+            child.Opacity = 0;
+
+            child.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(220))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300))
+            {
+                BeginTime = delay, EasingFunction = EaseOut
+            });
+        }
+    }
+
     private static void SlideIn(FrameworkElement page)
     {
         var offset = new TranslateTransform(0, 12);

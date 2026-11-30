@@ -31,6 +31,11 @@
         <GradientStop Color="#111010" Offset="1"/>
     </LinearGradientBrush>
 
+    <LinearGradientBrush x:Key="Card.GradientHover" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#211E1C" Offset="0"/>
+        <GradientStop Color="#141211" Offset="1"/>
+    </LinearGradientBrush>
+
     <LinearGradientBrush x:Key="Gold.Tile" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#2E2209" Offset="0"/>
         <GradientStop Color="#191307" Offset="1"/>
@@ -77,6 +82,7 @@
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="BorderBrush" Value="#3C3735"/>
+                <Setter Property="Background" Value="{StaticResource Card.GradientHover}"/>
                 <Trigger.EnterActions>
                     <BeginStoryboard><Storyboard>
                         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
@@ -397,7 +403,7 @@
                         <Border.Effect>
                             <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="3" Opacity="0.55"/>
                         </Border.Effect>
-                        <ContentPresenter/>
+                        <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" LineHeight="16.5"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
