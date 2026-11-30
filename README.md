@@ -23,15 +23,15 @@ build can replace the binaries:
 
 ```powershell
 git switch main
-git pull origin main
+git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar shows the running version. `git log -1 --oneline` should show the
-latest release commit; if it does not, the pull did not update `main`.
+The title bar should read **v0.4.0**. `git log -1 --oneline` should match the
+latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 
-If Git refuses the pull because of local changes, inspect them first with
-`git status` and commit or stash anything you want to keep before pulling.
+If Git refuses the branch switch or the pull because of local changes, run
+`git status` and commit or stash anything you want to keep before retrying.
 
 ## Layout
 
