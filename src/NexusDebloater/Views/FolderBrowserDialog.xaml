@@ -246,8 +246,10 @@
                                      KeyDown="NewFolderName_KeyDown"/>
                             <Button Grid.Column="1" Content="Create" Style="{StaticResource MicroButton}" Margin="8,0,6,0"
                                     Click="CreateFolder_Click"/>
-                            <Button Grid.Column="2" Content="&#xE711;" Style="{StaticResource MicroButton}" Padding="7,3"
-                                    Click="CancelNewFolder_Click" ToolTip="Cancel"/>
+                            <Button Grid.Column="2" Style="{StaticResource MicroButton}" Padding="7,3"
+                                    Click="CancelNewFolder_Click" ToolTip="Cancel">
+                                <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="9"/>
+                            </Button>
                         </Grid>
                     </Border>
 

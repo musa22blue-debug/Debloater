@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -69,7 +69,16 @@ public partial class NoticeDialog : Window
             dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         }
 
-        dialog.ShowDialog();
+        try
+        {
+            dialog.ShowDialog();
+        }
+        catch
+        {
+            // If the themed window itself cannot be built, never lose the message.
+            MessageBox.Show(message + (detail is null ? string.Empty : Environment.NewLine + Environment.NewLine + detail),
+                title, MessageBoxButton.OK, error ? MessageBoxImage.Error : MessageBoxImage.Warning);
+        }
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e) => Close();
@@ -102,9 +111,18 @@ public partial class NoticeDialog : Window
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Key is Key.Escape or Key.Enter)
+        if (e.Key == Key.Escape)
         {
             Close();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.ButtonBase focused)
+                focused.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            else
+                Close();
+
             e.Handled = true;
         }
 

@@ -112,6 +112,12 @@ public partial class MainWindow : Window
                     ExportReport_Click(this, new RoutedEventArgs());
                     e.Handled = true;
                 }
+                else if (e.Key == Key.F && Page_Debloat.Visibility == Visibility.Visible)
+                {
+                    DebloatFilter.Focus();
+                    DebloatFilter.SelectAll();
+                    e.Handled = true;
+                }
             }
             else if (e.Key == Key.Escape && NavFilterHost.Visibility == Visibility.Visible)
             {
@@ -760,6 +766,30 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>
+    /// Fade + rise helper. It refuses to replace a RenderTransform the element
+    /// already owns: CardBorder's hover animation targets its own ScaleTransform,
+    /// so overwriting that path is what would break the hover.
+    /// </summary>
+    private static void RiseIn(FrameworkElement element, TimeSpan delay)
+    {
+        element.Opacity = 0;
+        element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(260))
+        {
+            BeginTime = delay, EasingFunction = EaseOut
+        });
+
+        if (element.RenderTransform is { } current && !current.Value.IsIdentity) return;
+
+        var offset = new TranslateTransform(0, 14);
+        element.RenderTransform = offset;
+        element.RenderTransformOrigin = new Point(0.5, 0.5);
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(360))
+        {
+            BeginTime = delay, EasingFunction = EaseOut
+        });
+    }
+
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
     private void AnimateEntrance()
     {
@@ -767,60 +797,17 @@ public partial class MainWindow : Window
 
         for (var i = 0; i < sequence.Length; i++)
         {
-            var element = sequence[i];
-            if (element is null) continue;
-
-            var delay = TimeSpan.FromMilliseconds(i * 70);
-            var offset = new TranslateTransform(0, 18);
-            var scale = new ScaleTransform(0.994, 0.994);
-
-            element.RenderTransformOrigin = new Point(0.5, 0.5);
-            element.RenderTransform = new TransformGroup { Children = { scale, offset } };
-            element.Opacity = 0;
-
-            element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(320))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
-            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(400))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(460))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(460))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
+            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 70));
         }
     }
 
-    /// <summary>
-    /// Fades and lifts the incoming page. The host keeps its own opacity: fading
-    /// the host from zero was what flashed black between tabs.
-    /// </summary>
     /// <summary>Cards on the inner pages rise in one after another instead of appearing at once.</summary>
     private static void StaggerChildren(StackPanel page)
     {
         for (var i = 0; i < page.Children.Count; i++)
         {
-            if (page.Children[i] is not FrameworkElement child) continue;
-
-            var delay = TimeSpan.FromMilliseconds(i * 45);
-            var offset = new TranslateTransform(0, 10);
-            child.RenderTransform = offset;
-            child.Opacity = 0;
-
-            child.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(220))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
-            offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300))
-            {
-                BeginTime = delay, EasingFunction = EaseOut
-            });
+            if (page.Children[i] is FrameworkElement child)
+                RiseIn(child, TimeSpan.FromMilliseconds(i * 45));
         }
     }
 
@@ -1058,7 +1045,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var dialog = new SaveReportDialog($"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}");
+            var dialog = new SaveReportDialog($"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}") { Owner = this };
             if (dialog.ShowDialog() != true || dialog.SavedPath.Length == 0) return;
 
             var snapshot = BuildSnapshot();

@@ -715,11 +715,25 @@
                                             <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8"
                                                     Background="#141312" BorderBrush="#2E2B2A" BorderThickness="1" Padding="2">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <ToggleButton x:Name="ChipCpu" Style="{StaticResource ChipToggle}" Content="CPU"
+                                                    <ToggleButton x:Name="ChipCpu" Style="{StaticResource ChipToggle}"
                                                                   IsChecked="True" Checked="Chip_Checked"
-                                                                  ToolTip="Processor load"/>
-                                                    <ToggleButton x:Name="ChipGpu" Style="{StaticResource ChipToggle}" Content="GPU"
-                                                                  Checked="Chip_Checked" ToolTip="Graphics engine load"/>
+                                                                  ToolTip="Processor load">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE950;" Style="{StaticResource Glyph}"
+                                                                       FontSize="10" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="CPU" Margin="5,0,0,0"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </ToggleButton>
+                                                    <ToggleButton x:Name="ChipGpu" Style="{StaticResource ChipToggle}"
+                                                                  Checked="Chip_Checked" ToolTip="Graphics engine load">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}"
+                                                                       FontSize="10" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="GPU" Margin="5,0,0,0"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </ToggleButton>
                                                 </StackPanel>
                                             </Border>
                                         </Grid>

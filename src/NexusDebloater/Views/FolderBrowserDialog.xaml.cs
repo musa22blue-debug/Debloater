@@ -40,12 +40,14 @@ public partial class FolderBrowserDialog : Window
         InitializeComponent();
 
         BuildQuickPlaces();
-        BuildDrives();
 
         Loaded += (_, _) =>
         {
             Navigate(ResolveStart(startPath));
             EntriesList.Focus();
+
+            // Probing every drive can stall on a disconnected network share.
+            Dispatcher.BeginInvoke(new Action(BuildDrives), System.Windows.Threading.DispatcherPriority.Background);
         };
     }
 
@@ -138,6 +140,7 @@ public partial class FolderBrowserDialog : Window
             if (!Directory.Exists(full))
             {
                 Hint.Text = "That folder no longer exists.";
+                RevertPath();
                 return;
             }
 
@@ -160,11 +163,13 @@ public partial class FolderBrowserDialog : Window
         catch (UnauthorizedAccessException)
         {
             Hint.Text = "That folder is protected. Choose another location.";
+            RevertPath();
             return;
         }
         catch (Exception)
         {
             Hint.Text = "That folder could not be opened.";
+            RevertPath();
             return;
         }
 
@@ -196,6 +201,9 @@ public partial class FolderBrowserDialog : Window
 
     private void Entries_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateChoiceText();
 
+    /// <summary>Keeps the box showing the folder the footer will actually commit.</summary>
+    private void RevertPath() => PathBox.Text = _current;
+
     private void PathBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
@@ -213,6 +221,8 @@ public partial class FolderBrowserDialog : Window
 
     private void Entries_DoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (e.OriginalSource is not DependencyObject source) return;
+        if (ItemsControl.ContainerFromElement(EntriesList, source) is not ListBoxItem) return;
         if (EntriesList.SelectedItem is not FolderEntry entry) return;
 
         Navigate(entry.FullPath);
@@ -255,6 +265,12 @@ public partial class FolderBrowserDialog : Window
 
     private void CreateFolder_Click(object sender, RoutedEventArgs e)
     {
+        if (_current.Length == 0)
+        {
+            Hint.Text = "Open a folder first.";
+            return;
+        }
+
         var name = NewFolderName.Text.Trim();
         foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '-');
         name = name.Trim('.', ' ');
