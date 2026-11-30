@@ -60,17 +60,17 @@ public partial class NoticeDialog : Window
     public static void Show(string title, string message, string? detail = null, bool error = true,
         string? folder = null)
     {
-        var dialog = new NoticeDialog(title, message, error, detail, folder);
-
-        var owner = Application.Current?.MainWindow;
-        if (owner is not null && owner.IsVisible && !ReferenceEquals(owner, dialog))
-        {
-            dialog.Owner = owner;
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        }
-
         try
         {
+            var dialog = new NoticeDialog(title, message, error, detail, folder);
+
+            var owner = Application.Current?.MainWindow;
+            if (owner is not null && owner.IsVisible && !ReferenceEquals(owner, dialog))
+            {
+                dialog.Owner = owner;
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
             dialog.ShowDialog();
         }
         catch

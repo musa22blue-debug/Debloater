@@ -112,7 +112,8 @@ public partial class MainWindow : Window
                     ExportReport_Click(this, new RoutedEventArgs());
                     e.Handled = true;
                 }
-                else if (e.Key == Key.F && Page_Debloat.Visibility == Visibility.Visible)
+                else if (e.Key == Key.F && Page_Debloat.Visibility == Visibility.Visible &&
+                         NavFilterHost.Visibility != Visibility.Visible)
                 {
                     DebloatFilter.Focus();
                     DebloatFilter.SelectAll();
@@ -767,11 +768,11 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Fade + rise helper. It refuses to replace a RenderTransform the element
-    /// already owns: CardBorder's hover animation targets its own ScaleTransform,
-    /// so overwriting that path is what would break the hover.
+    /// Fade + rise helper. A style-owned RenderTransform (CardBorder's ScaleTransform
+    /// for its hover) is left alone: a neutral scale is still identity, so checking
+    /// the matrix value is not enough - the transform type is what matters.
     /// </summary>
-    private static void RiseIn(FrameworkElement element, TimeSpan delay)
+    private static void RiseIn(FrameworkElement element, TimeSpan delay, bool scaleIn = false)
     {
         element.Opacity = 0;
         element.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(260))
@@ -779,15 +780,39 @@ public partial class MainWindow : Window
             BeginTime = delay, EasingFunction = EaseOut
         });
 
-        if (element.RenderTransform is { } current && !current.Value.IsIdentity) return;
-
-        var offset = new TranslateTransform(0, 14);
-        element.RenderTransform = offset;
-        element.RenderTransformOrigin = new Point(0.5, 0.5);
-        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(360))
+        var existing = element.RenderTransform;
+        if (existing is not null && existing is not MatrixTransform)
         {
-            BeginTime = delay, EasingFunction = EaseOut
-        });
+            // Re-entering a page reuses the offset we created the first time.
+            if (existing is TranslateTransform reusable)
+            {
+                reusable.BeginAnimation(TranslateTransform.YProperty,
+                    new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(340)) { BeginTime = delay, EasingFunction = EaseOut });
+            }
+
+            return;
+        }
+
+        var offset = new TranslateTransform(0, scaleIn ? 18 : 12);
+
+        if (scaleIn)
+        {
+            var grow = new ScaleTransform(0.996, 0.996);
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            element.RenderTransform = new TransformGroup { Children = { grow, offset } };
+            grow.BeginAnimation(ScaleTransform.ScaleXProperty,
+                new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
+            grow.BeginAnimation(ScaleTransform.ScaleYProperty,
+                new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = EaseOut });
+        }
+        else
+        {
+            element.RenderTransform = offset;
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+        }
+
+        offset.BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(0, TimeSpan.FromMilliseconds(360)) { BeginTime = delay, EasingFunction = EaseOut });
     }
 
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
@@ -797,7 +822,7 @@ public partial class MainWindow : Window
 
         for (var i = 0; i < sequence.Length; i++)
         {
-            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 70));
+            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 70), scaleIn: true);
         }
     }
 

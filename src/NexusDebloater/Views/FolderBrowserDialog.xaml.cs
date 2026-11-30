@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace NexusDebloater.Views;
@@ -46,8 +47,7 @@ public partial class FolderBrowserDialog : Window
             Navigate(ResolveStart(startPath));
             EntriesList.Focus();
 
-            // Probing every drive can stall on a disconnected network share.
-            Dispatcher.BeginInvoke(new Action(BuildDrives), System.Windows.Threading.DispatcherPriority.Background);
+            LoadDrivesAsync();
         };
     }
 
@@ -78,29 +78,43 @@ public partial class FolderBrowserDialog : Window
         AddPlace("Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
     }
 
-    private void BuildDrives()
+    /// <summary>
+    /// DriveInfo probes block for seconds on a disconnected network share, so the
+    /// enumeration runs on the pool and only the rows come back to the UI thread.
+    /// </summary>
+    private void LoadDrivesAsync()
     {
-        try
-        {
-            foreach (var drive in DriveInfo.GetDrives())
-            {
-                try
-                {
-                    if (drive.DriveType is not (DriveType.Fixed or DriveType.Removable or DriveType.Network)) continue;
-                    if (!drive.IsReady) continue;
+        var found = new List<(string Label, string Path)>();
 
-                    var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
-                    AddPlace($"{label} ({drive.Name.TrimEnd('\\')})", drive.RootDirectory.FullName, DriveGlyph, DrivesPanel);
-                }
-                catch
+        Task.Run(() =>
+        {
+            try
+            {
+                foreach (var drive in DriveInfo.GetDrives())
                 {
-                    // A drive can disappear mid-enumeration; skip it.
+                    try
+                    {
+                        if (drive.DriveType is not (DriveType.Fixed or DriveType.Removable or DriveType.Network)) continue;
+                        if (!drive.IsReady) continue;
+
+                        var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
+                        var name = drive.Name.TrimEnd('\\');
+                        found.Add(($"{label} ({name})", drive.RootDirectory.FullName));
+                    }
+                    catch
+                    {
+                        // A drive can disappear mid-enumeration; skip it.
+                    }
                 }
             }
-        }
-        catch
+            catch
+            {
+            }
+        }).ContinueWith(_ => Dispatcher.BeginInvoke(new Action(() =>
         {
-        }
+            foreach (var (label, path) in found)
+                AddPlace(label, path, DriveGlyph, DrivesPanel);
+        })));
     }
 
     private void AddPlace(string label, string path, string glyph = FolderGlyph, Panel? host = null)
