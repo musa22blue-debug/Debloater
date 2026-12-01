@@ -18,15 +18,27 @@ public sealed record ResourceSnapshot(
 /// </summary>
 public sealed class ResourceSampler
 {
-    private readonly Dictionary<int, TimeSpan> _lastCpu = new();
+    // Reused between samples. The Resources page serializes sampling, so these
+    // dictionaries never become shared scratch state across callers.
+    private readonly Dictionary<string, Group> _groups = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<int, TimeSpan> _previousCpu = new();
+    private readonly Dictionary<int, TimeSpan> _nextCpu = new();
+    private readonly object _sampleGate = new();
     private DateTime _lastSampleAt;
 
     public ResourceSnapshot Sample()
     {
+        // The fields above are reused scratch storage; serialize any caller that
+        // arrives while a process-table sample is still running.
+        lock (_sampleGate) return SampleCore();
+    }
+
+    private ResourceSnapshot SampleCore()
+    {
         var now = DateTime.UtcNow;
         var elapsedMs = (now - _lastSampleAt).TotalMilliseconds;
-        var groups = new Dictionary<string, Group>(StringComparer.OrdinalIgnoreCase);
-        var nextCpu = new Dictionary<int, TimeSpan>();
+        _groups.Clear();
+        _nextCpu.Clear();
         Process[] processes;
 
         try
@@ -35,6 +47,11 @@ public sealed class ResourceSampler
         }
         catch
         {
+            // Do not carry a CPU baseline across a failed process enumeration: the
+            // next successful sample has no comparable previous reading.
+            _groups.Clear();
+            _previousCpu.Clear();
+            _nextCpu.Clear();
             return new ResourceSnapshot(Array.Empty<ResourceRow>(), 0, null, false);
         }
 
@@ -46,10 +63,10 @@ public sealed class ResourceSampler
                     ? "Unknown"
                     : process.ProcessName;
 
-                if (!groups.TryGetValue(name, out var group))
+                if (!_groups.TryGetValue(name, out var group))
                 {
                     group = new Group(name);
-                    groups[name] = group;
+                    _groups[name] = group;
                 }
 
                 group.Memory += process.WorkingSet64;
@@ -59,11 +76,11 @@ public sealed class ResourceSampler
                 try { cpu = process.TotalProcessorTime; } catch { }
 
                 if (cpu is { } current && elapsedMs > 250 &&
-                    _lastCpu.TryGetValue(process.Id, out var previous))
+                    _previousCpu.TryGetValue(process.Id, out var previous))
                 {
                     group.CpuMs += Math.Max(0, (current - previous).TotalMilliseconds);
                     group.CpuMeasured = true;
-                    nextCpu[process.Id] = current;
+                    _nextCpu[process.Id] = current;
                 }
                 else
                 {
@@ -71,7 +88,7 @@ public sealed class ResourceSampler
                     // is a lower bound. Mark it with "~" instead of presenting it
                     // as a complete reading.
                     group.CpuComplete = false;
-                    if (cpu is { } value) nextCpu[process.Id] = value;
+                    if (cpu is { } value) _nextCpu[process.Id] = value;
                 }
             }
             catch
@@ -84,11 +101,12 @@ public sealed class ResourceSampler
             }
         }
 
-        _lastCpu.Clear();
-        foreach (var pair in nextCpu) _lastCpu[pair.Key] = pair.Value;
+        _previousCpu.Clear();
+        foreach (var pair in _nextCpu) _previousCpu[pair.Key] = pair.Value;
+        _nextCpu.Clear();
         _lastSampleAt = now;
 
-        var rows = groups.Values
+        var rows = _groups.Values
             .OrderByDescending(group => group.Memory)
             .Take(10)
             .Select(group => new ResourceRow(

@@ -102,7 +102,7 @@
                                     <Run Foreground="#FF8A70">•</Run> Live sampling now pauses when Nexus is in the background by default, not only when minimized. The pill reads PAUSED, and the Settings page can turn that off.
                                 </TextBlock>
                                 <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Removed the per-card shadow effect, the infinite LIVE pulse, the scan pulses and the continuous gauge arcs. The score card keeps one shadow; gauges animate once.
+                                    <Run Foreground="#FF8A70">•</Run> Removed the card, chart, button and splash glow effects, plus the infinite LIVE pulse, scan pulses and continuous gauge arcs. Depth now comes from borders and gradients; gauges animate once.
                                 </TextBlock>
                                 <TextBlock Style="{StaticResource ReleaseBullet}">
                                     <Run Foreground="#FF8A70">•</Run> Navigation uses a cached row map instead of walking the full visual tree on every click.
@@ -132,6 +132,9 @@
                                 </TextBlock>
                                 <TextBlock Style="{StaticResource ReleaseBullet}">
                                     <Run Foreground="#8CCBFA">•</Run> In-design pages now say so plainly and point to the working dashboard, Resources, Settings and Debloat preview instead of ending at an empty card.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#8CCBFA">•</Run> Leaving Startup or Debloat, or switching to the browser, releases their generated rows while keeping the compact data for reports; returning rebinds them without another scan. Resources reuses its process dictionaries, and the installed-app inventory is no longer copied for every consumer.
                                 </TextBlock>
                             </StackPanel>
                         </StackPanel>

@@ -10,7 +10,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using NexusDebloater.Controls;
 using NexusDebloater.Models;
@@ -48,7 +47,10 @@ public partial class MainWindow : Window
     private TrayHost? _tray;
     private SystemSpecs? _specs;
     private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
+    private bool _startupLoaded;
+    private DateTime _startupLoadedAt;
     private DebloatPlan? _plan;
+    private DateTime _debloatLoadedAt;
     private int _score;
     private int _scoreShown;
     private DispatcherTimer? _scoreTimer;
@@ -180,6 +182,16 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _timer.Stop();
+            _scoreTimer?.Stop();
+            _toastTimer?.Stop();
+            StartupList.ItemsSource = null;
+            DebloatList.ItemsSource = null;
+            ResourceList.ItemsSource = null;
+            _resourceRows.Clear();
+            _startup = Array.Empty<StartupEntry>();
+            _plan = null;
+            _specs = null;
+            InstalledAppScanner.ClearCache();
             _sampler.Dispose();
             _metrics.Dispose();
             _tray?.Dispose();
@@ -323,6 +335,7 @@ public partial class MainWindow : Window
             UpdateMetrics();
             QueueChartDraw();
             RestartLoadingMotion();
+            RestoreVisiblePageLists();
         }
         else
         {
@@ -337,12 +350,47 @@ public partial class MainWindow : Window
             StopShimmer(StartupShimmer);
             StopShimmer(DebloatShimmer);
 
+            // Release generated row containers while the user is in another
+            // window. The compact plan/startup data stays for reports and is
+            // rebound immediately on return. The ten Resources rows are small
+            // enough to keep, avoiding a blank table on return.
+            if (StartupList is not null) StartupList.ItemsSource = null;
+            if (DebloatList is not null) DebloatList.ItemsSource = null;
+
             if (RescanSpinner is not null && RescanSpin is not null)
             {
                 RescanSpinner.Visibility = Visibility.Collapsed;
                 RescanSpin.BeginAnimation(RotateTransform.AngleProperty, null);
             }
         }
+    }
+
+    private void RestoreVisiblePageLists()
+    {
+        if (Page_Startup.Visibility == Visibility.Visible)
+        {
+            if (_startupLoaded)
+            {
+                ApplyStartupSummary();
+                BindStartupList();
+            }
+            else if (!_loadingStartup)
+            {
+                _ = LoadStartupAsync();
+            }
+        }
+
+        if (Page_Debloat.Visibility == Visibility.Visible)
+        {
+            if (_plan is { Error: null }) ApplyDebloatFilter();
+            else
+            {
+                if (_plan is { Error: not null } failed) ShowDebloatError(failed.Error);
+                if (!_loadingDebloat) _ = LoadDebloatAsync();
+            }
+        }
+
+        if (Page_Resources.Visibility == Visibility.Visible) _ = LoadResourcesAsync();
     }
 
     private void UpdateLivePill(bool active)
@@ -895,7 +943,7 @@ public partial class MainWindow : Window
 
         if (last is Point newest)
         {
-            // Keep the glowing tip fully inside the plot, even at the newest edge.
+            // Keep the newest tip fully inside the plot, even at the newest edge.
             var x = Math.Clamp(newest.X, 4, Math.Max(4, w - 4));
             var y = Math.Clamp(newest.Y, 4, Math.Max(4, h - 4));
             ChartDot.Margin = new Thickness(x - 3.5, y - 3.5, 0, 0);
@@ -931,37 +979,20 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Moves the chart line, fill and glow to the colour of the selected series.</summary>
+    /// <summary>Moves the chart line and fill to the colour of the selected series.</summary>
     private void ApplyChartSeriesColor()
     {
         if (ChartLine is null || ChartFill is null) return;
 
         var line = TryFindResource(_showGpu ? "Gpu.Brush" : "Accent.Brush") as Brush;
         var fill = TryFindResource(_showGpu ? "Gpu.ChartFill" : "Accent.ChartFill") as Brush;
-        var glow = _showGpu ? Color.FromRgb(0x3F, 0xA9, 0xF5) : Color.FromRgb(0xFF, 0x3B, 0x21);
 
-        if (line is not null) ChartLine.Stroke = line;
-        if (fill is not null) ChartFill.Fill = fill;
-
-        ChartLine.Effect = new DropShadowEffect
+        if (line is not null)
         {
-            Color = glow,
-            BlurRadius = 10,
-            ShadowDepth = 0,
-            Opacity = 0.55
-        };
-
-        if (ChartDot is not null)
-        {
-            if (line is not null) ChartDot.Fill = line;
-            ChartDot.Effect = new DropShadowEffect
-            {
-                Color = glow,
-                BlurRadius = 8,
-                ShadowDepth = 0,
-                Opacity = 0.9
-            };
+            ChartLine.Stroke = line;
+            if (ChartDot is not null) ChartDot.Fill = line;
         }
+        if (fill is not null) ChartFill.Fill = fill;
     }
 
     // ------------------------------------------------------------- navigation --
@@ -1099,6 +1130,23 @@ public partial class MainWindow : Window
         Page_Resources.Visibility = isResources ? Visibility.Visible : Visibility.Collapsed;
         Page_Settings.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
         Page_Other.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
+
+        // A collapsed page keeps its generated row containers alive. Drop them
+        // when leaving; the compact data stays available for reports and is
+        // rebound immediately when the page is opened again.
+        if (!isStartup && StartupList is not null) StartupList.ItemsSource = null;
+        if (!isDebloat && DebloatList is not null) DebloatList.ItemsSource = null;
+
+        if (isStartup && _startupLoaded)
+        {
+            ApplyStartupSummary();
+            BindStartupList();
+        }
+        if (isDebloat)
+        {
+            if (_plan is { Error: null }) ApplyDebloatFilter();
+            else if (_plan is { Error: not null } failed) ShowDebloatError(failed.Error);
+        }
 
         // Don't keep a shimmer ticking on a page nobody is looking at; resume it on return.
         if (!isStartup) StopShimmer(StartupShimmer);
@@ -1319,19 +1367,34 @@ public partial class MainWindow : Window
     private async Task LoadStartupDeferredAsync()
     {
         await Task.Delay(360);
-        if (Page_Startup.Visibility == Visibility.Visible) await LoadStartupAsync();
+        if (Page_Startup.Visibility != Visibility.Visible || !ShouldSample) return;
+
+        if (_startupLoaded)
+        {
+            ApplyStartupSummary();
+            BindStartupList();
+        }
+        else
+        {
+            await LoadStartupAsync();
+        }
     }
 
     private async Task LoadDebloatDeferredAsync()
     {
         await Task.Delay(520);
-        if (Page_Debloat.Visibility == Visibility.Visible) await LoadDebloatAsync();
+        if (Page_Debloat.Visibility != Visibility.Visible || !ShouldSample) return;
+
+        // Rebind the existing plan instead of re-running PowerShell and winget
+        // every time the user returns to the page. Refresh still rebuilds it.
+        if (_plan is { Error: null }) ApplyDebloatFilter();
+        else await LoadDebloatAsync();
     }
 
     private async Task LoadResourcesDeferredAsync()
     {
         await Task.Delay(280);
-        if (Page_Resources.Visibility == Visibility.Visible) await LoadResourcesAsync();
+        if (Page_Resources.Visibility == Visibility.Visible && ShouldSample) await LoadResourcesAsync();
     }
 
     private async void RefreshResources_Click(object sender, RoutedEventArgs e) => await LoadResourcesAsync();
@@ -1346,7 +1409,7 @@ public partial class MainWindow : Window
         try
         {
             var snapshot = await Task.Run(_resourceSampler.Sample);
-            if (Page_Resources.Visibility != Visibility.Visible) return;
+            if (Page_Resources.Visibility != Visibility.Visible || !ShouldSample) return;
 
             _resourceRows.Clear();
             foreach (var row in snapshot.Rows) _resourceRows.Add(row);
@@ -1554,14 +1617,18 @@ public partial class MainWindow : Window
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
 
-        _toastTimer?.Stop();
-        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.8) };
-        _toastTimer.Tick += (_, _) =>
+        if (_toastTimer is null)
         {
-            _toastTimer?.Stop();
-            Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260)));
-            ToastTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 16, TimeSpan.FromMilliseconds(260)));
-        };
+            _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.8) };
+            _toastTimer.Tick += (_, _) =>
+            {
+                _toastTimer?.Stop();
+                Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(260)));
+                ToastTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, 16, TimeSpan.FromMilliseconds(260)));
+            };
+        }
+
+        _toastTimer.Stop();
         _toastTimer.Start();
     }
 
@@ -1628,25 +1695,47 @@ public partial class MainWindow : Window
         try
         {
             _startup = await Task.Run(StartupInventory.Read);
-            StartupList.ItemsSource = _startup;
-            StartupEmpty.Text = "No startup entries found.";
-            StartupEmptyHost.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            var disabled = _startup.Count(e => !e.Enabled);
-            var broken = _startup.Count(e => !e.TargetExists);
-            StartupSubtitle.Text = $"{_startup.Count:N0} entries \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target";
+            _startupLoaded = true;
+            _startupLoadedAt = DateTime.Now;
+            ApplyStartupSummary();
+            if (Page_Startup.Visibility == Visibility.Visible && ShouldSample) BindStartupList();
         }
         catch (Exception ex)
         {
+            _startupLoaded = false;
+            _startup = Array.Empty<StartupEntry>();
+            StartupList.ItemsSource = null;
             StartupSubtitle.Text = "Startup inventory unavailable: " + ex.Message;
-            StartupEmpty.Text = "Startup inventory could not be read.";
-            StartupEmptyHost.Visibility = Visibility.Visible;
+            if (Page_Startup.Visibility == Visibility.Visible && ShouldSample)
+            {
+                StartupEmpty.Text = "Startup inventory could not be read.";
+                StartupEmptyHost.Visibility = Visibility.Visible;
+            }
         }
         finally
         {
             _loadingStartup = false;
             if (firstLoad) SetStartupLoading(false);
         }
+    }
+
+    private void ApplyStartupSummary()
+    {
+        var disabled = _startup.Count(e => !e.Enabled);
+        var broken = _startup.Count(e => !e.TargetExists);
+        StartupSubtitle.Text = $"{_startup.Count:N0} entries \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target \u00b7 read {ReadStamp(_startupLoadedAt)}";
+    }
+
+    private static string ReadStamp(DateTime at) =>
+        at == default
+            ? "not loaded"
+            : at.Date == DateTime.Today ? at.ToString("HH:mm") : at.ToString("MMM d, HH:mm");
+
+    private void BindStartupList()
+    {
+        StartupList.ItemsSource = _startup;
+        StartupEmpty.Text = "No startup entries found.";
+        StartupEmptyHost.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SetStartupLoading(bool loading)
@@ -1669,7 +1758,7 @@ public partial class MainWindow : Window
         _loadingDebloat = true;
         DebloatSubtitle.Text = "Scanning installed packages...";
 
-        var firstLoad = _plan is null;
+        var firstLoad = _plan is null || _plan.Error is not null;
         if (firstLoad) SetDebloatLoading(true);
 
         try
@@ -1678,27 +1767,39 @@ public partial class MainWindow : Window
 
             if (_plan.Error is not null)
             {
-                DebloatSubtitle.Text = _plan.Error;
-                DebloatList.ItemsSource = null;
-                DebloatEmpty.Text = _plan.Error;
-                DebloatEmptyHost.Visibility = Visibility.Visible;
+                ShowDebloatError(_plan.Error);
                 return;
             }
 
+            _debloatLoadedAt = DateTime.Now;
             DebloatCatalogue.Text = _plan.CatalogueSize.ToString("N0");
             DebloatMatches.Text = _plan.Matches.Count.ToString("N0");
             DebloatRecommended.Text = _plan.Matches.Count(m => m.SelectedByDefault).ToString("N0");
-            ApplyDebloatFilter();
+            if (Page_Debloat.Visibility == Visibility.Visible && ShouldSample) ApplyDebloatFilter();
         }
         catch (Exception ex)
         {
-            DebloatSubtitle.Text = "Package scan failed: " + ex.Message;
+            _plan = null;
+            _debloatLoadedAt = default;
+            var message = "Package scan failed: " + ex.Message;
+            ShowDebloatError(message);
         }
         finally
         {
             _loadingDebloat = false;
             if (firstLoad) SetDebloatLoading(false);
         }
+    }
+
+    private void ShowDebloatError(string message)
+    {
+        DebloatSubtitle.Text = message;
+        DebloatList.ItemsSource = null;
+        DebloatCatalogue.Text = "—";
+        DebloatMatches.Text = "—";
+        DebloatRecommended.Text = "—";
+        DebloatEmpty.Text = message;
+        DebloatEmptyHost.Visibility = Visibility.Visible;
     }
 
     private void SetDebloatLoading(bool loading)
@@ -1764,9 +1865,10 @@ public partial class MainWindow : Window
             : "No apps match that filter.";
         DebloatEmptyHost.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        var read = ReadStamp(_debloatLoadedAt);
         DebloatSubtitle.Text = query.Length == 0
-            ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only"
-            : $"{shown.Count:N0} of {_plan.Matches.Count:N0} matches shown \u00b7 preview only";
+            ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only \u00b7 read {read}"
+            : $"{shown.Count:N0} of {_plan.Matches.Count:N0} matches shown \u00b7 preview only \u00b7 read {read}";
     }
 
     // ---------------------------------------------------------------- export --

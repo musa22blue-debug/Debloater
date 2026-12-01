@@ -13,9 +13,6 @@
         <Border.RenderTransform>
             <ScaleTransform x:Name="ShellScale" ScaleX="0.975" ScaleY="0.975"/>
         </Border.RenderTransform>
-        <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="44" ShadowDepth="0" Opacity="0.85"/>
-        </Border.Effect>
 
         <Grid ClipToBounds="True">
             <Border CornerRadius="18" IsHitTestVisible="False">
@@ -54,7 +51,6 @@
                                     <GradientStop Color="#00FF3B21" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
-                            <Border.Effect><BlurEffect Radius="18"/></Border.Effect>
                         </Border>
 
                         <Ellipse Width="64" Height="64" Stroke="#20FFFFFF" StrokeThickness="1"

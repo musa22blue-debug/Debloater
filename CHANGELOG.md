@@ -9,9 +9,15 @@ All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog 
 - Deferred the automatic WMI/package scan until after the first frame, so the dashboard paints before the expensive probe starts. A cached profile still appears first on warm starts.
 - Deferred Startup and Debloating inventory loads until their pages are actually opened, and staggered them so they do not race the dashboard scan.
 - Added a background-monitoring setting. By default the live sampler and chart stop when another window is active, not only when Nexus is minimized. The title-bar pill changes from LIVE to PAUSED, and skeleton sweeps and the score count stop with it.
-- Removed the shared card `DropShadowEffect`, the forever-pulsing LIVE pill, the infinite scan opacity pulses and the continuous gauge animations. The hero score card keeps one shadow; gauges animate once and then snap.
+- Removed the shared card `DropShadowEffect`, the formerly retained hero shadow, the chart-line/dot glow, the button glows and the splash shadow/blur. Depth now comes from borders, gradients and the existing sheen; gauges animate once and then snap.
 - Cached navigation rows instead of walking the entire visual tree for every click or badge update.
 - Moved the score count to a 30 fps timer and made it snap when reduced motion is on.
+
+### Memory and retention
+- Released generated Startup and Debloat row containers when leaving those pages or when Nexus is inactive. The compact plan and startup data stay available for reports; returning rebinds them immediately, without re-running PowerShell, WMI or winget unless Refresh is pressed. Resources keeps only its ten small rows so that table never goes blank.
+- Shared the installed-app inventory instead of copying the entire set for every consumer, dropped an expired inventory before a new probe, and parsed child-process output line by line instead of allocating a second array of lines.
+- Reused the process-group and CPU dictionaries in the Resources sampler, and reused the toast timer instead of creating one per notification.
+- These are retention and allocation reductions in code, not a measured MB claim; the Windows working set is shown on the Resources page for local verification.
 
 ### New tabs
 - **Resources** reads the real process table, groups it by process name, and shows the top memory users, instance counts, total/available memory, process count and Nexus's own working set. It refreshes every three seconds only while visible. CPU is a share of all logical processors; groups in which a process joined, left or could not be read are marked `~` as a lower bound.

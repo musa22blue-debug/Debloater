@@ -560,9 +560,6 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="44" Height="44" CornerRadius="12" BorderThickness="1"
                                             BorderBrush="#4A2A20" Background="#1E1310">
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="#FF3B21" BlurRadius="16" ShadowDepth="0" Opacity="0.28"/>
-                                        </Border.Effect>
                                         <Image Source="/Assets/nexus.ico" Width="40" Height="40"
                                                RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Border>
@@ -597,7 +594,7 @@
                             <!-- score -->
                             <Grid x:Name="ScoreHost" Margin="0,0,0,16">
                             <Border x:Name="ScoreCard" Style="{StaticResource CardBorder}" Padding="16"
-                                    BorderBrush="#4A3A1A" Effect="{StaticResource CardShadow}">
+                                    BorderBrush="#4A3A1A">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
@@ -606,7 +603,6 @@
 
                                     <Border Width="76" Height="76" CornerRadius="12" Background="{StaticResource Gold.Tile}"
                                             BorderBrush="#6B5219" BorderThickness="1">
-                                        <Border.Effect><DropShadowEffect Color="#D99A22" BlurRadius="18" ShadowDepth="0" Opacity="0.35"/></Border.Effect>
                                         <Border Margin="6" CornerRadius="8" BorderBrush="#4B3A14" BorderThickness="1">
                                             <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="26"
                                                        Foreground="{StaticResource Gold.Gradient}"
@@ -849,19 +845,11 @@
                                                     <Path Grid.RowSpan="5" x:Name="ChartFill" Opacity="0.30"
                                                           Fill="{StaticResource Accent.ChartFill}"/>
                                                     <Path Grid.RowSpan="5" x:Name="ChartLine" Stroke="{StaticResource Accent.Brush}"
-                                                          StrokeThickness="1.7" StrokeLineJoin="Round">
-                                                        <Path.Effect>
-                                                            <DropShadowEffect Color="#FF3B21" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/>
-                                                        </Path.Effect>
-                                                    </Path>
+                                                          StrokeThickness="1.8" StrokeLineJoin="Round"/>
                                                     <Ellipse x:Name="ChartDot" Grid.RowSpan="5" Width="7" Height="7"
                                                              HorizontalAlignment="Left" VerticalAlignment="Top"
                                                              Fill="{StaticResource Accent.Brush}" Visibility="Collapsed"
-                                                             IsHitTestVisible="False">
-                                                        <Ellipse.Effect>
-                                                            <DropShadowEffect Color="#FF3B21" BlurRadius="8" ShadowDepth="0" Opacity="0.9"/>
-                                                        </Ellipse.Effect>
-                                                    </Ellipse>
+                                                             IsHitTestVisible="False"/>
                                                 </Grid>
 
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"
