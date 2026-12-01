@@ -73,12 +73,38 @@
                             </LinearGradientBrush>
                         </Border.Background>
                         <StackPanel>
-                            <TextBlock Text="v0.5.0 — RESPONSIVENESS &amp; CONTROL"
+                            <TextBlock Text="v0.5.1 — LAZY PAGES &amp; SHARPER DATA"
                                        Style="{StaticResource Eyebrow}" Foreground="#FF9C82"/>
-                            <TextBlock Text="Quicker to settle, easier to understand."
+                            <TextBlock Text="Less work before you need it."
                                        Style="{StaticResource H2}" FontSize="17" Margin="0,6,0,4"/>
-                            <TextBlock Text="The app now paints before the heavy scan starts, stops working when it is in the background, and gives the process table and monitoring preferences their own pages."
+                            <TextBlock Text="The heavy Startup and Debloat trees now wait until you open them, report export fills them off-screen, and the dashboard reads CPU and startup data from the same sources as the detail pages."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource ReleaseCard}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7C3;" Style="{StaticResource Glyph}" FontSize="13"
+                                           Foreground="#FF8A70" VerticalAlignment="Center"/>
+                                <TextBlock Text="Lazy pages &amp; accuracy" Style="{StaticResource H2}" FontSize="13.5"
+                                           Margin="9,0,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,12,0,0">
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Startup and Debloat are now separate lazy views. Their full control trees are created on first visit, then retain compact data and release their rows when inactive.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Report export loads those two inventories off-screen when needed, with a visible Preparing state. A failed scan is marked as not read; a partial startup read is labelled partial instead of being reported as complete.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> CPU load now uses Windows system-time deltas, and the dashboard startup count uses the same registry inventory as the Startup page, so the score and detail page agree.
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#FF8A70">•</Run> Added a new Nexus app icon, a live uptime row, and a Copy button for the visible top-process rows.
+                                </TextBlock>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 

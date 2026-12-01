@@ -38,7 +38,17 @@ public sealed class ResourceSampler
         var now = DateTime.UtcNow;
         var elapsedMs = (now - _lastSampleAt).TotalMilliseconds;
         _groups.Clear();
-        _nextCpu.Clear();
+
+        // The page stops sampling while hidden. Do not turn the first sample
+        // after a gap into a long-window CPU average; clear the previous CPU
+        // baselines and let the group readings show as unavailable until a
+        // comparable sample exists.
+        if (elapsedMs > 5000)
+        {
+            _previousCpu.Clear();
+            _nextCpu.Clear();
+        }
+
         Process[] processes;
 
         try

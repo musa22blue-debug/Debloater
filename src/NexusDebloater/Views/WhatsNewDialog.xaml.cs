@@ -15,7 +15,7 @@ public partial class WhatsNewDialog : Window
     {
         InitializeComponent();
 
-        var version = typeof(WhatsNewDialog).Assembly.GetName().Version?.ToString(3) ?? "0.5.0";
+        var version = typeof(WhatsNewDialog).Assembly.GetName().Version?.ToString(3) ?? "0.5.1";
         VersionLine.Text = $"Nexus Tweaking Utility · v{version} · 1 December 2026";
 
         Loaded += (_, _) =>

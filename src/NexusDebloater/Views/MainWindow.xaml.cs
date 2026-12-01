@@ -41,22 +41,18 @@ public partial class MainWindow : Window
     private bool _showGpu;
     private bool _chipSync;
     private bool _scanning;
+    private bool _exporting;
 
     private bool _samplingActive;
     private bool _chartQueued;
     private TrayHost? _tray;
     private SystemSpecs? _specs;
-    private IReadOnlyList<StartupEntry> _startup = Array.Empty<StartupEntry>();
-    private bool _startupLoaded;
-    private DateTime _startupLoadedAt;
-    private DebloatPlan? _plan;
-    private DateTime _debloatLoadedAt;
+    private StartupPage? _startupPage;
+    private DebloatPage? _debloatPage;
     private int _score;
     private int _scoreShown;
     private DispatcherTimer? _scoreTimer;
     private string _grade = "-";
-    private bool _loadingDebloat;
-    private bool _loadingStartup;
     private bool _startMaximized;
     private bool _pauseWhenInactive;
     private bool _reduceMotion;
@@ -75,7 +71,7 @@ public partial class MainWindow : Window
         ApplyPreferences();
         ResourceList.ItemsSource = _resourceRows;
 
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0");
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.1");
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -146,11 +142,10 @@ public partial class MainWindow : Window
                     ExportReport_Click(this, new RoutedEventArgs());
                     e.Handled = true;
                 }
-                else if (e.Key == Key.F && Page_Debloat.Visibility == Visibility.Visible &&
+                else if (e.Key == Key.F && DebloatHost.Visibility == Visibility.Visible &&
                          NavFilterHost.Visibility != Visibility.Visible)
                 {
-                    DebloatFilter.Focus();
-                    DebloatFilter.SelectAll();
+                    _debloatPage?.FocusFilter();
                     e.Handled = true;
                 }
             }
@@ -166,17 +161,6 @@ public partial class MainWindow : Window
             }
         };
 
-        StartupLoadingCard.SizeChanged += (_, _) =>
-        {
-            if (StartupLoadingCard.IsVisible)
-                StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
-        };
-        DebloatLoadingCard.SizeChanged += (_, _) =>
-        {
-            if (DebloatLoadingCard.IsVisible)
-                StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
-        };
-
         Loaded += OnLoaded;
         SizeChanged += (_, _) => QueueChartDraw();
         Closed += (_, _) =>
@@ -184,12 +168,12 @@ public partial class MainWindow : Window
             _timer.Stop();
             _scoreTimer?.Stop();
             _toastTimer?.Stop();
-            StartupList.ItemsSource = null;
-            DebloatList.ItemsSource = null;
+            _startupPage?.Release();
+            _debloatPage?.Release();
+            _startupPage = null;
+            _debloatPage = null;
             ResourceList.ItemsSource = null;
             _resourceRows.Clear();
-            _startup = Array.Empty<StartupEntry>();
-            _plan = null;
             _specs = null;
             InstalledAppScanner.ClearCache();
             _sampler.Dispose();
@@ -302,7 +286,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.1";
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -336,6 +320,9 @@ public partial class MainWindow : Window
             QueueChartDraw();
             RestartLoadingMotion();
             RestoreVisiblePageLists();
+
+            _startupPage?.SetActive(StartupHost.Visibility == Visibility.Visible);
+            _debloatPage?.SetActive(DebloatHost.Visibility == Visibility.Visible);
         }
         else
         {
@@ -347,15 +334,13 @@ public partial class MainWindow : Window
             // running while the user is looking at another window.
             _scoreShown = _score;
             if (_specs is not null) ScoreValue.Text = _score.ToString("N0");
-            StopShimmer(StartupShimmer);
-            StopShimmer(DebloatShimmer);
 
-            // Release generated row containers while the user is in another
-            // window. The compact plan/startup data stays for reports and is
+            // Lazy pages release their generated row containers while the user
+            // is in another window; their compact data stays for reports and is
             // rebound immediately on return. The ten Resources rows are small
             // enough to keep, avoiding a blank table on return.
-            if (StartupList is not null) StartupList.ItemsSource = null;
-            if (DebloatList is not null) DebloatList.ItemsSource = null;
+            _startupPage?.SetActive(false);
+            _debloatPage?.SetActive(false);
 
             if (RescanSpinner is not null && RescanSpin is not null)
             {
@@ -367,29 +352,6 @@ public partial class MainWindow : Window
 
     private void RestoreVisiblePageLists()
     {
-        if (Page_Startup.Visibility == Visibility.Visible)
-        {
-            if (_startupLoaded)
-            {
-                ApplyStartupSummary();
-                BindStartupList();
-            }
-            else if (!_loadingStartup)
-            {
-                _ = LoadStartupAsync();
-            }
-        }
-
-        if (Page_Debloat.Visibility == Visibility.Visible)
-        {
-            if (_plan is { Error: null }) ApplyDebloatFilter();
-            else
-            {
-                if (_plan is { Error: not null } failed) ShowDebloatError(failed.Error);
-                if (!_loadingDebloat) _ = LoadDebloatAsync();
-            }
-        }
-
         if (Page_Resources.Visibility == Visibility.Visible) _ = LoadResourcesAsync();
     }
 
@@ -410,15 +372,6 @@ public partial class MainWindow : Window
     private void RestartLoadingMotion()
     {
         if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation) return;
-
-        if (Page_Startup.Visibility == Visibility.Visible &&
-            StartupLoadingCard.Visibility == Visibility.Visible)
-            StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
-
-        if (Page_Debloat.Visibility == Visibility.Visible &&
-            DebloatLoadingCard.Visibility == Visibility.Visible)
-            StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
-
         if (_scanning) SetRescanBusy(true);
     }
 
@@ -809,9 +762,17 @@ public partial class MainWindow : Window
         }
 
         PushGpu(hardware.GpuUtilization);
+        SessionUptime.Text = FormatUptime(TimeSpan.FromMilliseconds(Environment.TickCount64));
 
         UpdateChartReadout();
         QueueChartDraw();
+    }
+
+    private static string FormatUptime(TimeSpan span)
+    {
+        if (span.Days > 0) return $"{span.Days}d {span.Hours}h {span.Minutes}m";
+        if (span.Hours > 0) return $"{span.Hours}h {span.Minutes}m";
+        return $"{span.Minutes}m";
     }
 
     private static void UpdateGauge(RingGauge ring, TextBlock value, TextBlock caption, double reading, string captionText)
@@ -1058,6 +1019,7 @@ public partial class MainWindow : Window
                 $"CPU: {SessionCpu.Text}",
                 $"GPU: {SessionGpu.Text}",
                 $"Memory: {SessionMemory.Text}",
+                $"Uptime: {SessionUptime.Text}",
                 $"User: {SessionUser.Text}",
                 $"Policy: {SessionDomain.Text}",
                 $"Licence: {SessionLicence.Text}"
@@ -1125,37 +1087,19 @@ public partial class MainWindow : Window
 
         Page_Home.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         Page_Review.Visibility = isReview ? Visibility.Visible : Visibility.Collapsed;
-        Page_Debloat.Visibility = isDebloat ? Visibility.Visible : Visibility.Collapsed;
-        Page_Startup.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
+        DebloatHost.Visibility = isDebloat ? Visibility.Visible : Visibility.Collapsed;
+        StartupHost.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
         Page_Resources.Visibility = isResources ? Visibility.Visible : Visibility.Collapsed;
         Page_Settings.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
         Page_Other.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
 
-        // A collapsed page keeps its generated row containers alive. Drop them
-        // when leaving; the compact data stays available for reports and is
-        // rebound immediately when the page is opened again.
-        if (!isStartup && StartupList is not null) StartupList.ItemsSource = null;
-        if (!isDebloat && DebloatList is not null) DebloatList.ItemsSource = null;
+        // Construct the heavy pages on first visit. Until then they do not exist
+        // in the visual tree at all, which is the main startup-memory saving.
+        if (isStartup) EnsureStartupPage();
+        if (isDebloat) EnsureDebloatPage();
 
-        if (isStartup && _startupLoaded)
-        {
-            ApplyStartupSummary();
-            BindStartupList();
-        }
-        if (isDebloat)
-        {
-            if (_plan is { Error: null }) ApplyDebloatFilter();
-            else if (_plan is { Error: not null } failed) ShowDebloatError(failed.Error);
-        }
-
-        // Don't keep a shimmer ticking on a page nobody is looking at; resume it on return.
-        if (!isStartup) StopShimmer(StartupShimmer);
-        else if (StartupLoadingCard.Visibility == Visibility.Visible)
-            StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
-
-        if (!isDebloat) StopShimmer(DebloatShimmer);
-        else if (DebloatLoadingCard.Visibility == Visibility.Visible)
-            StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
+        _startupPage?.SetActive(isStartup && ShouldSample);
+        _debloatPage?.SetActive(isDebloat && ShouldSample);
 
         // A page opened while the previous one was scrolled halfway down should start at its own top.
         SmoothScroll.Cancel(PageScroll);
@@ -1171,10 +1115,10 @@ public partial class MainWindow : Window
 
         AppState.Write("page", title);
 
-        var page = isHome ? Page_Home
+        FrameworkElement page = isHome ? Page_Home
             : isReview ? Page_Review
-            : isDebloat ? Page_Debloat
-            : isStartup ? Page_Startup
+            : isDebloat ? DebloatHost
+            : isStartup ? StartupHost
             : isResources ? Page_Resources
             : isSettings ? Page_Settings
             : Page_Other;
@@ -1182,7 +1126,7 @@ public partial class MainWindow : Window
         if (!_reduceMotion && System.Windows.SystemParameters.ClientAreaAnimation)
         {
             SlideIn(page);
-            if (!isHome) StaggerChildren(page);
+            if (!isHome && page is StackPanel stack) StaggerChildren(stack);
         }
         else
         {
@@ -1193,9 +1137,24 @@ public partial class MainWindow : Window
 
         if (isHome) QueueChartDraw();
         if (isSettings) PopulateSettings();
-        if (isStartup) _ = LoadStartupDeferredAsync();
-        if (isDebloat) _ = LoadDebloatDeferredAsync();
         if (isResources) _ = LoadResourcesDeferredAsync();
+    }
+
+    private void EnsureStartupPage()
+    {
+        if (_startupPage is not null) return;
+        _startupPage = new StartupPage();
+        _startupPage.SetMotion(_reduceMotion);
+        StartupHost.Content = _startupPage;
+    }
+
+    private void EnsureDebloatPage()
+    {
+        if (_debloatPage is not null) return;
+        _debloatPage = new DebloatPage();
+        _debloatPage.SetMotion(_reduceMotion);
+        _debloatPage.ExportRequested += (_, _) => ExportReport_Click(this, new RoutedEventArgs());
+        DebloatHost.Content = _debloatPage;
     }
 
     /// <summary>Called once the splash has handed over, so the cascade is actually seen.</summary>
@@ -1364,33 +1323,6 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- resources --
 
-    private async Task LoadStartupDeferredAsync()
-    {
-        await Task.Delay(360);
-        if (Page_Startup.Visibility != Visibility.Visible || !ShouldSample) return;
-
-        if (_startupLoaded)
-        {
-            ApplyStartupSummary();
-            BindStartupList();
-        }
-        else
-        {
-            await LoadStartupAsync();
-        }
-    }
-
-    private async Task LoadDebloatDeferredAsync()
-    {
-        await Task.Delay(520);
-        if (Page_Debloat.Visibility != Visibility.Visible || !ShouldSample) return;
-
-        // Rebind the existing plan instead of re-running PowerShell and winget
-        // every time the user returns to the page. Refresh still rebuilds it.
-        if (_plan is { Error: null }) ApplyDebloatFilter();
-        else await LoadDebloatAsync();
-    }
-
     private async Task LoadResourcesDeferredAsync()
     {
         await Task.Delay(280);
@@ -1398,6 +1330,32 @@ public partial class MainWindow : Window
     }
 
     private async void RefreshResources_Click(object sender, RoutedEventArgs e) => await LoadResourcesAsync();
+
+    private void CopyResources_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_resourceRows.Count == 0)
+            {
+                ShowToast("No process rows are available to copy", true);
+                return;
+            }
+
+            var lines = new List<string>
+            {
+                $"Nexus top processes by memory \u00b7 {ResourceUpdated.Text}"
+            };
+            foreach (var row in _resourceRows)
+                lines.Add($"{row.Name}\t{row.Memory}\t{row.Cpu}\t{row.Instances}");
+
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            ShowToast("Top process rows copied to the clipboard");
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Could not copy process rows: " + ex.Message, true);
+        }
+    }
 
     private async Task LoadResourcesAsync()
     {
@@ -1523,13 +1481,13 @@ public partial class MainWindow : Window
         ScoreValue.Opacity = 1;
         HealthStateText.BeginAnimation(OpacityProperty, null);
         HealthStateText.Opacity = 1;
-        StopShimmer(StartupShimmer);
-        StopShimmer(DebloatShimmer);
+        _startupPage?.SetMotion(_reduceMotion);
+        _debloatPage?.SetMotion(_reduceMotion);
     }
 
     private void PopulateSettings()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.1";
         SettingsVersionText.Text = $"Nexus Tweaking Utility v{version} · Windows {Environment.OSVersion.Version}";
         SettingsDeviceText.Text = $"{Environment.MachineName} · {Environment.UserName}";
         SettingsSessionText.Text = IsElevated()
@@ -1681,202 +1639,37 @@ public partial class MainWindow : Window
         }
     }
 
-    // --------------------------------------------------------------- startup --
-
-    private async Task LoadStartupAsync()
-    {
-        if (StartupSubtitle is null || _loadingStartup) return;
-        _loadingStartup = true;
-        StartupSubtitle.Text = "Reading startup entries...";
-
-        var firstLoad = StartupList.ItemsSource is null;
-        if (firstLoad) SetStartupLoading(true);
-
-        try
-        {
-            _startup = await Task.Run(StartupInventory.Read);
-            _startupLoaded = true;
-            _startupLoadedAt = DateTime.Now;
-            ApplyStartupSummary();
-            if (Page_Startup.Visibility == Visibility.Visible && ShouldSample) BindStartupList();
-        }
-        catch (Exception ex)
-        {
-            _startupLoaded = false;
-            _startup = Array.Empty<StartupEntry>();
-            StartupList.ItemsSource = null;
-            StartupSubtitle.Text = "Startup inventory unavailable: " + ex.Message;
-            if (Page_Startup.Visibility == Visibility.Visible && ShouldSample)
-            {
-                StartupEmpty.Text = "Startup inventory could not be read.";
-                StartupEmptyHost.Visibility = Visibility.Visible;
-            }
-        }
-        finally
-        {
-            _loadingStartup = false;
-            if (firstLoad) SetStartupLoading(false);
-        }
-    }
-
-    private void ApplyStartupSummary()
-    {
-        var disabled = _startup.Count(e => !e.Enabled);
-        var broken = _startup.Count(e => !e.TargetExists);
-        StartupSubtitle.Text = $"{_startup.Count:N0} entries \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target \u00b7 read {ReadStamp(_startupLoadedAt)}";
-    }
-
-    private static string ReadStamp(DateTime at) =>
-        at == default
-            ? "not loaded"
-            : at.Date == DateTime.Today ? at.ToString("HH:mm") : at.ToString("MMM d, HH:mm");
-
-    private void BindStartupList()
-    {
-        StartupList.ItemsSource = _startup;
-        StartupEmpty.Text = "No startup entries found.";
-        StartupEmptyHost.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void SetStartupLoading(bool loading)
-    {
-        if (StartupLoadingCard is null || StartupListCard is null) return;
-        StartupLoadingCard.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
-        StartupListCard.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
-
-        if (loading) StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
-        else StopShimmer(StartupShimmer);
-    }
-
-    private async void RefreshStartup_Click(object sender, RoutedEventArgs e) => await LoadStartupAsync();
-
-    // --------------------------------------------------------------- debloat --
-
-    private async Task LoadDebloatAsync()
-    {
-        if (_loadingDebloat || DebloatSubtitle is null) return;
-        _loadingDebloat = true;
-        DebloatSubtitle.Text = "Scanning installed packages...";
-
-        var firstLoad = _plan is null || _plan.Error is not null;
-        if (firstLoad) SetDebloatLoading(true);
-
-        try
-        {
-            _plan = await Task.Run(DebloatPlanner.Build);
-
-            if (_plan.Error is not null)
-            {
-                ShowDebloatError(_plan.Error);
-                return;
-            }
-
-            _debloatLoadedAt = DateTime.Now;
-            DebloatCatalogue.Text = _plan.CatalogueSize.ToString("N0");
-            DebloatMatches.Text = _plan.Matches.Count.ToString("N0");
-            DebloatRecommended.Text = _plan.Matches.Count(m => m.SelectedByDefault).ToString("N0");
-            if (Page_Debloat.Visibility == Visibility.Visible && ShouldSample) ApplyDebloatFilter();
-        }
-        catch (Exception ex)
-        {
-            _plan = null;
-            _debloatLoadedAt = default;
-            var message = "Package scan failed: " + ex.Message;
-            ShowDebloatError(message);
-        }
-        finally
-        {
-            _loadingDebloat = false;
-            if (firstLoad) SetDebloatLoading(false);
-        }
-    }
-
-    private void ShowDebloatError(string message)
-    {
-        DebloatSubtitle.Text = message;
-        DebloatList.ItemsSource = null;
-        DebloatCatalogue.Text = "—";
-        DebloatMatches.Text = "—";
-        DebloatRecommended.Text = "—";
-        DebloatEmpty.Text = message;
-        DebloatEmptyHost.Visibility = Visibility.Visible;
-    }
-
-    private void SetDebloatLoading(bool loading)
-    {
-        if (DebloatLoadingCard is null || DebloatContent is null) return;
-        DebloatLoadingCard.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
-        DebloatContent.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
-
-        if (loading) StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
-        else StopShimmer(DebloatShimmer);
-    }
-
-    /// <summary>
-    /// Sweeps the highlight across the whole skeleton card, whatever its width,
-    /// and only while that card is actually on screen.
-    /// </summary>
-    private void StartShimmer(FrameworkElement card, FrameworkElement band, TranslateTransform offset)
-    {
-        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation || !ShouldSample) return;
-
-        var width = Math.Max(640, card.ActualWidth);
-        var bandWidth = band.ActualWidth > 0 ? band.ActualWidth : 260;
-        offset.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(-bandWidth - 40, width + 40, TimeSpan.FromMilliseconds(1900))
-            {
-                RepeatBehavior = RepeatBehavior.Forever
-            });
-    }
-
-    private static void StopShimmer(TranslateTransform offset) =>
-        offset.BeginAnimation(TranslateTransform.XProperty, null);
-
-    private async void RefreshDebloat_Click(object sender, RoutedEventArgs e) => await LoadDebloatAsync();
-
-    private void DebloatFilter_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (DebloatFilterHint is null || DebloatFilter is null) return;
-
-        DebloatFilterHint.Visibility = DebloatFilter.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        ApplyDebloatFilter();
-    }
-
-    private void ApplyDebloatFilter()
-    {
-        if (_plan is null || DebloatList is null) return;
-
-        var query = DebloatFilter?.Text.Trim() ?? string.Empty;
-        IEnumerable<DebloatCandidate> source = _plan.Matches;
-
-        if (query.Length > 0)
-        {
-            source = source.Where(m =>
-                m.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                m.AppId.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                m.Recommendation.Contains(query, StringComparison.CurrentCultureIgnoreCase));
-        }
-
-        var shown = source.ToList();
-        DebloatList.ItemsSource = shown;
-
-        DebloatEmpty.Text = _plan.Matches.Count == 0
-            ? "No installed apps match the catalogue."
-            : "No apps match that filter.";
-        DebloatEmptyHost.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-        var read = ReadStamp(_debloatLoadedAt);
-        DebloatSubtitle.Text = query.Length == 0
-            ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only \u00b7 read {read}"
-            : $"{shown.Count:N0} of {_plan.Matches.Count:N0} matches shown \u00b7 preview only \u00b7 read {read}";
-    }
-
     // ---------------------------------------------------------------- export --
 
-    private void ExportReport_Click(object sender, RoutedEventArgs e)
+    private async void ExportReport_Click(object sender, RoutedEventArgs e)
     {
+        if (_exporting) return;
+        _exporting = true;
+        SetReportBusy(true);
+
         try
         {
+            // Startup and Debloat are lazy. A report is an explicit request for
+            // their data, so load them off-screen instead of writing "none" for
+            // pages the user simply had not opened yet.
+            if (_startupPage is null) EnsureStartupPage();
+            if (_debloatPage is null) EnsureDebloatPage();
+            SetReportBusy(true);
+
+            ShowToast("Preparing report data...");
+            var startupTask = _startupPage?.EnsureLoadedAsync() ?? Task.FromResult(false);
+            var debloatTask = _debloatPage?.EnsureLoadedAsync() ?? Task.FromResult(false);
+            var both = Task.WhenAll(startupTask, debloatTask);
+
+            // Never leave the Report command looking dead behind a slow winget or
+            // registry probe. After 20 s the report opens with unavailable sections
+            // marked honestly; the background loads can still finish for the page.
+            var finished = await Task.WhenAny(both, Task.Delay(TimeSpan.FromSeconds(20)));
+            var startupReady = startupTask.IsCompletedSuccessfully && startupTask.Result;
+            var debloatReady = debloatTask.IsCompletedSuccessfully && debloatTask.Result;
+            if (finished != both || !startupReady || !debloatReady)
+                ShowToast("Some report data is unavailable", true);
+
             var dialog = new SaveReportDialog($"nexus-report-{DateTime.Now:yyyyMMdd-HHmm}") { Owner = this };
             if (dialog.ShowDialog() != true || dialog.SavedPath.Length == 0) return;
 
@@ -1894,12 +1687,34 @@ public partial class MainWindow : Window
         {
             ShowToast("Export failed: " + ex.Message, true);
         }
+        finally
+        {
+            _exporting = false;
+            SetReportBusy(false);
+        }
+    }
+
+    private void SetReportBusy(bool busy)
+    {
+        if (ReportButton is not null)
+        {
+            ReportButton.IsEnabled = !busy;
+            ReportButton.Content = busy ? "Preparing…" : "Report";
+        }
+
+        _debloatPage?.SetExportBusy(busy);
     }
 
     private ReportSnapshot BuildSnapshot()
     {
         var specs = _specs;
         var hardware = _sampler.Latest;
+        var startupScanned = _startupPage?.HasData == true;
+        var startupComplete = _startupPage?.Complete == true;
+        var startup = startupScanned ? _startupPage!.Entries : Array.Empty<StartupEntry>();
+        var debloatScanned = _debloatPage?.HasData == true;
+        var plan = debloatScanned ? _debloatPage!.Plan : null;
+
         return new ReportSnapshot(
             DateTime.Now,
             Environment.MachineName,
@@ -1918,10 +1733,13 @@ public partial class MainWindow : Window
             specs?.StorageSummary ?? "-",
             specs?.RunningServiceCount ?? -1,
             specs?.InstalledAppCount ?? -1,
-            _startup.Count,
-            _startup,
-            _plan?.Matches ?? Array.Empty<DebloatCandidate>(),
-            _plan?.CatalogueSize ?? 0);
+            startupScanned ? startup.Count : -1,
+            startup,
+            plan?.Matches ?? Array.Empty<DebloatCandidate>(),
+            plan?.CatalogueSize ?? -1,
+            startupScanned,
+            startupComplete,
+            debloatScanned);
     }
 
     private static double? Fix(double value) => double.IsNaN(value) ? null : value;

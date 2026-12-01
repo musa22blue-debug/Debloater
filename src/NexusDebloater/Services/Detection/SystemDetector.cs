@@ -102,9 +102,10 @@ public static class SystemDetector
             }),
             () => s.StartupEntryCount = SafeCount(() =>
             {
-                using var searcher = new ManagementObjectSearcher("SELECT Command FROM Win32_StartupCommand");
-                using var results = searcher.Get();
-                return results.Cast<ManagementBaseObject>().Count();
+                var inventory = StartupInventory.Read();
+                // A partial inventory is a lower bound, not a complete count. Keep
+                // the score honest instead of presenting it as a full reading.
+                return inventory.Complete ? inventory.Entries.Count : -1;
             }),
             () => s.RunningServiceCount = SafeCount(() =>
             {

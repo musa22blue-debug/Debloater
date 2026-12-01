@@ -2,6 +2,25 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.5.1 — 1 December 2026
+
+### Lazy pages
+- Split Startup and Debloating into `StartupPage` and `DebloatPage` user controls. The window no longer constructs either page tree, their templates or their skeleton rows until the page is first opened.
+- Each page now owns its load, refresh, filter, error and visibility lifecycle. Returning rebinds the retained data; leaving or backgrounding releases the generated rows. The window no longer coordinates a second copy of that state.
+- Report export loads both lazy inventories off-screen when they have not been visited. Its first frame is immediate and has a visible "Preparing…" state; a 20-second cap opens the report with unavailable sections marked rather than leaving the command looking dead.
+- If either scan is unavailable, the report marks it as not read instead of printing `0` entries or `No matches`. A partial startup read is labelled `(partial)` and is not used as a complete score count.
+- Report export also shows `n/a` for unavailable service and installed-app counts rather than `-1`.
+
+### Accuracy
+- Replaced the system CPU `PerformanceCounter` with a delta of `GetSystemTimes`. It covers all cores, avoids a counter handle and leaves the reading unavailable only when Windows cannot supply comparable samples.
+- The dashboard startup count now reads the same registry inventory used by the Startup page, so the score, health bar and page cannot count different things. The reader reports which of its five sources were readable: a failed read is unavailable, a partly failed read is marked partial, and only a complete read contributes to the score.
+- Added live system uptime to the Session card and the copied session summary.
+
+### Interface and features
+- Redrew the Nexus app icon as a graphite rounded tile with an ember interlocking-nexus mark. The same multi-size ICO is used by the title bar, splash, activation window, taskbar and tray.
+- Added a Copy button to Resources for the visible top-process rows, including memory, CPU share and instance count.
+- Bumped the application version to **v0.5.1**, so existing installations see the What's New prompt after updating.
+
 ## v0.5.0 — 1 December 2026
 
 ### Responsiveness

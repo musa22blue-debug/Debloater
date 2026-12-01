@@ -30,7 +30,10 @@ public sealed record ReportSnapshot(
     int StartupCount,
     IReadOnlyList<StartupEntry> Startup,
     IReadOnlyList<DebloatCandidate> Debloat,
-    int CatalogueSize);
+    int CatalogueSize,
+    bool StartupScanned,
+    bool StartupComplete,
+    bool DebloatScanned);
 
 /// <summary>
 /// Turns a snapshot into a Markdown file and a self-contained HTML page. The HTML
@@ -63,28 +66,47 @@ public static class ReportExporter
         sb.AppendLine($"| Memory in use | {Pct(s.RamPercent)} |");
         sb.AppendLine($"| Disk used | {Pct(s.DiskUsedPercent)} |");
         sb.AppendLine($"| Disk detail | {Cell(s.DiskSummary)} |");
-        sb.AppendLine($"| Services running | {s.RunningServices:N0} |");
-        sb.AppendLine($"| Installed apps | {s.InstalledApps:N0} |");
-        sb.AppendLine($"| Startup entries | {s.StartupCount:N0} |");
+        sb.AppendLine($"| Services running | {(s.RunningServices >= 0 ? s.RunningServices.ToString("N0") : "n/a")} |");
+        sb.AppendLine($"| Installed apps | {(s.InstalledApps >= 0 ? s.InstalledApps.ToString("N0") : "n/a")} |");
+        var startupValue = s.StartupScanned
+            ? $"{s.StartupCount:N0}{(s.StartupComplete ? string.Empty : " (partial)")}"
+            : "n/a";
+        sb.AppendLine($"| Startup entries | {startupValue} |");
         sb.AppendLine();
         sb.AppendLine("## Startup entries");
         sb.AppendLine();
-        if (s.Startup.Count == 0)
+        if (!s.StartupScanned)
         {
-            sb.AppendLine("_None found._");
+            sb.AppendLine("_Startup inventory was not read for this report._");
         }
         else
         {
-            sb.AppendLine("| Name | Location | Enabled | Target exists |");
-            sb.AppendLine("| --- | --- | --- | --- |");
-            foreach (var entry in s.Startup)
-                sb.AppendLine($"| {Cell(entry.Name)} | {Cell(entry.Location)} | {(entry.Enabled ? "yes" : "no")} | {(entry.TargetExists ? "yes" : "**missing**")} |");
+            if (!s.StartupComplete)
+                sb.AppendLine("_Some startup sources could not be read; this inventory is partial._");
+
+            if (s.Startup.Count == 0)
+            {
+                sb.AppendLine(s.StartupComplete ? "_None found._" : "_No startup entries were readable._");
+            }
+            else
+            {
+                sb.AppendLine("| Name | Location | Enabled | Target exists |");
+                sb.AppendLine("| --- | --- | --- | --- |");
+                foreach (var entry in s.Startup)
+                    sb.AppendLine($"| {Cell(entry.Name)} | {Cell(entry.Location)} | {(entry.Enabled ? "yes" : "no")} | {(entry.TargetExists ? "yes" : "**missing**")} |");
+            }
         }
 
         sb.AppendLine();
-        sb.AppendLine($"## Debloat plan ({s.Debloat.Count} of {s.CatalogueSize:N0} catalogue entries installed)");
+        sb.AppendLine(s.DebloatScanned
+            ? $"## Debloat plan ({s.Debloat.Count} of {s.CatalogueSize:N0} catalogue entries installed)"
+            : "## Debloat plan");
         sb.AppendLine();
-        if (s.Debloat.Count == 0)
+        if (!s.DebloatScanned)
+        {
+            sb.AppendLine("_Package scan was not run for this report._");
+        }
+        else if (s.Debloat.Count == 0)
         {
             sb.AppendLine("_No catalogue entries matched the installed packages._");
         }
@@ -105,20 +127,33 @@ public static class ReportExporter
     {
         static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 
-        var startupRows = s.Startup.Count == 0
-            ? "<tr><td colspan=\"4\" class=\"muted\">No startup entries found.</td></tr>"
-            : string.Join("\n", s.Startup.Select(e => $"""
-                <tr><td>{E(e.Name)}</td><td class="muted">{E(e.Location)}</td>
-                <td><span class="pill {(e.Enabled ? "ok" : "off")}">{(e.Enabled ? "enabled" : "disabled")}</span></td>
-                <td>{(e.TargetExists ? "<span class=\"muted\">present</span>" : "<span class=\"pill warn\">missing</span>")}</td></tr>
-                """));
+        var startupRows = !s.StartupScanned
+            ? "<tr><td colspan=\"4\" class=\"muted\">Startup inventory was not read for this report.</td></tr>"
+            : s.Startup.Count == 0
+                ? $"<tr><td colspan=\"4\" class=\"muted\">{(s.StartupComplete ? "No startup entries found." : "No startup entries were readable.")}</td></tr>"
+                : string.Join("\n", s.Startup.Select(e => $"""
+                    <tr><td>{E(e.Name)}</td><td class="muted">{E(e.Location)}</td>
+                    <td><span class="pill {(e.Enabled ? "ok" : "off")}">{(e.Enabled ? "enabled" : "disabled")}</span></td>
+                    <td>{(e.TargetExists ? "<span class=\"muted\">present</span>" : "<span class=\"pill warn\">missing</span>")}</td></tr>
+                    """));
+        if (s.StartupScanned && !s.StartupComplete && s.Startup.Count > 0)
+            startupRows = "<tr><td colspan=\"4\" class=\"muted\">Partial inventory: some startup sources could not be read.</td></tr>\n" + startupRows;
 
-        var debloatRows = s.Debloat.Count == 0
-            ? "<tr><td colspan=\"3\" class=\"muted\">No catalogue entries matched the installed packages.</td></tr>"
-            : string.Join("\n", s.Debloat.Select(a => $"""
-                <tr><td>{E(a.Name)}</td><td class="mono muted">{E(a.AppId)}</td>
-                <td><span class="pill {(a.Recommendation.Contains("recommend", StringComparison.OrdinalIgnoreCase) ? "ok" : "off")}">{E(a.Recommendation)}</span></td></tr>
-                """));
+        var debloatRows = !s.DebloatScanned
+            ? "<tr><td colspan=\"3\" class=\"muted\">Package scan was not run for this report.</td></tr>"
+            : s.Debloat.Count == 0
+                ? "<tr><td colspan=\"3\" class=\"muted\">No catalogue entries matched the installed packages.</td></tr>"
+                : string.Join("\n", s.Debloat.Select(a => $"""
+                    <tr><td>{E(a.Name)}</td><td class="mono muted">{E(a.AppId)}</td>
+                    <td><span class="pill {(a.Recommendation.Contains("recommend", StringComparison.OrdinalIgnoreCase) ? "ok" : "off")}">{E(a.Recommendation)}</span></td></tr>
+                    """));
+
+        var servicesHealth = s.RunningServices >= 0 ? s.RunningServices.ToString("N0") : "n/a";
+        var appsHealth = s.InstalledApps >= 0 ? s.InstalledApps.ToString("N0") : "n/a";
+        var startupHealth = s.StartupScanned
+            ? $"{s.StartupCount:N0}{(s.StartupComplete ? string.Empty : " (partial)")}"
+            : "n/a";
+        var debloatHealth = s.DebloatScanned ? $"{s.Debloat.Count} of {s.CatalogueSize:N0}" : "n/a";
 
         return $$"""
 <!doctype html>
@@ -199,10 +234,10 @@ public static class ReportExporter
   <div class="card">
     <h2>Health</h2>
     <div class="grid">
-      <div><div class="k">Services running</div><div class="v">{{s.RunningServices:N0}}</div></div>
-      <div><div class="k">Installed apps</div><div class="v">{{s.InstalledApps:N0}}</div></div>
-      <div><div class="k">Startup entries</div><div class="v">{{s.StartupCount:N0}}</div></div>
-      <div><div class="k">Debloat matches</div><div class="v">{{s.Debloat.Count}} of {{s.CatalogueSize:N0}}</div></div>
+      <div><div class="k">Services running</div><div class="v">{{servicesHealth}}</div></div>
+      <div><div class="k">Installed apps</div><div class="v">{{appsHealth}}</div></div>
+      <div><div class="k">Startup entries</div><div class="v">{{startupHealth}}</div></div>
+      <div><div class="k">Debloat matches</div><div class="v">{{debloatHealth}}</div></div>
     </div>
   </div>
 

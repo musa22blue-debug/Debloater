@@ -8,6 +8,16 @@ namespace NexusDebloater.Services.Detection;
 public sealed record StartupEntry(string Name, string Command, string Location, bool Enabled, bool TargetExists);
 
 /// <summary>
+/// Entries plus the read contract. <see cref="Available"/> is true when at least
+/// one startup source was readable; <see cref="Complete"/> is true only when all
+/// five sources were readable. A failed source is not the same as zero entries.
+/// </summary>
+public sealed record StartupInventoryResult(
+    IReadOnlyList<StartupEntry> Entries,
+    bool Available,
+    bool Complete);
+
+/// <summary>
 /// Read-only startup inventory: the two Run keys, their StartupApproved state and
 /// the two startup folders. No timing data is claimed, because Windows does not
 /// expose per-entry boot cost without a boot trace.
@@ -18,16 +28,22 @@ public static class StartupInventory
     private const string ApprovedPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private const string RunWowPath = @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run";
 
-    public static IReadOnlyList<StartupEntry> Read()
+    public static StartupInventoryResult Read()
     {
         var entries = new List<StartupEntry>();
+        var attempted = 0;
+        var readable = 0;
 
-        ReadRunKey(Registry.CurrentUser, RunPath, ApprovedPath, "HKCU\\Run", entries);
-        ReadRunKey(Registry.LocalMachine, RunPath, ApprovedPath, "HKLM\\Run", entries);
-        ReadRunKey(Registry.LocalMachine, RunWowPath, ApprovedPath, "HKLM\\Run (32-bit)", entries);
-
-        ReadFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Startup folder (user)", entries);
-        ReadFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Startup folder (all users)", entries);
+        attempted++;
+        if (ReadRunKey(Registry.CurrentUser, RunPath, ApprovedPath, "HKCU\\Run", entries)) readable++;
+        attempted++;
+        if (ReadRunKey(Registry.LocalMachine, RunPath, ApprovedPath, "HKLM\\Run", entries)) readable++;
+        attempted++;
+        if (ReadRunKey(Registry.LocalMachine, RunWowPath, ApprovedPath, "HKLM\\Run (32-bit)", entries)) readable++;
+        attempted++;
+        if (ReadFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Startup folder (user)", entries)) readable++;
+        attempted++;
+        if (ReadFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Startup folder (all users)", entries)) readable++;
 
         entries.Sort((a, b) =>
         {
@@ -35,16 +51,16 @@ public static class StartupInventory
             return byBroken != 0 ? byBroken : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
         });
 
-        return entries;
+        return new StartupInventoryResult(entries, readable > 0, readable == attempted);
     }
 
-    private static void ReadRunKey(RegistryKey root, string keyPath, string approvedPath,
+    private static bool ReadRunKey(RegistryKey root, string keyPath, string approvedPath,
         string label, List<StartupEntry> into)
     {
         try
         {
             using var key = root.OpenSubKey(keyPath);
-            if (key is null) return;
+            if (key is null) return true;
 
             foreach (var name in key.GetValueNames())
             {
@@ -52,10 +68,13 @@ public static class StartupInventory
                 var command = key.GetValue(name)?.ToString() ?? string.Empty;
                 into.Add(new StartupEntry(name, command, label, IsEnabled(root, approvedPath, name), TargetExists(command)));
             }
+
+            return true;
         }
         catch
         {
-            // A locked or malformed hive just means fewer rows, never a crash.
+            // A locked or malformed hive is an unavailable source, not an empty one.
+            return false;
         }
     }
 
@@ -75,11 +94,11 @@ public static class StartupInventory
         }
     }
 
-    private static void ReadFolder(string folder, string label, List<StartupEntry> into)
+    private static bool ReadFolder(string folder, string label, List<StartupEntry> into)
     {
         try
         {
-            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return true;
 
             foreach (var file in Directory.EnumerateFiles(folder))
             {
@@ -88,9 +107,12 @@ public static class StartupInventory
 
                 into.Add(new StartupEntry(Path.GetFileNameWithoutExtension(file), file, label, true, true));
             }
+
+            return true;
         }
         catch
         {
+            return false;
         }
     }
 
