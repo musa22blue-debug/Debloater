@@ -22,6 +22,8 @@ All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog 
 - Startup and Debloating skeletons explain that PowerShell, winget and WMI can take a few seconds on a busy PC; the scan is not a frozen UI.
 - Replaced the generic welcome headline with a direct system-overview heading.
 - Kept the card gradients, borders and hover feedback while removing the most expensive effect from every surface.
+- Finished the in-design pages: each one now states that no controls are connected, carries its own watermark and offers direct links to the working dashboard, Resources, Settings and Debloat preview instead of ending at a bare paragraph.
+- Gave the four Resources tiles the same icon language as the dashboard, replaced the repeated `1 s sample` labels with compact `1s` chips, and used the Windows display face for headings and large readings. The splash gained a subtle glass edge and consistent text rendering.
 
 ## v0.4.0 — 30 November 2026
 

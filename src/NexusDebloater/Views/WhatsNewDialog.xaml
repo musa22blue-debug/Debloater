@@ -130,6 +130,9 @@
                                 <TextBlock Style="{StaticResource ReleaseBullet}">
                                     <Run Foreground="#8CCBFA">•</Run> Resources refreshes every three seconds only while the page is visible. Settings exposes the data folder, device/session details and the running version.
                                 </TextBlock>
+                                <TextBlock Style="{StaticResource ReleaseBullet}">
+                                    <Run Foreground="#8CCBFA">•</Run> In-design pages now say so plainly and point to the working dashboard, Resources, Settings and Debloat preview instead of ending at an empty card.
+                                </TextBlock>
                             </StackPanel>
                         </StackPanel>
                     </Border>

@@ -1117,6 +1117,7 @@ public partial class MainWindow : Window
         {
             OtherTitle.Text = title;
             OtherGlyph.Text = navButton is NavRow nav ? nav.Icon : "\uE713";
+            OtherWatermark.Text = OtherGlyph.Text;
             OtherDesc.Text = Describe(title);
         }
 
@@ -1340,7 +1341,7 @@ public partial class MainWindow : Window
         if (_resourceLoading || Page_Resources.Visibility != Visibility.Visible) return;
         _resourceLoading = true;
         ResourceEmpty.Text = "Reading the process table…";
-        ResourceEmpty.Visibility = Visibility.Visible;
+        ResourceEmptyHost.Visibility = Visibility.Visible;
 
         try
         {
@@ -1351,7 +1352,7 @@ public partial class MainWindow : Window
             foreach (var row in snapshot.Rows) _resourceRows.Add(row);
 
             ResourceEmpty.Text = snapshot.Rows.Count == 0 ? "No process data available." : string.Empty;
-            ResourceEmpty.Visibility = snapshot.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ResourceEmptyHost.Visibility = snapshot.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ResProcesses.Text = snapshot.ProcessDataAvailable
                 ? snapshot.ProcessCount.ToString("N0")
                 : "n/a";
@@ -1382,7 +1383,7 @@ public partial class MainWindow : Window
             ResMemory.Text = "n/a";
             ResAvailable.Text = "n/a";
             ResourceEmpty.Text = "Process data unavailable: " + ex.Message;
-            ResourceEmpty.Visibility = Visibility.Visible;
+            ResourceEmptyHost.Visibility = Visibility.Visible;
             ResourceUpdated.Text = "failed";
         }
         finally
@@ -1628,7 +1629,8 @@ public partial class MainWindow : Window
         {
             _startup = await Task.Run(StartupInventory.Read);
             StartupList.ItemsSource = _startup;
-            StartupEmpty.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            StartupEmpty.Text = "No startup entries found.";
+            StartupEmptyHost.Visibility = _startup.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             var disabled = _startup.Count(e => !e.Enabled);
             var broken = _startup.Count(e => !e.TargetExists);
@@ -1637,7 +1639,8 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StartupSubtitle.Text = "Startup inventory unavailable: " + ex.Message;
-            StartupEmpty.Visibility = Visibility.Visible;
+            StartupEmpty.Text = "Startup inventory could not be read.";
+            StartupEmptyHost.Visibility = Visibility.Visible;
         }
         finally
         {
@@ -1678,7 +1681,7 @@ public partial class MainWindow : Window
                 DebloatSubtitle.Text = _plan.Error;
                 DebloatList.ItemsSource = null;
                 DebloatEmpty.Text = _plan.Error;
-                DebloatEmpty.Visibility = Visibility.Visible;
+                DebloatEmptyHost.Visibility = Visibility.Visible;
                 return;
             }
 
@@ -1759,7 +1762,7 @@ public partial class MainWindow : Window
         DebloatEmpty.Text = _plan.Matches.Count == 0
             ? "No installed apps match the catalogue."
             : "No apps match that filter.";
-        DebloatEmpty.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        DebloatEmptyHost.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         DebloatSubtitle.Text = query.Length == 0
             ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only"
