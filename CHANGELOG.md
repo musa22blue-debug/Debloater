@@ -2,6 +2,27 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.5.0 — 1 December 2026
+
+### Responsiveness
+- Removed the fixed boot padding. The splash now stays for construction time plus a short fade minimum (200 ms) instead of a fixed sequence of delays.
+- Deferred the automatic WMI/package scan until after the first frame, so the dashboard paints before the expensive probe starts. A cached profile still appears first on warm starts.
+- Deferred Startup and Debloating inventory loads until their pages are actually opened, and staggered them so they do not race the dashboard scan.
+- Added a background-monitoring setting. By default the live sampler and chart stop when another window is active, not only when Nexus is minimized. The title-bar pill changes from LIVE to PAUSED, and skeleton sweeps and the score count stop with it.
+- Removed the shared card `DropShadowEffect`, the forever-pulsing LIVE pill, the infinite scan opacity pulses and the continuous gauge animations. The hero score card keeps one shadow; gauges animate once and then snap.
+- Cached navigation rows instead of walking the entire visual tree for every click or badge update.
+- Moved the score count to a 30 fps timer and made it snap when reduced motion is on.
+
+### New tabs
+- **Resources** reads the real process table, groups it by process name, and shows the top memory users, instance counts, total/available memory, process count and Nexus's own working set. It refreshes every three seconds only while visible. CPU is a share of all logical processors; groups in which a process joined, left or could not be read are marked `~` as a lower bound.
+- **Settings** exposes pause-in-background and reduce-motion preferences, the local data folder, the current device/session and the running version.
+
+### Loading and interface
+- The splash now shows `step / 3`, respects the Windows animation setting and removes the animated glow from the progress fill.
+- Startup and Debloating skeletons explain that PowerShell, winget and WMI can take a few seconds on a busy PC; the scan is not a frozen UI.
+- Replaced the generic welcome headline with a direct system-overview heading.
+- Kept the card gradients, borders and hover feedback while removing the most expensive effect from every surface.
+
 ## v0.4.0 — 30 November 2026
 
 ### Performance

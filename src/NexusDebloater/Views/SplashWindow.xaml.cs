@@ -29,7 +29,17 @@ public partial class SplashWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        // Base opacity stays 1: a window whose animation never runs must not be stuck invisible.
+        // Respect the Windows animation setting and the app's reduced-motion path.
+        // A window whose animation never runs must never be stuck invisible.
+        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            BeginAnimation(OpacityProperty, null);
+            Opacity = 1;
+            ShellScale.ScaleX = 1;
+            ShellScale.ScaleY = 1;
+            return;
+        }
+
         BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
         {
             EasingFunction = EaseOut,
@@ -74,16 +84,27 @@ public partial class SplashWindow : Window
         _step = Math.Clamp(step, 0, TotalSteps);
 
         StatusText.Text = text;
-        StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(200))
-        {
-            EasingFunction = EaseOut
-        });
+        StepCount.Text = $"{_step} / {TotalSteps}";
 
-        // A short lift makes the status hand-off legible instead of a text swap.
-        var shift = new TranslateTransform(0, 5);
-        StatusText.RenderTransform = shift;
-        shift.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(0, TimeSpan.FromMilliseconds(210)) { EasingFunction = EaseOut });
+        if (System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(200))
+            {
+                EasingFunction = EaseOut
+            });
+
+            // A short lift makes the status hand-off legible instead of a text swap.
+            var shift = new TranslateTransform(0, 5);
+            StatusText.RenderTransform = shift;
+            shift.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(0, TimeSpan.FromMilliseconds(210)) { EasingFunction = EaseOut });
+        }
+        else
+        {
+            StatusText.BeginAnimation(OpacityProperty, null);
+            StatusText.Opacity = 1;
+            StatusText.RenderTransform = null;
+        }
 
         Pip1.Fill = _step >= 1 ? PipOn : PipOff;
         Pip2.Fill = _step >= 2 ? PipOn : PipOff;
@@ -91,9 +112,17 @@ public partial class SplashWindow : Window
 
         var track = ProgressTrack.ActualWidth;
         if (track <= 0) track = 476;
+        var target = track * _step / TotalSteps;
+
+        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            ProgressFill.BeginAnimation(WidthProperty, null);
+            ProgressFill.Width = target;
+            return;
+        }
 
         ProgressFill.BeginAnimation(WidthProperty,
-            new DoubleAnimation(ProgressFill.ActualWidth, track * _step / TotalSteps, TimeSpan.FromMilliseconds(420))
+            new DoubleAnimation(ProgressFill.ActualWidth, target, TimeSpan.FromMilliseconds(280))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
@@ -101,6 +130,12 @@ public partial class SplashWindow : Window
 
     public void FadeOutAndClose()
     {
+        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            try { Close(); } catch { }
+            return;
+        }
+
         var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200))
         {
             EasingFunction = EaseOut,

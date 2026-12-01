@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
@@ -31,6 +32,9 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer;
     private readonly LiveMetrics _metrics = new();
     private readonly HardwareSampler _sampler = new();
+    private readonly ObservableCollection<ResourceRow> _resourceRows = new();
+    private readonly ResourceSampler _resourceSampler = new();
+    private readonly Dictionary<string, NavRow> _navRows = new(StringComparer.OrdinalIgnoreCase);
 
     private DispatcherTimer? _toastTimer;
     private Button? _active;
@@ -52,12 +56,24 @@ public partial class MainWindow : Window
     private bool _loadingDebloat;
     private bool _loadingStartup;
     private bool _startMaximized;
+    private bool _pauseWhenInactive;
+    private bool _reduceMotion;
+    private bool _preferencesLoading;
+    private bool _isWindowActive = true;
+    private bool _resourceLoading;
+    private bool _hasScannedOnce;
+    private int _metricTicks;
+    private int _resourceTick;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.4.0");
+        CacheNavRows();
+        ApplyPreferences();
+        ResourceList.ItemsSource = _resourceRows;
+
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0");
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -76,6 +92,17 @@ public partial class MainWindow : Window
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += OnTick;
+
+        Activated += (_, _) =>
+        {
+            _isWindowActive = true;
+            UpdateSamplingState();
+        };
+        Deactivated += (_, _) =>
+        {
+            _isWindowActive = false;
+            UpdateSamplingState();
+        };
 
         try
         {
@@ -192,8 +219,14 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => UpdateSamplingState();
 
         _sampler.Start();
-        _timer.Start();
-        _samplingActive = true;
+        UpdateSamplingState();
+
+        // Prefer dispatcher idle so the first frame paints and queued input runs,
+        // but never let a permanently busy dispatcher postpone the profile scan
+        // forever: after 1.2 s, start it anyway.
+        var idle = Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle).Task;
+        await Task.WhenAny(idle, Task.Delay(1200));
+        if (!IsVisible || _hasScannedOnce) return;
 
         // Live readings keep ticking while the profile scan runs in parallel.
         await ScanAsync();
@@ -257,7 +290,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.4.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0";
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -266,11 +299,19 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- hardware --
 
-    /// <summary>Pauses live sampling and chart drawing when there is no window to update.</summary>
+    /// <summary>
+    /// Pauses live sampling and chart drawing when the window is hidden, minimized,
+    /// or (by preference) not the active window.
+    /// </summary>
+    private bool ShouldSample =>
+        IsVisible && WindowState != WindowState.Minimized &&
+        (!_pauseWhenInactive || _isWindowActive);
+
     private void UpdateSamplingState()
     {
-        var active = IsVisible && WindowState != WindowState.Minimized;
+        var active = ShouldSample;
         _sampler.Paused = !active;
+        UpdateLivePill(active);
 
         if (active)
         {
@@ -281,12 +322,56 @@ public partial class MainWindow : Window
             _timer.Start();
             UpdateMetrics();
             QueueChartDraw();
+            RestartLoadingMotion();
         }
         else
         {
             _samplingActive = false;
             _timer.Stop();
+            _scoreTimer?.Stop();
+
+            // Do not leave a half-counted score or an infinite skeleton sweep
+            // running while the user is looking at another window.
+            _scoreShown = _score;
+            if (_specs is not null) ScoreValue.Text = _score.ToString("N0");
+            StopShimmer(StartupShimmer);
+            StopShimmer(DebloatShimmer);
+
+            if (RescanSpinner is not null && RescanSpin is not null)
+            {
+                RescanSpinner.Visibility = Visibility.Collapsed;
+                RescanSpin.BeginAnimation(RotateTransform.AngleProperty, null);
+            }
         }
+    }
+
+    private void UpdateLivePill(bool active)
+    {
+        if (LiveLabel is null || LiveDot is null || LivePill is null) return;
+
+        LiveLabel.Text = active ? "LIVE" : "PAUSED";
+        LiveLabel.Foreground = (Brush?)TryFindResource(active ? "Text.Secondary" : "Text.Muted")
+                               ?? Brushes.Gray;
+        LiveDot.Fill = (Brush?)TryFindResource(active ? "Green.Brush" : "Text.Muted")
+                       ?? Brushes.Gray;
+        LivePill.ToolTip = active
+            ? "Live readings refresh every second; monitoring pauses when Nexus is minimized or in the background"
+            : "Monitoring is paused while another window is active. Focus Nexus to resume; change this in Settings.";
+    }
+
+    private void RestartLoadingMotion()
+    {
+        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation) return;
+
+        if (Page_Startup.Visibility == Visibility.Visible &&
+            StartupLoadingCard.Visibility == Visibility.Visible)
+            StartShimmer(StartupLoadingCard, StartupShimmerBand, StartupShimmer);
+
+        if (Page_Debloat.Visibility == Visibility.Visible &&
+            DebloatLoadingCard.Visibility == Visibility.Visible)
+            StartShimmer(DebloatLoadingCard, DebloatShimmerBand, DebloatShimmer);
+
+        if (_scanning) SetRescanBusy(true);
     }
 
     /// <summary>Clears the 60 s window after a pause so the line never fakes continuity.</summary>
@@ -340,27 +425,19 @@ public partial class MainWindow : Window
     {
         if (_scanning) return true;
         _scanning = true;
+        _hasScannedOnce = true;
 
-        // The score is the one card whose content arrives asynchronously; let it
-        // breathe while the real read happens instead of sitting on a dead dash.
+        // The score card labels the real scan state; no opacity loop runs while
+        // WMI and PowerShell are working in the background.
         var hasProfile = _specs is not null;
         var cachedAt = _specs?.ScannedAt;
         SetRescanBusy(true);
         ScoreLastScan.Text = cachedAt is DateTime at ? $"cached {at:HH:mm}" : "scanning...";
         ScoreLastScan.ToolTip = hasProfile ? "Refreshing - the visible profile is from the cached scan" : null;
         ScoreGrade.Text = "SCANNING";
-        ScoreValue.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.4, TimeSpan.FromMilliseconds(520))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever
-        });
         HealthStateText.Text = hasProfile ? "refreshing profile…" : "reading profile…";
-        HealthStateText.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(420))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever
-        });
-        if (!hasProfile) PulseHealthBars(true);
+        ScoreValue.Opacity = 1;
+        HealthStateText.Opacity = 1;
 
         try
         {
@@ -393,12 +470,9 @@ public partial class MainWindow : Window
         finally
         {
             _scanning = false;
-            ScoreValue.BeginAnimation(OpacityProperty, null);
             ScoreValue.Opacity = 1;
-            HealthStateText.BeginAnimation(OpacityProperty, null);
             HealthStateText.Opacity = 1;
             HealthStateText.Text = _specs is null ? "unavailable" : "heuristic";
-            PulseHealthBars(false);
             SetRescanBusy(false);
         }
     }
@@ -442,6 +516,8 @@ public partial class MainWindow : Window
         };
 
         ScoreLastScan.Text = $"{specs.ScannedAt:HH:mm}";
+        // A successful refresh replaces the "cached profile" failure hint.
+        ScoreLastScan.ToolTip = null;
         ReviewSubtitle.Text = $"Measured on {Environment.MachineName} at {specs.ScannedAt:HH:mm}";
 
         SetBadge("App Optimizer", specs.InstalledAppCount >= 0 ? specs.InstalledAppCount.ToString("N0") : "n/a");
@@ -499,7 +575,7 @@ public partial class MainWindow : Window
         else
         {
             HealthFreeText.Text = "n/a";
-            HealthFreeBar.Value = 0;
+            SetBarValue(HealthFreeBar, 0);
         }
 
         if (specs.StartupEntryCount >= 0)
@@ -515,7 +591,7 @@ public partial class MainWindow : Window
         else
         {
             HealthStartupText.Text = "n/a";
-            HealthStartupBar.Value = 0;
+            SetBarValue(HealthStartupBar, 0);
         }
 
         if (specs.RunningServiceCount >= 0)
@@ -530,7 +606,7 @@ public partial class MainWindow : Window
         else
         {
             HealthServicesText.Text = "n/a";
-            HealthServicesBar.Value = 0;
+            SetBarValue(HealthServicesBar, 0);
         }
 
         if (specs.InstalledAppCount >= 0)
@@ -545,7 +621,7 @@ public partial class MainWindow : Window
         else
         {
             HealthAppsText.Text = "n/a";
-            HealthAppsBar.Value = 0;
+            SetBarValue(HealthAppsBar, 0);
         }
 
         score = Math.Clamp(score, 0, 1000);
@@ -570,14 +646,15 @@ public partial class MainWindow : Window
         _scoreTimer?.Stop();
 
         var from = _scoreShown;
-        if (from == target)
+        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation || !ShouldSample || from == target)
         {
+            _scoreShown = target;
             ScoreValue.Text = target.ToString("N0");
             return;
         }
 
         var started = DateTime.Now;
-        _scoreTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _scoreTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         _scoreTimer.Tick += (_, _) =>
         {
             var t = Math.Clamp((DateTime.Now - started).TotalMilliseconds / 760.0, 0, 1);
@@ -593,33 +670,22 @@ public partial class MainWindow : Window
         _scoreTimer.Start();
     }
 
-    private static void AnimateValue(ProgressBar bar, double value)
+    private static void SetBarValue(ProgressBar bar, double value)
     {
-        bar.BeginAnimation(RangeBase.ValueProperty,
-            new DoubleAnimation(bar.Value, value, TimeSpan.FromMilliseconds(700)) { EasingFunction = EaseOut });
+        bar.BeginAnimation(RangeBase.ValueProperty, null);
+        bar.Value = value;
     }
 
-    /// <summary>Breathes the health bars while their readings are still being gathered.</summary>
-    private void PulseHealthBars(bool on)
+    private void AnimateValue(ProgressBar bar, double value)
     {
-        ProgressBar[] bars = { HealthFreeBar, HealthStartupBar, HealthServicesBar, HealthAppsBar };
-
-        foreach (var bar in bars)
+        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation || !ShouldSample)
         {
-            if (on)
-            {
-                bar.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(520))
-                {
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever
-                });
-            }
-            else
-            {
-                bar.BeginAnimation(OpacityProperty, null);
-                bar.Opacity = 1;
-            }
+            SetBarValue(bar, value);
+            return;
         }
+
+        bar.BeginAnimation(RangeBase.ValueProperty,
+            new DoubleAnimation(bar.Value, value, TimeSpan.FromMilliseconds(700)) { EasingFunction = EaseOut });
     }
 
     private static string Grade(int score) => score >= 900 ? "APEX"
@@ -632,7 +698,13 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- metrics --
 
-    private void OnTick(object? sender, EventArgs e) => UpdateMetrics();
+    private void OnTick(object? sender, EventArgs e)
+    {
+        UpdateMetrics();
+
+        if (Page_Resources.Visibility == Visibility.Visible && ++_resourceTick % 3 == 0)
+            _ = LoadResourcesAsync();
+    }
 
     private void UpdateMetrics()
     {
@@ -640,6 +712,15 @@ public partial class MainWindow : Window
 
         _metrics.Sample();
         var hardware = _sampler.Latest;
+
+        // Animate the first two live samples as an entrance, then snap the rings.
+        // A fresh 700 ms arc every second is continuous composition work for no
+        // extra information.
+        var animateRing = !_reduceMotion && _metricTicks < 2;
+        _metricTicks++;
+        CpuRing.Animate = animateRing;
+        MemRing.Animate = animateRing;
+        DiskRing.Animate = animateRing;
 
         UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
         if (!double.IsNaN(_metrics.CpuLoad)) CpuText.Text = $"{_metrics.CpuLoad:F0}%";
@@ -924,8 +1005,9 @@ public partial class MainWindow : Window
         if (RescanLabel is not null) RescanLabel.Text = busy ? "Scanning" : "Rescan";
         if (RescanSpinner is null || RescanSpin is null) return;
 
-        RescanSpinner.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-        RescanSpin.BeginAnimation(RotateTransform.AngleProperty, busy
+        var animate = busy && !_reduceMotion && System.Windows.SystemParameters.ClientAreaAnimation;
+        RescanSpinner.Visibility = animate ? Visibility.Visible : Visibility.Collapsed;
+        RescanSpin.BeginAnimation(RotateTransform.AngleProperty, animate
             ? new DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.85)) { RepeatBehavior = RepeatBehavior.Forever }
             : null);
     }
@@ -982,27 +1064,40 @@ public partial class MainWindow : Window
         }
 
         CrumbText.Text = title;
-        CrumbText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(190))
+        if (!_reduceMotion && System.Windows.SystemParameters.ClientAreaAnimation)
         {
-            EasingFunction = EaseOut, FillBehavior = FillBehavior.Stop
-        });
-        var crumbOffset = new TranslateTransform(0, -3);
-        CrumbText.RenderTransform = crumbOffset;
-        crumbOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
+            CrumbText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(190))
+            {
+                EasingFunction = EaseOut, FillBehavior = FillBehavior.Stop
+            });
+            var crumbOffset = new TranslateTransform(0, -3);
+            CrumbText.RenderTransform = crumbOffset;
+            crumbOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = EaseOut
+            });
+        }
+        else
         {
-            EasingFunction = EaseOut
-        });
+            CrumbText.BeginAnimation(OpacityProperty, null);
+            CrumbText.Opacity = 1;
+            CrumbText.RenderTransform = null;
+        }
 
         var isHome = title == "Home";
         var isReview = title == "Review";
         var isDebloat = title == "Debloating";
         var isStartup = title == "Startup";
-        var isOther = !isHome && !isReview && !isDebloat && !isStartup;
+        var isResources = title == "Resources";
+        var isSettings = title == "Settings";
+        var isOther = !isHome && !isReview && !isDebloat && !isStartup && !isResources && !isSettings;
 
         Page_Home.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         Page_Review.Visibility = isReview ? Visibility.Visible : Visibility.Collapsed;
         Page_Debloat.Visibility = isDebloat ? Visibility.Visible : Visibility.Collapsed;
         Page_Startup.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
+        Page_Resources.Visibility = isResources ? Visibility.Visible : Visibility.Collapsed;
+        Page_Settings.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
         Page_Other.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
 
         // Don't keep a shimmer ticking on a page nobody is looking at; resume it on return.
@@ -1027,24 +1122,46 @@ public partial class MainWindow : Window
 
         AppState.Write("page", title);
 
-        var page = isHome ? Page_Home : isReview ? Page_Review : isDebloat ? Page_Debloat : isStartup ? Page_Startup : Page_Other;
-        SlideIn(page);
-        if (!isHome) StaggerChildren(page);
+        var page = isHome ? Page_Home
+            : isReview ? Page_Review
+            : isDebloat ? Page_Debloat
+            : isStartup ? Page_Startup
+            : isResources ? Page_Resources
+            : isSettings ? Page_Settings
+            : Page_Other;
+
+        if (!_reduceMotion && System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            SlideIn(page);
+            if (!isHome) StaggerChildren(page);
+        }
+        else
+        {
+            page.BeginAnimation(OpacityProperty, null);
+            page.Opacity = 1;
+            page.RenderTransform = null;
+        }
 
         if (isHome) QueueChartDraw();
-        if (isStartup) _ = LoadStartupAsync();
-        if (isDebloat) _ = LoadDebloatAsync();
+        if (isSettings) PopulateSettings();
+        if (isStartup) _ = LoadStartupDeferredAsync();
+        if (isDebloat) _ = LoadDebloatDeferredAsync();
+        if (isResources) _ = LoadResourcesDeferredAsync();
     }
 
     /// <summary>Called once the splash has handed over, so the cascade is actually seen.</summary>
     public void PlayIntro()
     {
+        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation) return;
+
         AnimateEntrance();
         AnimateSidebar();
     }
 
     private void AnimateSidebar()
     {
+        if (_reduceMotion) return;
+
         var offset = new TranslateTransform(-14, 0);
         NavList.RenderTransform = offset;
         NavList.Opacity = 0;
@@ -1068,6 +1185,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            if (!System.Windows.SystemParameters.ClientAreaAnimation) return;
             element.Opacity = 0;
             element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
             {
@@ -1139,6 +1257,8 @@ public partial class MainWindow : Window
     /// <summary>Runs the cards in one after another instead of snapping them into place.</summary>
     private void AnimateEntrance()
     {
+        if (_reduceMotion) return;
+
         FrameworkElement?[] sequence = { HeaderBlock, ScoreHost, GaugeGrid, LowerGrid };
 
         for (var i = 0; i < sequence.Length; i++)
@@ -1190,27 +1310,218 @@ public partial class MainWindow : Window
         "Services" => "Service and scheduled-task tweaks will live here. The dashboard already counts running services, so you can see the effect of a change.",
         "Storage Cleaner" => "The Review page shows real used and free space on the system drive. Cleanup targets will be listed here once the engine is wired in.",
         "System Restore" => "Restore points and registry backups will be created and listed here. Nothing on this page changes your system today.",
-        _ => "This section is a placeholder. Live data currently covers the dashboard, the system scan and the bundled debloat catalogue."
+        _ => "This section is a placeholder. Live data currently covers the dashboard, the system scan, Resources and the bundled debloat catalogue."
     };
+
+    // ---------------------------------------------------------------- resources --
+
+    private async Task LoadStartupDeferredAsync()
+    {
+        await Task.Delay(360);
+        if (Page_Startup.Visibility == Visibility.Visible) await LoadStartupAsync();
+    }
+
+    private async Task LoadDebloatDeferredAsync()
+    {
+        await Task.Delay(520);
+        if (Page_Debloat.Visibility == Visibility.Visible) await LoadDebloatAsync();
+    }
+
+    private async Task LoadResourcesDeferredAsync()
+    {
+        await Task.Delay(280);
+        if (Page_Resources.Visibility == Visibility.Visible) await LoadResourcesAsync();
+    }
+
+    private async void RefreshResources_Click(object sender, RoutedEventArgs e) => await LoadResourcesAsync();
+
+    private async Task LoadResourcesAsync()
+    {
+        if (_resourceLoading || Page_Resources.Visibility != Visibility.Visible) return;
+        _resourceLoading = true;
+        ResourceEmpty.Text = "Reading the process table…";
+        ResourceEmpty.Visibility = Visibility.Visible;
+
+        try
+        {
+            var snapshot = await Task.Run(_resourceSampler.Sample);
+            if (Page_Resources.Visibility != Visibility.Visible) return;
+
+            _resourceRows.Clear();
+            foreach (var row in snapshot.Rows) _resourceRows.Add(row);
+
+            ResourceEmpty.Text = snapshot.Rows.Count == 0 ? "No process data available." : string.Empty;
+            ResourceEmpty.Visibility = snapshot.Rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ResProcesses.Text = snapshot.ProcessDataAvailable
+                ? snapshot.ProcessCount.ToString("N0")
+                : "n/a";
+            ResSelf.Text = snapshot.SelfMemoryBytes is long selfBytes
+                ? $"{selfBytes / 1024d / 1024d:F0} MB"
+                : "n/a";
+
+            var total = _metrics.RamTotalBytes;
+            var used = _metrics.RamUsedBytes;
+            if (total == 0)
+            {
+                ResMemory.Text = "n/a";
+                ResAvailable.Text = "n/a";
+            }
+            else
+            {
+                ResMemory.Text = $"{ToGb(used):F1} / {ToGb(total):F1} GB";
+                ResAvailable.Text = $"{ToGb(total > used ? total - used : 0):F1} GB";
+            }
+
+            ResourceUpdated.Text = $"updated {DateTime.Now:HH:mm:ss}";
+        }
+        catch (Exception ex)
+        {
+            _resourceRows.Clear();
+            ResProcesses.Text = "n/a";
+            ResSelf.Text = "n/a";
+            ResMemory.Text = "n/a";
+            ResAvailable.Text = "n/a";
+            ResourceEmpty.Text = "Process data unavailable: " + ex.Message;
+            ResourceEmpty.Visibility = Visibility.Visible;
+            ResourceUpdated.Text = "failed";
+        }
+        finally
+        {
+            _resourceLoading = false;
+        }
+    }
+
+    // ----------------------------------------------------------------- settings --
+
+    private static string DataFolder => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
+
+    private void ApplyPreferences()
+    {
+        _preferencesLoading = true;
+        try
+        {
+            _pauseWhenInactive = AppState.Read("pauseInactive") is not "0";
+            var savedMotion = AppState.Read("reduceMotion");
+            _reduceMotion = savedMotion is not null
+                ? savedMotion == "1"
+                : !System.Windows.SystemParameters.ClientAreaAnimation;
+
+            PauseWhenInactiveToggle.IsChecked = _pauseWhenInactive;
+            ReduceMotionToggle.IsChecked = _reduceMotion;
+        }
+        finally
+        {
+            _preferencesLoading = false;
+        }
+    }
+
+    private void PauseWhenInactive_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_preferencesLoading) return;
+
+        _pauseWhenInactive = PauseWhenInactiveToggle.IsChecked == true;
+        AppState.Write("pauseInactive", _pauseWhenInactive ? "1" : "0");
+        UpdateSamplingState();
+    }
+
+    private void ReduceMotion_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_preferencesLoading) return;
+
+        _reduceMotion = ReduceMotionToggle.IsChecked == true;
+        AppState.Write("reduceMotion", _reduceMotion ? "1" : "0");
+
+        if (!_reduceMotion)
+        {
+            _metricTicks = 0;
+            return;
+        }
+
+        _scoreTimer?.Stop();
+
+        // Re-score with the current metrics so any in-flight bar animations are
+        // replaced by final values, not left at a half-animated frame.
+        if (_specs is not null)
+        {
+            ComputeScore(_specs);
+        }
+        else
+        {
+            _scoreShown = 0;
+            ScoreValue.Text = "—";
+            SetBarValue(ScoreBar, 0);
+            foreach (var bar in new[] { HealthFreeBar, HealthStartupBar, HealthServicesBar, HealthAppsBar })
+                SetBarValue(bar, 0);
+        }
+
+        ScoreValue.BeginAnimation(OpacityProperty, null);
+        ScoreValue.Opacity = 1;
+        HealthStateText.BeginAnimation(OpacityProperty, null);
+        HealthStateText.Opacity = 1;
+        StopShimmer(StartupShimmer);
+        StopShimmer(DebloatShimmer);
+    }
+
+    private void PopulateSettings()
+    {
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.5.0";
+        SettingsVersionText.Text = $"Nexus Tweaking Utility v{version} · Windows {Environment.OSVersion.Version}";
+        SettingsDeviceText.Text = $"{Environment.MachineName} · {Environment.UserName}";
+        SettingsSessionText.Text = IsElevated()
+            ? "Administrator / elevated"
+            : "Standard user / not elevated";
+        SettingsDataPath.Text = DataFolder;
+    }
+
+    private void OpenDataFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(DataFolder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(DataFolder)
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Could not open the data folder: " + ex.Message, true);
+        }
+    }
 
     private void SetBadge(string label, string text)
     {
-        foreach (var button in EnumerateButtons(NavList))
+        if (!_navRows.TryGetValue(label, out var row))
         {
-            if (button is NavRow item && item.Content?.ToString() == label)
-                item.Badge = text;
+            CacheNavRows();
+            _navRows.TryGetValue(label, out row);
         }
+
+        if (row is not null) row.Badge = text;
     }
 
     private Button? FindNavButton(string title)
     {
+        if (_navRows.TryGetValue(title, out var row)) return row;
+
+        CacheNavRows();
+        return _navRows.TryGetValue(title, out row) ? row : null;
+    }
+
+    /// <summary>
+    /// Resolve navigation once. The previous lookup walked the entire visual tree
+    /// on every click, including every page and card.
+    /// </summary>
+    private void CacheNavRows()
+    {
+        _navRows.Clear();
         foreach (var button in EnumerateButtons(NavList))
         {
-            if (string.Equals(button.Content?.ToString(), title, StringComparison.OrdinalIgnoreCase))
-                return button;
+            if (button is not NavRow row) continue;
+            var label = row.Content?.ToString();
+            if (!string.IsNullOrWhiteSpace(label)) _navRows[label] = row;
         }
-
-        return null;
     }
 
     private static IEnumerable<Button> EnumerateButtons(DependencyObject root)
@@ -1290,9 +1601,10 @@ public partial class MainWindow : Window
 
     private void FilterNav(string query)
     {
-        foreach (var button in EnumerateButtons(NavList))
+        if (_navRows.Count == 0) CacheNavRows();
+
+        foreach (var row in _navRows.Values)
         {
-            if (button is not NavRow row) continue;
             var label = row.Content?.ToString() ?? string.Empty;
             row.Visibility = string.IsNullOrWhiteSpace(query) ||
                              label.Contains(query, StringComparison.OrdinalIgnoreCase)
@@ -1400,8 +1712,10 @@ public partial class MainWindow : Window
     /// Sweeps the highlight across the whole skeleton card, whatever its width,
     /// and only while that card is actually on screen.
     /// </summary>
-    private static void StartShimmer(FrameworkElement card, FrameworkElement band, TranslateTransform offset)
+    private void StartShimmer(FrameworkElement card, FrameworkElement band, TranslateTransform offset)
     {
+        if (_reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation || !ShouldSample) return;
+
         var width = Math.Max(640, card.ActualWidth);
         var bandWidth = band.ActualWidth > 0 ? band.ActualWidth : 260;
         offset.BeginAnimation(TranslateTransform.XProperty,

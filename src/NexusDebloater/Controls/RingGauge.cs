@@ -38,11 +38,26 @@ public class RingGauge : FrameworkElement
     public double Thickness { get => (double)GetValue(ThicknessProperty); set => SetValue(ThicknessProperty, value); }
     public double AnimValue { get => (double)GetValue(AnimValueProperty); set => SetValue(AnimValueProperty, value); }
 
+    /// <summary>
+    /// Entrance gauges animate once; live samples snap so a gauge is not running
+    /// a 700 ms animation on every one-second tick.
+    /// </summary>
+    public bool Animate { get; set; } = true;
+
     private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var g = (RingGauge)d;
-        g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, (double)e.NewValue,
-            TimeSpan.FromMilliseconds(700))
+        var target = (double)e.NewValue;
+
+        if (!g.Animate || !System.Windows.SystemParameters.ClientAreaAnimation)
+        {
+            g.BeginAnimation(AnimValueProperty, null);
+            g.AnimValue = target;
+            return;
+        }
+
+        g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, target,
+            TimeSpan.FromMilliseconds(520))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 

@@ -2,7 +2,7 @@
 
 WPF front-end (`net8.0-windows`) over the vendored Win11Debloat engine. The dashboard,
 system scan and catalogue are live and report measured values only. Current release:
-**v0.4.0** — see [CHANGELOG.md](CHANGELOG.md) or the in-app **What's New** dialog.
+**v0.5.0** — see [CHANGELOG.md](CHANGELOG.md) or the in-app **What's New** dialog.
 
 ## Build
 
@@ -27,7 +27,7 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.4.0**. `git log -1 --oneline` should match the
+The title bar should read **v0.5.0**. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 
 If Git refuses the branch switch or the pull because of local changes, run
@@ -35,18 +35,26 @@ If Git refuses the branch switch or the pull because of local changes, run
 
 ## Layout
 
-- `src/NexusDebloater/Views/MainWindow.xaml` - shell, dashboard, review page
-- `src/NexusDebloater/Services/Detection/` - WMI inventory, live CPU/RAM/disk, Appx+winget scan
+- `src/NexusDebloater/Views/MainWindow.xaml` - shell, dashboard, resources, settings, review
+- `src/NexusDebloater/Services/Detection/` - WMI inventory, live CPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` - reads the bundled Win11Debloat catalogue
 - `vendor/Win11Debloat/` - unmodified upstream engine (see `docs/ATTRIBUTION.md`)
 
 ## Performance
 
-GPU and temperature sampling run in a dedicated pausable background sampler; chart
-redraws are coalesced and pause while the window is hidden. The system scan runs its probes
-in parallel, shares one installed-app inventory with the Debloat page, and caches
-the last successful profile for an instant first paint (labelled with its real scan
-time). UI state is flushed in the background.
+GPU and temperature sampling run in a dedicated pausable background sampler. Live monitoring
+and chart drawing pause when Nexus is minimized or in the background (configurable), and chart
+redraws are coalesced. Page inventories load only when their page is opened. The first frame
+paints before the automatic profile scan starts, and
+the last successful profile is cached for an instant warm start labelled with its real scan
+time.
+
+Cards no longer carry a per-card drop-shadow effect (the hero score card keeps one), the live
+pill and health bars do not run infinite animations, and gauges snap after their one-time entrance. Navigation resolves through
+a cached row map instead of walking the visual tree. Resources samples the process table only
+while visible; Settings exposes the background-monitoring and reduced-motion toggles. These
+are runtime reductions, not benchmark claims: no Windows FPS measurement is available in this
+build environment.
 
 ## Data honesty
 

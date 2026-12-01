@@ -108,6 +108,10 @@ public static class InstalledAppScanner
             using var process = Process.Start(psi);
             if (process is null) return lines;
 
+            // Keep a background inventory scan from competing with the foreground
+            // browser/game. The result is identical; only scheduling priority drops.
+            try { process.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
+
             var stdout = process.StandardOutput.ReadToEndAsync();
 
             if (!process.WaitForExit(timeoutMs))

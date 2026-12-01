@@ -66,7 +66,6 @@
     </LinearGradientBrush>
 
     <DropShadowEffect x:Key="CardShadow"   Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.40"/>
-    <DropShadowEffect x:Key="CardShadowHover" Color="#000000" BlurRadius="25" ShadowDepth="7" Opacity="0.48"/>
     <DropShadowEffect x:Key="AccentGlowFx" Color="#FF3B21" BlurRadius="14" ShadowDepth="0" Opacity="0.50"/>
     <DropShadowEffect x:Key="GoldGlowFx"   Color="#D99A22" BlurRadius="16" ShadowDepth="0" Opacity="0.50"/>
 
@@ -112,22 +111,26 @@
     <!-- style (style-owned Freezables can be frozen).                    -->
     <!-- ================================================================ -->
 
+    <!--
+        No DropShadowEffect on the shared card style. WPF re-renders the effect
+        bitmap for every card, which is the most expensive part of the dashboard
+        while scrolling or animating. Borders and the gradient keep the depth;
+        the hero score card opts into the one shadow that matters.
+    -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Card.Gradient}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Surface.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="18"/>
-        <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="ctl:InteractiveMotion.Enabled" Value="True"/>
-        <Setter Property="ctl:InteractiveMotion.HoverScale" Value="1.0045"/>
+        <Setter Property="ctl:InteractiveMotion.HoverScale" Value="1.003"/>
         <Setter Property="ctl:InteractiveMotion.PressScale" Value="1"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="BorderBrush" Value="#4B413C"/>
                 <Setter Property="Background" Value="{StaticResource Card.GradientHover}"/>
-                <Setter Property="Effect" Value="{StaticResource CardShadowHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -347,6 +350,44 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Compact switch used by Settings; no animation, so it stays crisp on low-end GPUs. -->
+    <Style x:Key="ToggleSwitch" TargetType="ToggleButton">
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Track" CornerRadius="12" Background="#241F1D"
+                                BorderBrush="#3B3431" BorderThickness="1"/>
+                        <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="#8C8886"
+                                 HorizontalAlignment="Left" Margin="4,0,0,0"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="#3A1A12"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#7A3A2A"/>
+                            <Setter TargetName="Thumb" Property="Fill" Value="#FF6A4D"/>
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,4,0"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#62554F"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#B78C7A"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

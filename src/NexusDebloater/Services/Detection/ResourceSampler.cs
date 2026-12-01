@@ -1,0 +1,133 @@
+using System.Diagnostics;
+using NexusDebloater.Models;
+
+namespace NexusDebloater.Services.Detection;
+
+public sealed record ResourceSnapshot(
+    IReadOnlyList<ResourceRow> Rows,
+    int ProcessCount,
+    long? SelfMemoryBytes,
+    bool ProcessDataAvailable);
+
+/// <summary>
+/// Read-only process-table snapshot for the Resources page. Processes are
+/// grouped by name so browser tabs appear as one Chrome/Edge row instead of a
+/// dozen indistinguishable entries. CPU is the group's share of total CPU since
+/// the previous sample; the first sample is labelled as measuring rather than
+/// reported as 0%.
+/// </summary>
+public sealed class ResourceSampler
+{
+    private readonly Dictionary<int, TimeSpan> _lastCpu = new();
+    private DateTime _lastSampleAt;
+
+    public ResourceSnapshot Sample()
+    {
+        var now = DateTime.UtcNow;
+        var elapsedMs = (now - _lastSampleAt).TotalMilliseconds;
+        var groups = new Dictionary<string, Group>(StringComparer.OrdinalIgnoreCase);
+        var nextCpu = new Dictionary<int, TimeSpan>();
+        Process[] processes;
+
+        try
+        {
+            processes = Process.GetProcesses();
+        }
+        catch
+        {
+            return new ResourceSnapshot(Array.Empty<ResourceRow>(), 0, null, false);
+        }
+
+        foreach (var process in processes)
+        {
+            try
+            {
+                var name = string.IsNullOrWhiteSpace(process.ProcessName)
+                    ? "Unknown"
+                    : process.ProcessName;
+
+                if (!groups.TryGetValue(name, out var group))
+                {
+                    group = new Group(name);
+                    groups[name] = group;
+                }
+
+                group.Memory += process.WorkingSet64;
+                group.Count++;
+
+                TimeSpan? cpu = null;
+                try { cpu = process.TotalProcessorTime; } catch { }
+
+                if (cpu is { } current && elapsedMs > 250 &&
+                    _lastCpu.TryGetValue(process.Id, out var previous))
+                {
+                    group.CpuMs += Math.Max(0, (current - previous).TotalMilliseconds);
+                    group.CpuMeasured = true;
+                    nextCpu[process.Id] = current;
+                }
+                else
+                {
+                    // A brand-new or inaccessible process means the group's share
+                    // is a lower bound. Mark it with "~" instead of presenting it
+                    // as a complete reading.
+                    group.CpuComplete = false;
+                    if (cpu is { } value) nextCpu[process.Id] = value;
+                }
+            }
+            catch
+            {
+                // A protected or exiting process is skipped, never fatal.
+            }
+            finally
+            {
+                process.Dispose();
+            }
+        }
+
+        _lastCpu.Clear();
+        foreach (var pair in nextCpu) _lastCpu[pair.Key] = pair.Value;
+        _lastSampleAt = now;
+
+        var rows = groups.Values
+            .OrderByDescending(group => group.Memory)
+            .Take(10)
+            .Select(group => new ResourceRow(
+                group.Name,
+                FormatBytes(group.Memory),
+                group.CpuMeasured && elapsedMs > 250
+                    ? $"{(group.CpuComplete ? string.Empty : "~")}{Math.Clamp(group.CpuMs / elapsedMs / Environment.ProcessorCount * 100, 0, 100):F0}%"
+                    : "—",
+                group.Count == 1 ? "1" : group.Count.ToString("N0")))
+            .ToList();
+
+        long? selfMemory = null;
+        try
+        {
+            using var self = Process.GetCurrentProcess();
+            selfMemory = self.WorkingSet64;
+        }
+        catch
+        {
+        }
+
+        return new ResourceSnapshot(rows, processes.Length, selfMemory, true);
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        const double mb = 1024d * 1024d;
+        return bytes >= 1024d * mb
+            ? $"{bytes / 1024d / mb:F2} GB"
+            : $"{bytes / mb:F0} MB";
+    }
+
+    private sealed class Group(string name)
+    {
+        public string Name { get; } = name;
+        public long Memory { get; set; }
+        public double CpuMs { get; set; }
+        public int Count { get; set; }
+        public bool CpuMeasured { get; set; }
+        public bool CpuComplete { get; set; } = true;
+    }
+}

@@ -87,30 +87,42 @@ public partial class App : Application
 
     private async Task BootCoreAsync()
     {
+        var splash = StartSplash("Starting up");
+        splash?.SetStep(0, "Checking licence");
+
         if (!LicenseService.IsActivated())
         {
-            // Short brand beat, not a wait: the licence check itself is instant.
-            var gate = StartSplash("Starting up");
-            gate?.SetStep(1, "Starting up");
-
-            await Task.Delay(240);
-            gate?.FadeOutAndClose();
-            await Task.Delay(230);   // let the 200 ms fade finish so the splash cannot cover the licence window
+            // Let the splash paint, then close it before the activation window
+            // so a topmost splash can never cover the key field.
+            if (splash is not null)
+            {
+                splash.SetStep(1, "Activation required");
+                await Task.Delay(60);
+                splash.FadeOutAndClose();
+                await Task.Delay(230);
+                splash = null;
+            }
 
             if (!ShowActivation())
             {
                 Shutdown();
                 return;
             }
+
+            splash = StartSplash("Licence verified");
+            splash?.SetStep(1, "Licence verified");
+        }
+        else
+        {
+            splash?.SetStep(1, "Licence verified");
         }
 
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var splash = StartSplash("Licence verified");
+        splash?.SetStep(2, "Preparing interface");
 
-        // One frame so the splash paints before construction blocks the UI thread.
-        await Task.Delay(50);
-
-        splash?.SetStep(1, "Preparing interface");
+        // One frame for the status hand-off. Window construction is the real work;
+        // there is no fixed boot padding after it.
+        if (splash is not null) await Task.Delay(30);
 
         try
         {
@@ -127,15 +139,14 @@ public partial class App : Application
             return;
         }
 
-        splash?.SetStep(2, "Loading system profile");
+        splash?.SetStep(3, "Loading system profile");
         _mainWin.Show();
+        await Task.Delay(40);
 
-        // Only keep the splash up long enough to read, never as padding.
-        var remaining = 420 - (int)clock.ElapsedMilliseconds;
-        if (remaining > 0) await Task.Delay(remaining);
-
-        splash?.SetStep(3, "Opening dashboard");
-        await Task.Delay(110);
+        // Construction time counts toward the splash's minimum. A warm start reads
+        // the cached profile immediately instead of sitting on an artificial timer.
+        var remaining = 200 - (int)clock.ElapsedMilliseconds;
+        if (remaining > 0 && splash is not null) await Task.Delay(remaining);
 
         MainWindow = _mainWin;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
