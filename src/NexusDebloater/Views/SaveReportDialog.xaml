@@ -8,8 +8,8 @@
         SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <Style x:Key="Field" TargetType="TextBox">
-            <Setter Property="Foreground" Value="#F1EEEC"/>
-            <Setter Property="CaretBrush" Value="#FF5A33"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+            <Setter Property="CaretBrush" Value="#F06B3C"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -27,20 +27,20 @@
 
         <Style x:Key="Quiet" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="#A8A2A0"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" CornerRadius="6" Padding="10,4" Background="#1A1817"
-                                BorderBrush="#2A2726" BorderThickness="1">
+                        <Border x:Name="B" CornerRadius="6" Padding="10,4" Background="#17191F"
+                                BorderBrush="#2E3038" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#241F1D"/>
-                                <Setter TargetName="B" Property="BorderBrush" Value="#3C332F"/>
-                                <Setter Property="Foreground" Value="#F1EEEC"/>
+                                <Setter TargetName="B" Property="Background" Value="#20222A"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#4A3A31"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -49,7 +49,7 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="Shell" CornerRadius="16" Background="#121110" BorderBrush="#2A2726" BorderThickness="1">
+    <Border x:Name="Shell" CornerRadius="16" Background="#121319" BorderBrush="#2A2B32" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.6"/>
         </Border.Effect>
@@ -68,9 +68,9 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="22" Height="22" CornerRadius="7" Background="#241C1A" Margin="16,0,10,0"
+                <Border Width="22" Height="22" CornerRadius="7" Background="#2B201A" Margin="16,0,10,0"
                         VerticalAlignment="Center">
-                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Glyph}" FontSize="11" Foreground="#FF7A55"
+                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{StaticResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
@@ -82,13 +82,13 @@
             </Grid>
 
             <StackPanel Grid.Row="1" Margin="26,6,26,0">
-                <TextBlock Text="Save your report" FontSize="21" FontWeight="SemiBold" Foreground="#F4F1EF"/>
+                <TextBlock Text="Save your report" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
                 <TextBlock Text="HTML opens in your browser. Markdown pastes into notes or docs."
                            Style="{StaticResource Micro}" Margin="0,5,0,0" TextWrapping="Wrap"/>
 
                 <TextBlock Text="FILE NAME" Style="{StaticResource Eyebrow}" Margin="0,20,0,7"/>
-                <Border x:Name="NameField" Height="40" CornerRadius="9" Background="#171514"
-                        BorderBrush="#2E2A29" BorderThickness="1" Padding="12,0">
+                <Border x:Name="NameField" Height="40" CornerRadius="9" Background="#17191F"
+                        BorderBrush="#2E3038" BorderThickness="1" Padding="12,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -96,7 +96,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="NameBox" Style="{StaticResource Field}" TextChanged="NameBox_TextChanged"/>
                         <TextBlock x:Name="ExtensionLabel" Grid.Column="1" Text=".html" FontSize="12"
-                                   Foreground="#6E6866" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                   Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                     </Grid>
                 </Border>
 
@@ -109,8 +109,8 @@
                 </StackPanel>
 
                 <TextBlock Text="FOLDER" Style="{StaticResource Eyebrow}" Margin="0,18,0,7"/>
-                <Border x:Name="FolderField" Height="40" CornerRadius="9" Background="#171514"
-                        BorderBrush="#2E2A29" BorderThickness="1" Padding="12,0,6,0">
+                <Border x:Name="FolderField" Height="40" CornerRadius="9" Background="#17191F"
+                        BorderBrush="#2E3038" BorderThickness="1" Padding="12,0,6,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -129,7 +129,7 @@
                 </StackPanel>
 
                 <TextBlock x:Name="Hint" Style="{StaticResource Micro}" Margin="0,14,0,0" TextWrapping="Wrap"
-                           Foreground="#B9B2AF"/>
+                           Foreground="{StaticResource Text.Secondary}"/>
             </StackPanel>
 
             <Grid Grid.Row="2" Margin="26,0">

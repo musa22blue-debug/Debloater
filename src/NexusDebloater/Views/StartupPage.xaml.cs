@@ -13,8 +13,8 @@ namespace NexusDebloater.Views;
 
 /// <summary>
 /// The Startup page owns its inventory and generated rows. It is created only
-/// when the page is first opened, then keeps the compact data for reports while
-/// releasing the row containers when the page or window is inactive.
+/// when the page is first opened. A background pause stops the shimmer but keeps
+/// the row set mounted so the table never looks empty while its counts remain.
 /// </summary>
 public partial class StartupPage : UserControl
 {
@@ -38,7 +38,7 @@ public partial class StartupPage : UserControl
         };
     }
 
-    /// <summary>Compact startup data retained for the report after rows are released.</summary>
+    /// <summary>Compact startup data retained for the report and for instant rebinding.</summary>
     public IReadOnlyList<StartupEntry> Entries => _entries;
 
     public bool HasData => _loaded;
@@ -61,7 +61,7 @@ public partial class StartupPage : UserControl
 
     public void SetMotion(bool reduceMotion)
     {
-        _reduceMotion = reduceMotion;
+        _reduceMotion = reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation;
         if (_reduceMotion) StopShimmer();
         else if (_active && StartupLoadingCard.Visibility == Visibility.Visible) StartShimmer();
     }
@@ -74,7 +74,6 @@ public partial class StartupPage : UserControl
 
         if (!active)
         {
-            StartupList.ItemsSource = null;
             StopShimmer();
             return;
         }
@@ -140,8 +139,7 @@ public partial class StartupPage : UserControl
             _loadedAt = DateTime.Now;
             ApplySummary();
 
-            if (_active) BindList();
-            else StartupList.ItemsSource = null;
+            BindList();
         }
         catch (Exception ex)
         {
@@ -174,7 +172,9 @@ public partial class StartupPage : UserControl
         var disabled = _entries.Count(e => !e.Enabled);
         var broken = _entries.Count(e => !e.TargetExists);
         var partial = _complete ? string.Empty : " \u00b7 partial read";
-        StartupSubtitle.Text = $"{_entries.Count:N0} entries \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target{partial} \u00b7 read {ReadStamp(_loadedAt)}";
+        var total = _entries.Count;
+        var entryLabel = total == 1 ? "entry" : "entries";
+        StartupSubtitle.Text = $"{total:N0} {entryLabel} \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target{partial} \u00b7 read {ReadStamp(_loadedAt)}";
     }
 
     private static string ReadStamp(DateTime at) =>

@@ -14,6 +14,19 @@ public static class ScanCache
 {
     private const int FormatVersion = 1;
     private static readonly object Gate = new();
+    private static int _generation;
+
+    /// <summary>
+    /// Monotonic token used to stop a scan that started before a cache clear from
+    /// writing its stale profile back after the user has cleared it.
+    /// </summary>
+    public static int Generation
+    {
+        get
+        {
+            lock (Gate) return _generation;
+        }
+    }
 
     private static string FilePath
     {
@@ -51,10 +64,12 @@ public static class ScanCache
         }
     }
 
-    public static void Save(SystemSpecs specs)
+    public static void Save(SystemSpecs specs, int generation)
     {
         lock (Gate)
         {
+            if (generation != _generation) return;
+
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
@@ -64,6 +79,24 @@ public static class ScanCache
             catch
             {
                 // The cache is an optimization; failing to write it is harmless.
+            }
+        }
+    }
+
+    /// <summary>Removes the warm-start profile without touching any other settings.</summary>
+    public static void Clear()
+    {
+        lock (Gate)
+        {
+            _generation++;
+
+            try
+            {
+                if (File.Exists(FilePath)) File.Delete(FilePath);
+            }
+            catch
+            {
+                // A cache that cannot be removed is harmless; the next scan replaces it.
             }
         }
     }

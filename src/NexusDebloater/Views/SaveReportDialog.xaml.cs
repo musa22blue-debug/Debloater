@@ -47,11 +47,19 @@ public partial class SaveReportDialog : Window
 
         Loaded += (_, _) =>
         {
-            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            if (MotionPolicy.Enabled)
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.Stop
-            });
+                BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    FillBehavior = FillBehavior.Stop
+                });
+            }
+            else
+            {
+                BeginAnimation(OpacityProperty, null);
+                Opacity = 1;
+            }
             NameBox.Focus();
             NameBox.SelectAll();
             RefreshHint();

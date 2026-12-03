@@ -1,5 +1,8 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 
 namespace NexusDebloater.Controls;
 
@@ -20,7 +23,9 @@ public class NavRow : Button
         nameof(HasBadge), typeof(bool), typeof(NavRow), new PropertyMetadata(false));
 
     public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
-        nameof(IsActive), typeof(bool), typeof(NavRow), new PropertyMetadata(false));
+        nameof(IsActive), typeof(bool), typeof(NavRow), new PropertyMetadata(false, OnIsActiveChanged));
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new NavRowAutomationPeer(this);
 
     public string Icon
     {
@@ -45,4 +50,59 @@ public class NavRow : Button
         get => (bool)GetValue(IsActiveProperty);
         set => SetValue(IsActiveProperty, value);
     }
+
+    private static void OnIsActiveChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not NavRow row) return;
+        if (UIElementAutomationPeer.FromElement(row) is not { } peer) return;
+
+        peer.RaiseAutomationEvent((bool)e.NewValue
+            ? AutomationEvents.SelectionItemPatternOnElementSelected
+            : AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection);
+    }
+}
+
+/// <summary>
+/// Sidebar rows are navigation items, not plain buttons. Exposing the selected
+/// state through UI Automation lets a screen reader say which section is current.
+/// </summary>
+public sealed class NavRowAutomationPeer : ButtonAutomationPeer, ISelectionItemProvider
+{
+    public NavRowAutomationPeer(NavRow owner) : base(owner)
+    {
+    }
+
+    private NavRow Nav => (NavRow)Owner;
+
+    public bool IsSelected => Nav.IsActive;
+
+    public IRawElementProviderSimple SelectionContainer => null!;
+
+    public void AddToSelection()
+    {
+        if (Nav.IsActive) return;
+        Nav.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+    }
+
+    public void RemoveFromSelection()
+    {
+        // The current section cannot be cleared without navigating somewhere else.
+    }
+
+    public void Select()
+    {
+        if (Nav.IsActive) return;
+        Nav.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+    }
+
+    public override object? GetPattern(PatternInterface patternInterface) =>
+        patternInterface == PatternInterface.SelectionItem ? this : base.GetPattern(patternInterface);
+
+    protected override string GetClassNameCore() => "NavRow";
+
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
+
+    protected override string GetHelpTextCore() => Nav.IsActive ? "Current section" : "Open section";
+
+    protected override string GetItemStatusCore() => Nav.IsActive ? "Selected" : string.Empty;
 }

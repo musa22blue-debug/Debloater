@@ -8,6 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
 
@@ -45,11 +46,19 @@ public partial class FolderBrowserDialog : Window
 
         Loaded += (_, _) =>
         {
-            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            if (MotionPolicy.Enabled)
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.Stop
-            });
+                BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    FillBehavior = FillBehavior.Stop
+                });
+            }
+            else
+            {
+                BeginAnimation(OpacityProperty, null);
+                Opacity = 1;
+            }
 
             Navigate(ResolveStart(startPath));
             EntriesList.Focus();

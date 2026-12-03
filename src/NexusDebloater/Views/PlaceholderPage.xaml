@@ -1,0 +1,89 @@
+<UserControl x:Class="NexusDebloater.Views.PlaceholderPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignWidth="980">
+    <StackPanel Margin="0,0,0,8">
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource IconTile.Accent}" Width="46" Height="46" CornerRadius="13">
+                    <TextBlock x:Name="PageGlyph" Text="&#xE713;"
+                               Style="{StaticResource Glyph}" FontSize="19"
+                               Foreground="{StaticResource Accent.Soft}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="PREVIEW" Style="{StaticResource Eyebrow}" Margin="1,0,0,0"/>
+                    <TextBlock x:Name="PageTitle" Text="Section" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="PageSubtitle" Text="This surface is designed but not connected to a Windows mutation yet."
+                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource StatPill}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="5" Height="5" Fill="{StaticResource Gold.Brush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="IN DESIGN" Style="{StaticResource Eyebrow}" FontSize="9"
+                               Foreground="{StaticResource Gold.Brush}" Margin="7,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardBorder}" Padding="26">
+                <Grid>
+                    <TextBlock x:Name="PageWatermark" Text="&#xE713;"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               FontSize="170" Opacity="0.028" Foreground="{StaticResource Text.Primary}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               IsHitTestVisible="False"/>
+                    <StackPanel>
+                        <TextBlock Text="THE INTENT" Style="{StaticResource Eyebrow}"/>
+                        <TextBlock x:Name="PageDescription" Text=""
+                                   Style="{StaticResource Body}" TextWrapping="Wrap"
+                                   MaxWidth="590" HorizontalAlignment="Left"
+                                   LineHeight="22" Margin="0,12,0,0"/>
+                        <Border CornerRadius="8" Background="#15161C" BorderBrush="#2D2F37"
+                                BorderThickness="1" Padding="12,10" Margin="0,24,0,0"
+                                HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="10"
+                                           Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Nothing on this page changes Windows settings today."
+                                           Style="{StaticResource Caption}" FontSize="11"
+                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="14,0,0,0" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="AVAILABLE NOW" Style="{StaticResource Eyebrow}"/>
+                    <TextBlock Text="Open a page that is backed by measured local data."
+                               Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Margin="0,7,0,14"/>
+                    <Button Content="Dashboard" Style="{StaticResource GhostButton}"
+                            Tag="Home" Click="OpenPage_Click" Margin="0,0,0,8"/>
+                    <Button Content="Resources" Style="{StaticResource GhostButton}"
+                            Tag="Resources" Click="OpenPage_Click" Margin="0,0,0,8"/>
+                    <Button Content="Review" Style="{StaticResource GhostButton}"
+                            Tag="Review" Click="OpenPage_Click" Margin="0,0,0,8"/>
+                    <Button Content="Debloat preview" Style="{StaticResource GhostButton}"
+                            Tag="Debloating" Click="OpenPage_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

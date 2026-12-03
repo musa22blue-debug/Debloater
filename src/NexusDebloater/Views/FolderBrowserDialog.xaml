@@ -23,18 +23,18 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Glyph}" FontSize="12"
-                                           Foreground="#8A8482" VerticalAlignment="Center"/>
+                                           Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" Margin="0,0,4,0"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#1C1A19"/>
+                                <Setter TargetName="B" Property="Background" Value="#1D1E25"/>
                                 <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#151312"/>
+                                <Setter TargetName="B" Property="Background" Value="#14161C"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -54,7 +54,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#1B1918"/>
+                                <Setter TargetName="B" Property="Background" Value="#1D1E25"/>
                                 <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
@@ -79,50 +79,13 @@
             <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
         </Style>
 
-        <Style TargetType="ScrollBar">
-            <Setter Property="Width" Value="7"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ScrollBar">
-                        <Grid Background="Transparent" Width="7">
-                            <Track x:Name="PART_Track" IsDirectionReversed="True">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0"
-                                                  Focusable="False" IsTabStop="False"/>
-                                </Track.DecreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb Width="7">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Border x:Name="ThumbBg" Background="#3AFFFFFF" CornerRadius="2.5" Margin="2,0"/>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ThumbBg" Property="Background" Value="#6EFFFFFF"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0"
-                                                  Focusable="False" IsTabStop="False"/>
-                                </Track.IncreaseRepeatButton>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <DataTemplate x:Key="FolderRow">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="26"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="#B79A8A"
+                <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="{StaticResource Accent.Soft}"
                            VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -130,7 +93,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Border CornerRadius="16" Background="#121110" BorderBrush="#2A2726" BorderThickness="1">
+    <Border CornerRadius="16" Background="#121319" BorderBrush="#2A2B32" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
         </Border.Effect>
@@ -149,9 +112,9 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="22" Height="22" CornerRadius="7" Background="#241C1A" Margin="16,0,10,0"
+                <Border Width="22" Height="22" CornerRadius="7" Background="#2B201A" Margin="16,0,10,0"
                         VerticalAlignment="Center">
-                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="#FF7A55"
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{StaticResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
@@ -168,13 +131,13 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Background="#0F0E0D" BorderBrush="#221F1E" BorderThickness="0,0,1,0">
+                <Border Background="#0F1014" BorderBrush="#24262D" BorderThickness="0,0,1,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,12,10,12"
                                   ctl:SmoothScroll.Enabled="True">
                         <StackPanel>
                             <TextBlock Text="QUICK ACCESS" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="QuickPanel"/>
-                            <Border Height="1" Background="#221F1E" Margin="8,12,8,12"/>
+                            <Border Height="1" Background="#24262D" Margin="8,12,8,12"/>
                             <TextBlock Text="DRIVES" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="DrivesPanel"/>
                         </StackPanel>
@@ -216,8 +179,8 @@
                             </Button>
                         </StackPanel>
 
-                        <Border Grid.Column="1" Height="32" CornerRadius="8" Background="#171514"
-                                BorderBrush="#2A2726" BorderThickness="1" Padding="10,0" Margin="10,0,0,0">
+                        <Border Grid.Column="1" Height="32" CornerRadius="8" Background="#17191F"
+                                BorderBrush="#2E3038" BorderThickness="1" Padding="10,0" Margin="10,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -236,7 +199,7 @@
                     </Grid>
 
                     <Border x:Name="NewFolderRow" Grid.Row="1" Visibility="Collapsed" Margin="0,10,0,0"
-                            Height="34" CornerRadius="8" Background="#171514" BorderBrush="#3A322C"
+                            Height="34" CornerRadius="8" Background="#17191F" BorderBrush="#4A3B31"
                             BorderThickness="1" Padding="10,0,4,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -258,7 +221,7 @@
                     </Border>
 
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Border CornerRadius="10" Background="#0E0D0C" BorderBrush="#211E1D" BorderThickness="1"
+                        <Border CornerRadius="10" Background="#0E0F13" BorderBrush="#24262D" BorderThickness="1"
                                 Padding="6,6,6,6">
                             <Grid>
                                 <ListBox x:Name="EntriesList" Style="{StaticResource FolderList}"
@@ -274,7 +237,7 @@
                     </Grid>
 
                     <TextBlock x:Name="Hint" Grid.Row="3" Style="{StaticResource Micro}" Margin="2,9,0,0"
-                               TextWrapping="Wrap" Foreground="#8C8683"/>
+                               TextWrapping="Wrap" Foreground="{StaticResource Text.Muted}"/>
                 </Grid>
             </Grid>
 

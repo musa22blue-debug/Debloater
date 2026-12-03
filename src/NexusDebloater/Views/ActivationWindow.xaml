@@ -11,7 +11,7 @@
         <Style x:Key="KeyInput" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#F3F0EE"/>
-            <Setter Property="CaretBrush" Value="#FF5A33"/>
+            <Setter Property="CaretBrush" Value="#F06B3C"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
             <Setter Property="FontSize" Value="15"/>
@@ -41,8 +41,8 @@
                 <Border CornerRadius="18" IsHitTestVisible="False">
                     <Border.Background>
                         <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.95" RadiusY="0.95">
-                            <GradientStop Color="#33FF3B21" Offset="0"/>
-                            <GradientStop Color="#0AFF3B21" Offset="0.55"/>
+                            <GradientStop Color="#33F06B3C" Offset="0"/>
+                            <GradientStop Color="#0AF06B3C" Offset="0.55"/>
                             <GradientStop Color="#00000000" Offset="1"/>
                         </RadialGradientBrush>
                     </Border.Background>
@@ -63,7 +63,7 @@
 
                     <Grid x:Name="HeaderBar" Background="Transparent" MouseLeftButtonDown="HeaderBar_MouseLeftButtonDown">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="/Assets/nexus.ico" Width="30" Height="30"
+                            <Image Source="/Assets/nexus-mark.png" Width="30" Height="30"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                             <TextBlock Text="ACTIVATION" Style="{StaticResource Eyebrow}" Margin="10,0,0,0"
                                        VerticalAlignment="Center"/>

@@ -25,7 +25,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Text.Primary}"/>
-                        <TextBlock Text="{Binding AppId}" FontSize="10.5" Foreground="#6E6866" Margin="0,2,0,0"
+                        <TextBlock Text="{Binding AppId}" FontSize="10.5" Foreground="#938E87" Margin="0,2,0,0"
                                    FontFamily="Cascadia Mono, Consolas"/>
                     </StackPanel>
                     <Border Grid.Column="1" CornerRadius="5" Padding="7,2" VerticalAlignment="Center" Background="#1E1C1B">
@@ -179,7 +179,7 @@
                                                  CaretBrush="{StaticResource Accent.Brush}"
                                                  VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
                                         <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
-                                                   FontSize="12.5" Foreground="#6E6866" VerticalAlignment="Center"
+                                                   FontSize="12.5" Foreground="#938E87" VerticalAlignment="Center"
                                                    IsHitTestVisible="False"/>
                                     </Grid>
                                 </Grid>

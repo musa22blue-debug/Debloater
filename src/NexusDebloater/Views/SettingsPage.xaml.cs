@@ -1,0 +1,86 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace NexusDebloater.Views;
+
+/// <summary>
+/// Preferences are applied by the shell; this page only owns their presentation
+/// and raises intent. It is created on first visit.
+/// </summary>
+public partial class SettingsPage : UserControl
+{
+    private bool _loading;
+
+    public SettingsPage()
+    {
+        InitializeComponent();
+    }
+
+    public event Action<bool>? PauseChanged;
+    public event Action<bool>? ReduceMotionChanged;
+    public event Action<bool>? RememberPageChanged;
+    public event Action<bool>? DefaultChartChanged;
+    public event Action? OpenDataRequested;
+    public event Action? OpenLogRequested;
+    public event Action? CopyDiagnosticsRequested;
+    public event Action? ClearCacheRequested;
+    public event Action? WhatsNewRequested;
+    public event Action? ResetRequested;
+
+    public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
+        string version, string device, string session, string dataPath)
+    {
+        _loading = true;
+        try
+        {
+            PauseToggle.IsChecked = pause;
+            ReduceMotionToggle.IsChecked = reduce;
+            RememberToggle.IsChecked = remember;
+            CpuChartToggle.IsChecked = !gpuChart;
+            GpuChartToggle.IsChecked = gpuChart;
+
+            SettingsVersionText.Text = version;
+            SettingsDeviceText.Text = device;
+            SettingsSessionText.Text = session;
+            SettingsDataPath.Text = dataPath;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void Pause_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) PauseChanged?.Invoke(PauseToggle.IsChecked == true);
+    }
+
+    private void ReduceMotion_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) ReduceMotionChanged?.Invoke(ReduceMotionToggle.IsChecked == true);
+    }
+
+    private void Remember_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) RememberPageChanged?.Invoke(RememberToggle.IsChecked == true);
+    }
+
+    private void CpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(false);
+    private void GpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(true);
+
+    private void SelectChart(bool gpu)
+    {
+        if (_loading) return;
+        CpuChartToggle.IsChecked = !gpu;
+        GpuChartToggle.IsChecked = gpu;
+        DefaultChartChanged?.Invoke(gpu);
+    }
+
+    private void OpenDataFolder_Click(object sender, RoutedEventArgs e) => OpenDataRequested?.Invoke();
+    private void OpenLog_Click(object sender, RoutedEventArgs e) => OpenLogRequested?.Invoke();
+    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e) => CopyDiagnosticsRequested?.Invoke();
+    private void ClearCache_Click(object sender, RoutedEventArgs e) => ClearCacheRequested?.Invoke();
+    private void WhatsNew_Click(object sender, RoutedEventArgs e) => WhatsNewRequested?.Invoke();
+    private void Reset_Click(object sender, RoutedEventArgs e) => ResetRequested?.Invoke();
+}

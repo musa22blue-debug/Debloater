@@ -165,37 +165,38 @@ public static class ReportExporter
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 48px 24px 72px; background: #0B0A0A; color: #EDEAE8;
+  body { margin: 0; padding: 48px 24px 72px; background: #0B0C0F; color: #F4F1EA;
          font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .wrap { max-width: 980px; margin: 0 auto; }
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .logo { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-          background: linear-gradient(140deg, #FF5A33, #B3120A); font-weight: 700; font-size: 18px; }
+          background: linear-gradient(140deg, #F08A5A, #B84D2C); color: #17110D;
+          font-weight: 700; font-size: 18px; }
   h1 { font-size: 24px; margin: 0; letter-spacing: -0.4px; }
-  .sub { color: #8B8583; font-size: 13px; margin-top: 2px; }
-  .card { background: linear-gradient(#171515, #111010); border: 1px solid #262322;
+  .sub { color: #938E87; font-size: 13px; margin-top: 2px; }
+  .card { background: linear-gradient(#17191F, #111217); border: 1px solid #2A2B32;
           border-radius: 14px; padding: 22px; margin-bottom: 18px; }
   .score { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
   .score b { font-size: 44px; letter-spacing: -1.5px; }
-  .grade { background: #2E1F0B; color: #F5C451; border-radius: 7px; padding: 3px 9px;
+  .grade { background: #2D2517; color: #E2BD77; border-radius: 7px; padding: 3px 9px;
            font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-  .k { color: #8B8583; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
+  .k { color: #938E87; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
   .v { font-size: 15px; margin-top: 3px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #8B8583;
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #938E87;
        margin: 0 0 14px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; color: #8B8583; font-weight: 500; font-size: 11px;
+  th { text-align: left; color: #938E87; font-weight: 500; font-size: 11px;
        text-transform: uppercase; letter-spacing: 1px; padding-bottom: 8px; }
-  td { padding: 9px 8px 9px 0; border-top: 1px solid #1F1C1B; vertical-align: top; }
-  .muted { color: #8B8583; }
+  td { padding: 9px 8px 9px 0; border-top: 1px solid #24262D; vertical-align: top; }
+  .muted { color: #938E87; }
   .mono { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
   .pill { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 11px;
-          background: #222020; color: #B9B3B1; }
-  .pill.ok { background: #16281F; color: #58C79A; }
-  .pill.warn { background: #2C1C0F; color: #E08B4A; }
-  .pill.off { background: #201D1C; color: #8B8583; }
-  footer { color: #6E6866; font-size: 12px; margin-top: 26px; }
+          background: #22242B; color: #BDB6AC; }
+  .pill.ok { background: #152921; color: #6AC9A4; }
+  .pill.warn { background: #2C1F16; color: #F0A06A; }
+  .pill.off { background: #201D1C; color: #938E87; }
+  footer { color: #8F8A84; font-size: 12px; margin-top: 26px; }
 </style>
 </head>
 <body>

@@ -2,6 +2,27 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.6.0 — 3 December 2026
+
+### System Studio
+- Replaced the orange/red dashboard style with a graphite, ivory and copper system-studio palette, a display face for editorial headings and a metric face for measured readings. The theme now covers the shell, cards, controls, menus, scrollbars, dialogs, splash and activation window.
+- Added a technical `LatticeField` background, consistent icon tiles, a new score ring and a unified live telemetry card on Home. Cards lift subtly on hover, page changes settle with a restrained spring, and the score and health bars keep their one-time entrance.
+- Rebuilt the sidebar into Overview, Optimize, Design previews and Nexus groups, with the score and signed-in identity pinned at the bottom. The eleven read-only concept rows are grouped under a visible **DESIGN PREVIEWS · READ ONLY** heading with per-row tooltips. Added a global **Ctrl+K** command palette that searches pages and actions with keyboard navigation and visible shortcuts.
+- Made Review, Resources and Settings lazy views alongside Startup, Debloat and the design-preview pages. Home remains eager because it is the live landing surface.
+- Added the Experience, Data & Diagnostics, This PC, About and Reset sections in Settings: remember the last section, choose the dashboard chart series, copy diagnostics, open the data and log folders, clear the scan cache and reset interface preferences.
+- Clamped the restored window to the usable work area so the title bar and right-side controls cannot sit off-screen at 125% scaling or on smaller displays.
+- Closed the accessibility gaps in the new shell: one motion gate now covers page entrances, hover scale, navbar state, toasts, gauge sweeps and dialog fades; palette results expose real readable names; the palette traps focus and blocks page/export shortcuts while open; window controls and sidebar cards are keyboard reachable with UI Automation names; and muted labels were lifted to at least 4.5:1 contrast.
+- Completed the multi-size icon: the ICO now carries dedicated 16, 24, 32, 48, 64, 128 and 256 px frames, with a simplified monogram at the smallest sizes. The title bar, splash and activation window use the high-resolution brand mark for crisp non-integer scaling.
+- Rewrote the What's New dialog for the new release and updated the README, build instructions and version references.
+
+### Lazy-page quality
+- Startup and Debloat retain their mounted rows through a background pause while their timers and shimmer stop. This fixes the empty-table state where the header counted nine startup entries but the paused window showed no rows; returning still rebinds instantly without a rescan.
+- The Resources sampler ignores duplicate activation, still refreshes only while visible, and keeps its row set when the window loses focus. Report export continues to load unseen inventories off-screen with unavailable sections marked honestly.
+
+### Accuracy and retention
+- Unchanged measured-data rules: unavailable CPU, memory, disk, service or package values remain `n/a`; a partial startup read is labelled partial; no plausible-looking fallback is invented.
+- Kept the cached profile, parallel system probes, process grouping and CPU system-time deltas introduced in the v0.5 series. The redesigned Home surface reads the same measured values rather than introducing a second source.
+
 ## v0.5.1 — 1 December 2026
 
 ### Lazy pages

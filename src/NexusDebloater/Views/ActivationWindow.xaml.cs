@@ -22,25 +22,41 @@ public partial class ActivationWindow : Window
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
+            if (System.Windows.SystemParameters.ClientAreaAnimation)
             {
-                EasingFunction = EaseOut
-            });
+                BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
+                {
+                    EasingFunction = EaseOut
+                });
+            }
+            else
+            {
+                BeginAnimation(OpacityProperty, null);
+                Opacity = 1;
+            }
+
             KeyBox.Focus();
         };
 
         DeviceLine.Text = $"Device {LicenseService.DevicePreview} - this PC only";
 
         ContentRoot.Opacity = 1;
-        ContentRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
+        if (System.Windows.SystemParameters.ClientAreaAnimation)
         {
-            EasingFunction = EaseOut,
-            FillBehavior = FillBehavior.Stop
-        });
-        ContentShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(320))
+            ContentRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
+            {
+                EasingFunction = EaseOut,
+                FillBehavior = FillBehavior.Stop
+            });
+            ContentShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(320))
+            {
+                EasingFunction = EaseOut
+            });
+        }
+        else
         {
-            EasingFunction = EaseOut
-        });
+            ContentShift.Y = 0;
+        }
     }
 
     private void KeyBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
@@ -129,6 +145,12 @@ public partial class ActivationWindow : Window
         {
             delay.Stop();
 
+            if (!System.Windows.SystemParameters.ClientAreaAnimation)
+            {
+                DialogResult = true;
+                return;
+            }
+
             var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(240))
             {
                 EasingFunction = EaseOut,
@@ -146,7 +168,7 @@ public partial class ActivationWindow : Window
         var color = isError
             ? Color.FromRgb(0xE0, 0x70, 0x5A)
             : successColor is null
-                ? Color.FromRgb(0x8B, 0x85, 0x83)
+                ? Color.FromRgb(0x82, 0x7E, 0x78)
                 : (Color)ColorConverter.ConvertFromString(successColor);
 
         StatusText.Foreground = new SolidColorBrush(color);
@@ -154,6 +176,8 @@ public partial class ActivationWindow : Window
 
     private void ShakeCard()
     {
+        if (!System.Windows.SystemParameters.ClientAreaAnimation) return;
+
         var animation = new DoubleAnimationUsingKeyFrames();
         animation.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
         animation.KeyFrames.Add(new EasingDoubleKeyFrame(-9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(55))));

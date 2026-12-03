@@ -1,7 +1,7 @@
 <Window x:Class="NexusDebloater.Views.WhatsNewDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="What's New" Width="660" Height="640"
+        Title="What's New" Width="680" Height="660"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
@@ -9,197 +9,191 @@
 
     <Window.Resources>
         <Style x:Key="ReleaseCard" TargetType="Border">
-            <Setter Property="Background" Value="#151312"/>
-            <Setter Property="BorderBrush" Value="#2A2625"/>
+            <Setter Property="Background" Value="{StaticResource Card.Gradient}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Surface.Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="17,15"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
         <Style x:Key="ReleaseBullet" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="LineHeight" Value="18"/>
-            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="LineHeight" Value="17"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
         </Style>
     </Window.Resources>
 
-    <Border CornerRadius="18" Background="#121110" BorderBrush="#2E2A28" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect Color="#000000" BlurRadius="40" ShadowDepth="12" Opacity="0.65"/>
-        </Border.Effect>
+    <Grid Margin="18">
+        <Border CornerRadius="18" Background="#121319" BorderBrush="#34353D" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
+            </Border.Effect>
 
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <Grid Margin="24,22,18,0" MouseLeftButtonDown="Shell_MouseDown">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <Grid Margin="24,21,18,0" MouseLeftButtonDown="Shell_MouseDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <Border Width="42" Height="42" CornerRadius="12" Background="#241C1A"
-                        BorderBrush="#4A2A20" BorderThickness="1">
-                    <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="18" Foreground="#FF9C82"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                    <Border Width="42" Height="42" CornerRadius="12"
+                            Background="{StaticResource Gold.Tile}" BorderBrush="#5A4932" BorderThickness="1">
+                        <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="17"
+                                   Foreground="{StaticResource Gold.Gradient}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
 
-                <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
-                    <TextBlock x:Name="VersionLine" Text="" Style="{StaticResource Micro}" Margin="0,3,0,0"/>
-                </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
+                        <TextBlock x:Name="VersionLine" Text="" Style="{StaticResource Micro}" Margin="0,3,0,0"/>
+                    </StackPanel>
 
-                <Button Grid.Column="2" Content="&#xE8BB;" Style="{StaticResource GhostButton}"
-                        Padding="9,5" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
-                        AutomationProperties.Name="Close release notes"
-                        VerticalAlignment="Top" Click="Close_Click"/>
+                    <Button Grid.Column="2" Style="{StaticResource GhostButton}" Padding="9,5"
+                            AutomationProperties.Name="Close release notes"
+                            VerticalAlignment="Top" Click="Close_Click">
+                        <TextBlock Text="&#xE8BB;" Style="{StaticResource Glyph}" FontSize="11"/>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" Margin="24,16,20,0" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                    <StackPanel>
+                        <Border CornerRadius="14" Padding="19,17" Margin="0,0,0,12"
+                                BorderThickness="1" BorderBrush="#5B4230">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2A211A" Offset="0"/>
+                                    <GradientStop Color="#16151A" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="v0.6.0 · SYSTEM STUDIO" Style="{StaticResource Eyebrow}"
+                                               Foreground="{StaticResource Gold.Brush}"/>
+                                    <TextBlock Text="A quieter command center."
+                                               Style="{StaticResource H0}" FontSize="22" Margin="0,6,0,4"/>
+                                    <TextBlock Text="Nexus has a new shell, a faster way to move through it, and a sharper way to read the machine underneath."
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18" MaxWidth="470"
+                                               HorizontalAlignment="Left"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="06" FontFamily="Bahnschrift, Segoe UI"
+                                           FontSize="48" FontWeight="SemiBold" Foreground="#3A342B"
+                                           VerticalAlignment="Center" Margin="22,0,2,0"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ReleaseCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
+                                        Background="#2B201A" BorderBrush="#5A3B2C" BorderThickness="1">
+                                    <TextBlock Text="&#xE7C3;" Style="{StaticResource Glyph}" FontSize="12"
+                                               Foreground="{StaticResource Accent.Soft}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="A shell with a point of view" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#E99772">—</Run>  A regrouped sidebar, editorial page headers and a graphite, ivory and copper palette replace the old orange dashboard.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#E99772">—</Run>  Press Ctrl+K anywhere for a command palette that searches sections and actions, with direct shortcuts on every row.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#E99772">—</Run>  Review, Resources, Settings and the design-preview sections now load on first visit. Home stays instant because it is the live landing surface.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ReleaseCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
+                                        Background="#1F2A29" BorderBrush="#36504A" BorderThickness="1">
+                                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12"
+                                               Foreground="{StaticResource Green.Brush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Settings that behave like a product" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#7ED1B2">—</Run>  Reopen the last section, choose the chart series the dashboard starts with, or pause all sampling when Nexus leaves the foreground.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#7ED1B2">—</Run>  Copy diagnostics, open the data folder or startup log, and clear the scan cache without touching your licence or Windows settings.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#7ED1B2">—</Run>  Reduced motion is one shared gate. It removes entrance, hover, page, gauge, toast and dialog motion whenever Windows or Nexus asks for it.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource ReleaseCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
+                                        Background="#1E2630" BorderBrush="#33475C" BorderThickness="1">
+                                    <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="12"
+                                               Foreground="{StaticResource Blue.Brush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="More signal, less decoration" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#8BC4E1">—</Run>  The score is a single uninterrupted ring, with live CPU, memory and system-drive readings below it in one calm telemetry card.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#8BC4E1">—</Run>  Cards lift a little under the pointer, pages settle with a spring, and a technical lattice replaces the repeated dot texture.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#8BC4E1">—</Run>  A crisper multi-size app icon adapts from 16 px to 256 px, and every secondary surface now shares the same typography, spacing and button language.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="Full history is in CHANGELOG.md. Unavailable readings remain n/a — never a plausible guess."
+                                   Style="{StaticResource Micro}" Margin="2,4,0,8" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="2" Margin="24,12,24,20">
+                    <TextBlock Text="Nexus Tweaking Utility · local release log"
+                               Style="{StaticResource Micro}" VerticalAlignment="Center"/>
+                    <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
+                            HorizontalAlignment="Right" Click="Close_Click"/>
+                </Grid>
             </Grid>
-
-            <ScrollViewer Grid.Row="1" Margin="24,16,20,0" VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
-                <StackPanel>
-                    <Border CornerRadius="12" Padding="18,16" Margin="0,0,0,16"
-                            BorderThickness="1" BorderBrush="#4A2A20">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2A1712" Offset="0"/>
-                                <GradientStop Color="#151110" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <StackPanel>
-                            <TextBlock Text="v0.5.1 — LAZY PAGES &amp; SHARPER DATA"
-                                       Style="{StaticResource Eyebrow}" Foreground="#FF9C82"/>
-                            <TextBlock Text="Less work before you need it."
-                                       Style="{StaticResource H2}" FontSize="17" Margin="0,6,0,4"/>
-                            <TextBlock Text="The heavy Startup and Debloat trees now wait until you open them, report export fills them off-screen, and the dashboard reads CPU and startup data from the same sources as the detail pages."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource ReleaseCard}">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE7C3;" Style="{StaticResource Glyph}" FontSize="13"
-                                           Foreground="#FF8A70" VerticalAlignment="Center"/>
-                                <TextBlock Text="Lazy pages &amp; accuracy" Style="{StaticResource H2}" FontSize="13.5"
-                                           Margin="9,0,0,0"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,12,0,0">
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Startup and Debloat are now separate lazy views. Their full control trees are created on first visit, then retain compact data and release their rows when inactive.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Report export loads those two inventories off-screen when needed, with a visible Preparing state. A failed scan is marked as not read; a partial startup read is labelled partial instead of being reported as complete.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> CPU load now uses Windows system-time deltas, and the dashboard startup count uses the same registry inventory as the Startup page, so the score and detail page agree.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Added a new Nexus app icon, a live uptime row, and a Copy button for the visible top-process rows.
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource ReleaseCard}">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="13"
-                                           Foreground="#FF8A70" VerticalAlignment="Center"/>
-                                <TextBlock Text="Performance" Style="{StaticResource H2}" FontSize="13.5"
-                                           Margin="9,0,0,0"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,12,0,0">
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Removed the fixed boot sequence. The splash uses the real window-construction time and a 200 ms minimum, not a chain of padding delays.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> The dashboard paints first; the WMI and package scan starts after the first frame. Cached values still appear immediately on a warm start.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Live sampling now pauses when Nexus is in the background by default, not only when minimized. The pill reads PAUSED, and the Settings page can turn that off.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Removed the card, chart, button and splash glow effects, plus the infinite LIVE pulse, scan pulses and continuous gauge arcs. Depth now comes from borders and gradients; gauges animate once.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#FF8A70">•</Run> Navigation uses a cached row map instead of walking the full visual tree on every click.
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource ReleaseCard}">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="13"
-                                           Foreground="#8CCBFA" VerticalAlignment="Center"/>
-                                <TextBlock Text="Resources &amp; Settings" Style="{StaticResource H2}" FontSize="13.5"
-                                           Margin="9,0,0,0"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,12,0,0">
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#8CCBFA">•</Run> Resources shows the real process table grouped by name: top memory users, instance counts, memory in use, available memory, process count and Nexus's own working set.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#8CCBFA">•</Run> CPU share appears after a comparable sample. A ~ marks a group that gained, lost or could not expose a process, so the number is a lower bound rather than a guess.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#8CCBFA">•</Run> Resources refreshes every three seconds only while the page is visible. Settings exposes the data folder, device/session details and the running version.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#8CCBFA">•</Run> In-design pages now say so plainly and point to the working dashboard, Resources, Settings and Debloat preview instead of ending at an empty card.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#8CCBFA">•</Run> Leaving Startup or Debloat, or switching to the browser, releases their generated rows while keeping the compact data for reports; returning rebinds them without another scan. Resources reuses its process dictionaries, and the installed-app inventory is no longer copied for every consumer.
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource ReleaseCard}">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="13"
-                                           Foreground="#5FCFA4" VerticalAlignment="Center"/>
-                                <TextBlock Text="Interface &amp; fixes" Style="{StaticResource H2}" FontSize="13.5"
-                                           Margin="9,0,0,0"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,12,0,0">
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#5FCFA4">•</Run> The splash now shows a real step count, keeps the progress bar free of an animated glow and respects Windows' animation setting.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#5FCFA4">•</Run> Startup and Debloating skeletons explain that PowerShell, winget and WMI can take a few seconds on a busy PC, so a slow scan does not read as a frozen window.
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource ReleaseBullet}">
-                                    <Run Foreground="#5FCFA4">•</Run> The generic welcome headline is now a direct system overview, and reduced motion removes entrance, page and gauge animation without removing hover feedback.
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <TextBlock Text="Full history is in CHANGELOG.md."
-                               Style="{StaticResource Micro}" Margin="2,4,0,8"/>
-                </StackPanel>
-            </ScrollViewer>
-
-            <Grid Grid.Row="2" Margin="24,12,24,20">
-                <TextBlock Text="Nexus Tweaking Utility · local release log"
-                           Style="{StaticResource Micro}" VerticalAlignment="Center"/>
-                <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
-                        HorizontalAlignment="Right" Click="Close_Click"/>
-            </Grid>
-        </Grid>
-    </Border>
+        </Border>
+    </Grid>
 </Window>

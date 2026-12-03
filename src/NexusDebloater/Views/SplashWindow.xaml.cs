@@ -13,7 +13,7 @@ public partial class SplashWindow : Window
 {
     private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
-    private static readonly Brush PipOn = Frozen(Color.FromRgb(0xFF, 0x5A, 0x33));
+    private static readonly Brush PipOn = Frozen(Color.FromRgb(0xF0, 0x6B, 0x3C));
     private static readonly Brush PipOff = Frozen(Color.FromRgb(0x2E, 0x2A, 0x28));
     private int _step;
 

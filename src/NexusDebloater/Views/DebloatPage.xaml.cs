@@ -13,7 +13,8 @@ namespace NexusDebloater.Views;
 /// <summary>
 /// The Debloat preview owns its plan and rows. It is constructed only when the
 /// page is first opened; returning to it rebinds the retained plan instead of
-/// starting PowerShell and winget again.
+/// starting PowerShell and winget again. Backgrounding keeps that row set alive
+/// while the timer-facing shimmer stops.
 /// </summary>
 public partial class DebloatPage : UserControl
 {
@@ -35,7 +36,7 @@ public partial class DebloatPage : UserControl
         };
     }
 
-    /// <summary>Retained plan used by the report after the rows are released.</summary>
+    /// <summary>Retained plan used by the report and by instant rebinding.</summary>
     public DebloatPlan? Plan => _plan;
 
     public bool HasData => _plan is { Error: null };
@@ -58,7 +59,7 @@ public partial class DebloatPage : UserControl
 
     public void SetMotion(bool reduceMotion)
     {
-        _reduceMotion = reduceMotion;
+        _reduceMotion = reduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation;
         if (_reduceMotion) StopShimmer();
         else if (_active && DebloatLoadingCard.Visibility == Visibility.Visible) StartShimmer();
     }
@@ -70,7 +71,6 @@ public partial class DebloatPage : UserControl
 
         if (!active)
         {
-            DebloatList.ItemsSource = null;
             StopShimmer();
             return;
         }
@@ -143,8 +143,7 @@ public partial class DebloatPage : UserControl
             DebloatMatches.Text = _plan.Matches.Count.ToString("N0");
             DebloatRecommended.Text = _plan.Matches.Count(m => m.SelectedByDefault).ToString("N0");
 
-            if (_active) ApplyFilter();
-            else DebloatList.ItemsSource = null;
+            ApplyFilter();
         }
         catch (Exception ex)
         {
@@ -228,9 +227,12 @@ public partial class DebloatPage : UserControl
         DebloatEmptyHost.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         var read = ReadStamp(_loadedAt);
+        var total = _plan.Matches.Count;
+        var matchLabel = total == 1 ? "app matches" : "apps match";
+        var selectionLabel = total == 1 ? "match" : "matches";
         DebloatSubtitle.Text = query.Length == 0
-            ? $"{_plan.Matches.Count:N0} installed apps match the bundled catalogue \u00b7 preview only \u00b7 read {read}"
-            : $"{shown.Count:N0} of {_plan.Matches.Count:N0} matches shown \u00b7 preview only \u00b7 read {read}";
+            ? $"{total:N0} installed {matchLabel} the bundled catalogue \u00b7 preview only \u00b7 read {read}"
+            : $"{shown.Count:N0} of {total:N0} {selectionLabel} shown \u00b7 preview only \u00b7 read {read}";
     }
 
     private static string ReadStamp(DateTime at) =>

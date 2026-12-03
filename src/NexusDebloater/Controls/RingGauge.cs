@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 
 namespace NexusDebloater.Controls;
 
@@ -44,12 +45,18 @@ public class RingGauge : FrameworkElement
     /// </summary>
     public bool Animate { get; set; } = true;
 
+    public RingGauge()
+    {
+        Loaded += (_, _) => MotionPolicy.Changed += OnMotionPolicyChanged;
+        Unloaded += (_, _) => MotionPolicy.Changed -= OnMotionPolicyChanged;
+    }
+
     private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var g = (RingGauge)d;
         var target = (double)e.NewValue;
 
-        if (!g.Animate || !System.Windows.SystemParameters.ClientAreaAnimation)
+        if (!g.Animate || !MotionPolicy.Enabled)
         {
             g.BeginAnimation(AnimValueProperty, null);
             g.AnimValue = target;
@@ -59,6 +66,13 @@ public class RingGauge : FrameworkElement
         g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, target,
             TimeSpan.FromMilliseconds(520))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private void OnMotionPolicyChanged(object? sender, EventArgs e)
+    {
+        if (MotionPolicy.Enabled) return;
+        BeginAnimation(AnimValueProperty, null);
+        AnimValue = Value;
     }
 
     protected override void OnRender(DrawingContext dc)

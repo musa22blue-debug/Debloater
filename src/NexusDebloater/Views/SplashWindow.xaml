@@ -18,8 +18,8 @@
             <Border CornerRadius="18" IsHitTestVisible="False">
                 <Border.Background>
                     <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.95" RadiusY="0.95">
-                        <GradientStop Color="#3AFF3B21" Offset="0"/>
-                        <GradientStop Color="#0CFF3B21" Offset="0.5"/>
+                        <GradientStop Color="#3AF06B3C" Offset="0"/>
+                        <GradientStop Color="#0CF06B3C" Offset="0.5"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </RadialGradientBrush>
                 </Border.Background>
@@ -47,8 +47,8 @@
                         <Border x:Name="LogoGlow" CornerRadius="33" Opacity="0.45">
                             <Border.Background>
                                 <RadialGradientBrush>
-                                    <GradientStop Color="#FF6A3D" Offset="0"/>
-                                    <GradientStop Color="#00FF3B21" Offset="1"/>
+                                    <GradientStop Color="#F06B3C" Offset="0"/>
+                                    <GradientStop Color="#00F06B3C" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
@@ -56,7 +56,7 @@
                         <Ellipse Width="64" Height="64" Stroke="#20FFFFFF" StrokeThickness="1"
                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-                        <Ellipse x:Name="OrbitArc" Width="64" Height="64" Stroke="#FF6A3D"
+                        <Ellipse x:Name="OrbitArc" Width="64" Height="64" Stroke="#E8744C"
                                  StrokeThickness="2.2" StrokeDashArray="22 69" StrokeDashCap="Round"
                                  HorizontalAlignment="Center" VerticalAlignment="Center"
                                  RenderTransformOrigin="0.5,0.5">
@@ -65,7 +65,7 @@
                             </Ellipse.RenderTransform>
                         </Ellipse>
 
-                        <Image Source="/Assets/nexus.ico" Width="50" Height="50"
+                        <Image Source="/Assets/nexus-mark.png" Width="50" Height="50"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
@@ -73,7 +73,7 @@
                     <StackPanel Margin="14,3,0,0" VerticalAlignment="Center">
                         <TextBlock Text="Nexus" FontFamily="Segoe UI Variable Display, Segoe UI"
                                    FontSize="23" FontWeight="Bold" Foreground="{StaticResource Text.Primary}"/>
-                        <TextBlock Text="TWEAKING UTILITY" Style="{StaticResource Eyebrow}" Margin="1,3,0,0"/>
+                        <TextBlock Text="SYSTEM STUDIO" Style="{StaticResource Eyebrow}" Margin="1,3,0,0"/>
                     </StackPanel>
 
                     <Border Style="{StaticResource StatPill}" VerticalAlignment="Top" Margin="18,5,0,0">
@@ -100,9 +100,9 @@
                         <Border x:Name="ProgressFill" Width="0" HorizontalAlignment="Left" CornerRadius="1.5">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#B3200C" Offset="0"/>
-                                    <GradientStop Color="#FF5A33" Offset="0.6"/>
-                                    <GradientStop Color="#FFA07C" Offset="1"/>
+                                    <GradientStop Color="#8C3A24" Offset="0"/>
+                                    <GradientStop Color="#E8744C" Offset="0.6"/>
+                                    <GradientStop Color="#FFC09A" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
