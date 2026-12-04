@@ -843,9 +843,38 @@ public partial class MainWindow : Window
         if (ChartWindowLabel is null) return;
 
         var summary = SummariseChart();
+        if (summary.Count == 0 && SelectedReadingUnavailable)
+        {
+            ChartWindowLabel.Text = _showGpu
+                ? "NO DATA · GPU COUNTER UNAVAILABLE"
+                : "NO DATA · CPU READING UNAVAILABLE";
+            return;
+        }
+
         ChartWindowLabel.Text = summary.Count >= HistoryLength
             ? "60 SECOND WINDOW"
             : $"COLLECTING · {summary.Count} / {HistoryLength} s";
+    }
+
+    private bool SelectedReadingUnavailable => _showGpu
+        ? double.IsNaN(_sampler.Latest.GpuUtilization)
+        : double.IsNaN(_metrics.CpuLoad);
+
+    private void UpdateChartEmptyState()
+    {
+        if (ChartEmptyTitle is null || ChartEmptyBody is null) return;
+
+        if (SelectedReadingUnavailable)
+        {
+            ChartEmptyTitle.Text = "NO DATA";
+            ChartEmptyBody.Text = _showGpu
+                ? "The GPU performance counter is unavailable on this PC."
+                : "The CPU reading is unavailable right now.";
+            return;
+        }
+
+        ChartEmptyTitle.Text = "WARMING UP";
+        ChartEmptyBody.Text = "The 60-second window fills from live samples.";
     }
 
     private (int Count, double Peak, double Average) SummariseChart()
@@ -890,6 +919,7 @@ public partial class MainWindow : Window
 
         UpdateChartWindowLabel();
         UpdateChartStats();
+        UpdateChartEmptyState();
     }
 
     private void UpdateChartStats()

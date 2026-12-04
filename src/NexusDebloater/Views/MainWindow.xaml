@@ -1130,10 +1130,11 @@
                                                                        Foreground="#E99A89" HorizontalAlignment="Center"
                                                                        VerticalAlignment="Center"/>
                                                         </Border>
-                                                        <TextBlock Text="WARMING UP" Style="{StaticResource Eyebrow}" FontSize="8"
+                                                        <TextBlock x:Name="ChartEmptyTitle" Text="WARMING UP"
+                                                                   Style="{StaticResource Eyebrow}" FontSize="8"
                                                                    Foreground="#D9A294" HorizontalAlignment="Center"
                                                                    Margin="0,8,0,0"/>
-                                                        <TextBlock Text="The 60-second window fills from live samples."
+                                                        <TextBlock x:Name="ChartEmptyBody" Text="The 60-second window fills from live samples."
                                                                    Style="{StaticResource Micro}" FontSize="9" TextAlignment="Center"
                                                                    Margin="0,3,0,0"/>
                                                     </StackPanel>
