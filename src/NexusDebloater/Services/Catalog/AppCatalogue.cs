@@ -46,15 +46,7 @@ public static class AppCatalogue
 
         foreach (var entry in appsArr.EnumerateArray())
         {
-            // AppId may be a string or an array of strings.
-            var ids = new List<string>();
-            if (entry.TryGetProperty("AppId", out var idEl))
-            {
-                if (idEl.ValueKind == JsonValueKind.Array)
-                    foreach (var x in idEl.EnumerateArray())
-                        if (x.ValueKind == JsonValueKind.String) ids.Add(x.GetString()!);
-                else if (idEl.ValueKind == JsonValueKind.String) ids.Add(idEl.GetString()!);
-            }
+            var ids = ReadIds(entry);
             if (ids.Count == 0) continue;
 
             var primary = ids[0];
@@ -79,5 +71,41 @@ public static class AppCatalogue
             });
         }
         return result;
+    }
+
+    /// <summary>
+    /// Counts catalogue entries without materialising a RemovableApp for each one.
+    /// Used for the navigation badge, where only the total is needed.
+    /// </summary>
+    public static int Count(string vendorRoot)
+    {
+        var appsPath = Path.Combine(vendorRoot, "Config", "Apps.json");
+        if (!File.Exists(appsPath)) return 0;
+
+        using var appsDoc = JsonDocument.Parse(File.ReadAllText(appsPath));
+        if (!appsDoc.RootElement.TryGetProperty("Apps", out var appsArr)) return 0;
+
+        var count = 0;
+        foreach (var entry in appsArr.EnumerateArray())
+            if (ReadIds(entry).Count > 0) count++;
+        return count;
+    }
+
+    private static List<string> ReadIds(JsonElement entry)
+    {
+        var ids = new List<string>();
+        if (!entry.TryGetProperty("AppId", out var idEl)) return ids;
+
+        if (idEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var id in idEl.EnumerateArray())
+                if (id.ValueKind == JsonValueKind.String) ids.Add(id.GetString()!);
+        }
+        else if (idEl.ValueKind == JsonValueKind.String)
+        {
+            ids.Add(idEl.GetString()!);
+        }
+
+        return ids;
     }
 }

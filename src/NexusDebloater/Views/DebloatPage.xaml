@@ -7,13 +7,13 @@
              d:DesignWidth="980">
     <UserControl.Resources>
 <DataTemplate x:Key="DebloatRow">
-            <Border Padding="0,9" BorderBrush="#1F1C1B" BorderThickness="0,0,0,1">
+            <Border Padding="0,9" BorderBrush="#24242B" BorderThickness="0,0,0,1">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Background" Value="Transparent"/>
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#0DFFFFFF"/>
+                                <Setter Property="Background" Value="#0EFFFFFF"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -25,11 +25,11 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Text.Primary}"/>
-                        <TextBlock Text="{Binding AppId}" FontSize="10.5" Foreground="#938E87" Margin="0,2,0,0"
+                        <TextBlock Text="{Binding AppId}" FontSize="10.5" Foreground="#968F87" Margin="0,2,0,0"
                                    FontFamily="Cascadia Mono, Consolas"/>
                     </StackPanel>
-                    <Border Grid.Column="1" CornerRadius="5" Padding="7,2" VerticalAlignment="Center" Background="#1E1C1B">
-                        <TextBlock Text="{Binding Recommendation}" FontSize="9" Foreground="#C0A87A"/>
+                    <Border Grid.Column="1" CornerRadius="5" Padding="7,2" VerticalAlignment="Center" Background="#1A1C22">
+                        <TextBlock Text="{Binding Recommendation}" FontSize="9" Foreground="#D9B679"/>
                     </Border>
                 </Grid>
             </Border>
@@ -40,14 +40,15 @@
 
                             <Grid Margin="0,0,0,18">
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource IconTile.Accent}" Width="42" Height="42" CornerRadius="11">
-                                        <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="17"
-                                                   Foreground="#FF9C82" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Style="{StaticResource IconTile.Accent}" Width="46" Height="46" CornerRadius="12">
+                                        <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="18"
+                                                   Foreground="#FF9B8B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Debloating" Style="{StaticResource H0}"/>
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="PACKAGE WORKSPACE" Style="{StaticResource Eyebrow}" Margin="1,0,0,0"/>
+                                        <TextBlock Text="Debloating" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                                         <TextBlock x:Name="DebloatSubtitle" Text="Scanning installed packages..."
-                                                   Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                                   Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -107,7 +108,7 @@
                                         <Border.Background>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                 <GradientStop Color="#00FFFFFF" Offset="0"/>
-                                                <GradientStop Color="#10FFFFFF" Offset="0.5"/>
+                                                <GradientStop Color="#11FFFFFF" Offset="0.5"/>
                                                 <GradientStop Color="#00FFFFFF" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
@@ -125,13 +126,15 @@
                                         <StackPanel Orientation="Horizontal">
                                             <Border Style="{StaticResource IconTile.Accent}" Width="26" Height="26" CornerRadius="7">
                                                 <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="11"
-                                                           Foreground="#FF9C82" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                           Foreground="#FF9B8B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <TextBlock Text="CATALOGUE" Style="{StaticResource Micro}" Margin="9,0,0,0"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock x:Name="DebloatCatalogue" Text="-" Style="{StaticResource Metric}" FontSize="26"
                                                    Margin="0,9,0,0"/>
+                                        <TextBlock Text="Entries in the bundled Win11Debloat catalogue."
+                                                   Style="{StaticResource Caption}" FontSize="10.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="4,0" Padding="16">
@@ -139,13 +142,15 @@
                                         <StackPanel Orientation="Horizontal">
                                             <Border Style="{StaticResource IconTile.Blue}" Width="26" Height="26" CornerRadius="7">
                                                 <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="11"
-                                                           Foreground="#8CCBFA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                           Foreground="#96D3F2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <TextBlock Text="INSTALLED MATCHES" Style="{StaticResource Micro}" Margin="9,0,0,0"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock x:Name="DebloatMatches" Text="-" Style="{StaticResource Metric}" FontSize="26"
                                                    Margin="0,9,0,0"/>
+                                        <TextBlock Text="Installed packages detected on this PC."
+                                                   Style="{StaticResource Caption}" FontSize="10.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="16">
@@ -153,61 +158,175 @@
                                         <StackPanel Orientation="Horizontal">
                                             <Border Style="{StaticResource IconTile.Green}" Width="26" Height="26" CornerRadius="7">
                                                 <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="11"
-                                                           Foreground="#7FE0BC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                           Foreground="#75DFB2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <TextBlock Text="SELECTED BY DEFAULT" Style="{StaticResource Micro}" Margin="9,0,0,0"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock x:Name="DebloatRecommended" Text="-" Style="{StaticResource Metric}" FontSize="26"
                                                    Margin="0,9,0,0"/>
+                                        <TextBlock Text="Catalogue recommendations. Nothing is removed."
+                                                   Style="{StaticResource Caption}" FontSize="10.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </UniformGrid>
 
-                            <Border Height="36" CornerRadius="9" Background="#141312" BorderBrush="#2A2727"
-                                    BorderThickness="1" Padding="10,0" Margin="0,0,0,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
-                                               Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                                    <Grid Grid.Column="1" Margin="9,0,0,0">
-                                        <TextBox x:Name="DebloatFilter" Background="Transparent" BorderThickness="0"
-                                                 Foreground="{StaticResource Text.Primary}" FontSize="12.5"
-                                                 CaretBrush="{StaticResource Accent.Brush}"
-                                                 VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
-                                        <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
-                                                   FontSize="12.5" Foreground="#938E87" VerticalAlignment="Center"
-                                                   IsHitTestVisible="False"/>
-                                    </Grid>
-                                </Grid>
-                            </Border>
-
-                            <Border Style="{StaticResource CardBorder}" Padding="18,4,18,12">
-                                <StackPanel>
-                                    <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource DebloatRow}"/>
-                                    <Border x:Name="DebloatEmptyHost" Style="{StaticResource EmptyNotice}"
-                                            Margin="0,14,0,4" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,14,0">
+                                    <Border Height="38" CornerRadius="9" Background="#111318" BorderBrush="#292C33"
+                                            BorderThickness="1" Padding="11,0" Margin="0,0,0,12">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
+                                            <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
                                                        Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="DebloatEmpty" Grid.Column="1"
-                                                       Text="No installed apps match the catalogue."
-                                                       Style="{StaticResource Caption}" Margin="9,0,0,0"
-                                                       TextWrapping="Wrap"/>
+                                            <Grid Grid.Column="1" Margin="9,0,0,0">
+                                                <TextBox x:Name="DebloatFilter" Background="Transparent" BorderThickness="0"
+                                                         Foreground="{StaticResource Text.Primary}" FontSize="12.5"
+                                                         CaretBrush="{StaticResource Accent.Brush}"
+                                                         VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
+                                                <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
+                                                           FontSize="12.5" Foreground="#968F87" VerticalAlignment="Center"
+                                                           IsHitTestVisible="False"/>
+                                            </Grid>
                                         </Grid>
                                     </Border>
-                                </StackPanel>
-                            </Border>
 
-                            <TextBlock Style="{StaticResource Micro}" FontSize="10.5" Margin="2,12,0,0" TextWrapping="Wrap"
-                                       Text="Preview only: this page matches the bundled Win11Debloat catalogue against your installed packages and never removes anything. Export the report to take the list with you."/>
+                                    <Border Style="{StaticResource CardBorder}" Padding="18,12,18,12" MinHeight="210">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <TextBlock Text="INSTALLED MATCHES" Style="{StaticResource Eyebrow}"/>
+                                                <Border HorizontalAlignment="Right" Background="#17191F" CornerRadius="5"
+                                                        Padding="7,2" BorderBrush="#2B2E36" BorderThickness="1">
+                                                    <TextBlock Text="APPX + WINGET" FontSize="8" Foreground="#9B958E"/>
+                                                </Border>
+                                            </Grid>
+                                            <Border Height="1" Background="#23262D" Margin="0,0,0,3"/>
+                                            <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource DebloatRow}"/>
+                                            <Border x:Name="DebloatEmptyHost" Style="{StaticResource EmptyNotice}"
+                                                    Margin="0,14,0,4" Visibility="Collapsed">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
+                                                               Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="DebloatEmpty" Grid.Column="1"
+                                                               Text="No installed apps match the catalogue."
+                                                               Style="{StaticResource Caption}" Margin="9,0,0,0"
+                                                               TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Style="{StaticResource Micro}" FontSize="10.5" Margin="2,12,0,0" TextWrapping="Wrap"
+                                               Text="Preview only. This page matches the bundled Win11Debloat catalogue against installed packages and never removes anything."/>
+
+                                    <Border Style="{StaticResource CardBorder}" Padding="18" Margin="0,12,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="PROVENANCE" Style="{StaticResource Eyebrow}"/>
+                                            <TextBlock Text="Bundled catalogue. Local scan." FontSize="13.5" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Text.Primary}" Margin="0,7,0,0"/>
+                                            <TextBlock Style="{StaticResource Caption}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                       Text="The catalogue ships with the app. No account, cloud lookup or upload is used."/>
+                                            <WrapPanel Margin="0,10,0,0">
+                                                <Border Background="#17191F" BorderBrush="#2B2E36" BorderThickness="1"
+                                                        CornerRadius="5" Padding="7,3" Margin="0,0,5,0">
+                                                    <TextBlock Text="Win11Debloat" FontSize="8.5" Foreground="#B3ADA6"/>
+                                                </Border>
+                                                <Border Background="#17191F" BorderBrush="#2B2E36" BorderThickness="1"
+                                                        CornerRadius="5" Padding="7,3" Margin="0,0,5,0">
+                                                    <TextBlock Text="Read-only" FontSize="8.5" Foreground="#B3ADA6"/>
+                                                </Border>
+                                                <Border Background="#17191F" BorderBrush="#2B2E36" BorderThickness="1"
+                                                        CornerRadius="5" Padding="7,3">
+                                                    <TextBlock Text="No telemetry" FontSize="8.5" Foreground="#B3ADA6"/>
+                                                </Border>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <Border Style="{StaticResource CardBorder}" Padding="18">
+                                        <StackPanel>
+                                            <TextBlock Text="SAFETY MODEL" Style="{StaticResource Eyebrow}"/>
+                                            <TextBlock Text="Preview, not a promise." FontSize="18" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Text.Primary}" Margin="0,8,0,0"/>
+                                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                       Text="Every match is shown before anything could change. This build stops at the plan."/>
+                                            <Border Height="1" Background="#262930" Margin="0,14,0,12"/>
+                                            <Grid Margin="0,0,0,12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="22" Height="22" CornerRadius="6" Background="#1C2028"
+                                                        VerticalAlignment="Top">
+                                                    <TextBlock Text="01" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                                               Foreground="#9ED8F0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="Match locally" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource Text.Primary}"/>
+                                                    <TextBlock Text="Appx packages and winget ids are compared on this PC."
+                                                               Style="{StaticResource Caption}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="22" Height="22" CornerRadius="6" Background="#1D241F"
+                                                        VerticalAlignment="Top">
+                                                    <TextBlock Text="02" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                                               Foreground="#84D6AF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="Inspect the reason" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource Text.Primary}"/>
+                                                    <TextBlock Text="Catalogue text stays visible; nothing is hidden behind a score."
+                                                               Style="{StaticResource Caption}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="22" Height="22" CornerRadius="6" Background="#241D1F"
+                                                        VerticalAlignment="Top">
+                                                    <TextBlock Text="03" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                                               Foreground="#E4A092" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="Leave with a record" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource Text.Primary}"/>
+                                                    <TextBlock Text="Export the matched list as a readable report."
+                                                               Style="{StaticResource Caption}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Border Background="#191410" BorderBrush="#3B2B1C" BorderThickness="1"
+                                                    CornerRadius="8" Padding="11,9" Margin="0,0,0,13">
+                                                <TextBlock Text="No package is removed, disabled or reset by this page."
+                                                           FontSize="10" Foreground="#D8B47C" TextWrapping="Wrap"/>
+                                            </Border>
+                                            <Button x:Name="RailExportButton" Content="Export this preview"
+                                                    Style="{StaticResource GoldButtonStyle}"
+                                                    HorizontalAlignment="Stretch" Click="Export_Click"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
                             </StackPanel>
 
     </StackPanel>

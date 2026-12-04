@@ -122,7 +122,7 @@
                                 <TextBlock x:Name="ChartHint" Text="Choose the series the dashboard opens with. The chart header can still switch it at any time."
                                            Style="{StaticResource SettingHint}"/>
                             </StackPanel>
-                            <Border Grid.Column="1" CornerRadius="7" Background="#14151A" BorderBrush="#2D2F37"
+                            <Border Grid.Column="1" CornerRadius="7" Background="#14151A" BorderBrush="#2C2F36"
                                     BorderThickness="1" Padding="2" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
                                     <ToggleButton x:Name="CpuChartToggle" Style="{StaticResource ChipToggle}"

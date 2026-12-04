@@ -26,7 +26,7 @@
     </Window.Resources>
 
     <Grid Margin="18">
-        <Border CornerRadius="18" Background="#121319" BorderBrush="#34353D" BorderThickness="1">
+        <Border CornerRadius="18" Background="#121319" BorderBrush="#33353D" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
             </Border.Effect>
@@ -46,7 +46,7 @@
                     </Grid.ColumnDefinitions>
 
                     <Border Width="42" Height="42" CornerRadius="12"
-                            Background="{StaticResource Gold.Tile}" BorderBrush="#5A4932" BorderThickness="1">
+                            Background="{StaticResource Gold.Tile}" BorderBrush="#55442A" BorderThickness="1">
                         <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="17"
                                    Foreground="{StaticResource Gold.Gradient}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -68,10 +68,10 @@
                               HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                     <StackPanel>
                         <Border CornerRadius="14" Padding="19,17" Margin="0,0,0,12"
-                                BorderThickness="1" BorderBrush="#5B4230">
+                                BorderThickness="1" BorderBrush="#4F2927">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#2A211A" Offset="0"/>
+                                    <GradientStop Color="#251619" Offset="0"/>
                                     <GradientStop Color="#16151A" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
@@ -81,16 +81,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="v0.6.0 · SYSTEM STUDIO" Style="{StaticResource Eyebrow}"
+                                    <TextBlock Text="v0.7.0 · SIGNAL RED" Style="{StaticResource Eyebrow}"
                                                Foreground="{StaticResource Gold.Brush}"/>
-                                    <TextBlock Text="A quieter command center."
+                                    <TextBlock Text="Built to feel inevitable."
                                                Style="{StaticResource H0}" FontSize="22" Margin="0,6,0,4"/>
-                                    <TextBlock Text="Nexus has a new shell, a faster way to move through it, and a sharper way to read the machine underneath."
+                                    <TextBlock Text="Obsidian surfaces, restrained crimson light and a dashboard recut around the four readings that matter. Every working surface and preview now speaks the same language."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18" MaxWidth="470"
                                                HorizontalAlignment="Left"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="06" FontFamily="Bahnschrift, Segoe UI"
-                                           FontSize="48" FontWeight="SemiBold" Foreground="#3A342B"
+                                <TextBlock Grid.Column="1" Text="07" FontFamily="Bahnschrift, Segoe UI"
+                                           FontSize="48" FontWeight="SemiBold" Foreground="#33252A"
                                            VerticalAlignment="Center" Margin="22,0,2,0"/>
                             </Grid>
                         </Border>
@@ -102,22 +102,25 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                        Background="#2B201A" BorderBrush="#5A3B2C" BorderThickness="1">
+                                        Background="#2B201A" BorderBrush="#5A2F2B" BorderThickness="1">
                                     <TextBlock Text="&#xE7C3;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{StaticResource Accent.Soft}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="A shell with a point of view" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <TextBlock Text="A dashboard with a pulse" Style="{StaticResource H2}" FontSize="13.5"/>
                                     <StackPanel Margin="0,10,0,0">
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#E99772">—</Run>  A regrouped sidebar, editorial page headers and a graphite, ivory and copper palette replace the old orange dashboard.
+                                            <Run Foreground="#F09A8C">—</Run>  Four dedicated CPU, GPU, memory and system-drive cards replace the old grouped telemetry strip, each with its own live ring and measured detail.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#E99772">—</Run>  Press Ctrl+K anywhere for a command palette that searches sections and actions, with direct shortcuts on every row.
+                                            <Run Foreground="#F09A8C">—</Run>  A gold score hero, a 60-second load monitor, health signals and a session card give Home a real hierarchy instead of a wall of equal-weight boxes.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#E99772">—</Run>  Review, Resources, Settings and the design-preview sections now load on first visit. Home stays instant because it is the live landing surface.
+                                            <Run Foreground="#F09A8C">—</Run>  Two original crimson-and-gold atmosphere textures, lit metric cards, bevel buttons and a live chart glow give the workspace depth without inventing telemetry.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#F09A8C">—</Run>  The shell, title bar and sidebar were rebuilt around the NEXUS performance-studio identity, with a new crimson app mark from 16 px to 256 px.
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
@@ -137,16 +140,16 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Settings that behave like a product" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <TextBlock Text="Every surface, one language" Style="{StaticResource H2}" FontSize="13.5"/>
                                     <StackPanel Margin="0,10,0,0">
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#7ED1B2">—</Run>  Reopen the last section, choose the chart series the dashboard starts with, or pause all sampling when Nexus leaves the foreground.
+                                            <Run Foreground="#8AD9BC">—</Run>  The read-only General, Services, Networking, Advanced, App Optimizer, Game Profiles, BIOS, Storage, PowerShell, Restore and Fixes sections are now finished concept surfaces, not empty placeholders.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#7ED1B2">—</Run>  Copy diagnostics, open the data folder or startup log, and clear the scan cache without touching your licence or Windows settings.
+                                            <Run Foreground="#8AD9BC">—</Run>  Startup gained a four-part inventory summary and inline missing-target badges. Debloating gained a safety rail that explains matching, review and export without pretending a mutation engine exists.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#7ED1B2">—</Run>  Reduced motion is one shared gate. It removes entrance, hover, page, gauge, toast and dialog motion whenever Windows or Nexus asks for it.
+                                            <Run Foreground="#8AD9BC">—</Run>  Review, Resources, Settings, dialogs, toasts and the exported report share the same obsidian, signal-red and gold language.
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
@@ -166,16 +169,19 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="More signal, less decoration" Style="{StaticResource H2}" FontSize="13.5"/>
+                                    <TextBlock Text="Measured, never invented" Style="{StaticResource H2}" FontSize="13.5"/>
                                     <StackPanel Margin="0,10,0,0">
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#8BC4E1">—</Run>  The score is a single uninterrupted ring, with live CPU, memory and system-drive readings below it in one calm telemetry card.
+                                            <Run Foreground="#8BC4E1">—</Run>  GPU utilisation is now a real live reading alongside CPU, memory and disk. Any value Windows cannot supply still renders as n/a.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#8BC4E1">—</Run>  Cards lift a little under the pointer, pages settle with a spring, and a technical lattice replaces the repeated dot texture.
+                                            <Run Foreground="#8BC4E1">—</Run>  Reduced motion and pause-in-background remain one shared gate. Gauges, page entrances, hover lift, toasts, shimmers and dialog fades all obey it.
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource ReleaseBullet}">
-                                            <Run Foreground="#8BC4E1">—</Run>  A crisper multi-size app icon adapts from 16 px to 256 px, and every secondary surface now shares the same typography, spacing and button language.
+                                            <Run Foreground="#8BC4E1">—</Run>  The full 162-entry Win11Debloat catalogue now resolves correctly, and each Home vital shows LIVE, PAUSED or NO DATA from the real sampling state.
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource ReleaseBullet}">
+                                            <Run Foreground="#8BC4E1">—</Run>  Secondary pages stay lazy, chart drawing stays coalesced, and the new surfaces add visual depth without adding blur or drop-shadow effects.
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>

@@ -8,7 +8,7 @@
     <RootNamespace>NexusDebloater</RootNamespace>
     <AssemblyName>NexusDebloater</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <Authors>NexusDebloater</Authors>
     <ApplicationIcon>Assets\nexus.ico</ApplicationIcon>
     <Description>NEXUS DEBLOATER - modern Windows debloater front-end over Win11Debloat.</Description>
@@ -25,5 +25,8 @@
     <None Remove="Assets\nexus.ico" />
     <Resource Include="Assets\nexus.ico" />
     <Resource Include="Assets\nexus-mark.png" />
+    <Resource Include="Assets\nexus-glyph.png" />
+    <Resource Include="Assets\nexus-atmosphere.jpg" />
+    <Resource Include="Assets\nexus-ember.jpg" />
   </ItemGroup>
 </Project>

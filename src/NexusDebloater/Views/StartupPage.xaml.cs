@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using NexusDebloater.Models;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Detection;
 
 namespace NexusDebloater.Views;
@@ -159,6 +160,10 @@ public partial class StartupPage : UserControl
         _entries = Array.Empty<StartupEntry>();
         StartupList.ItemsSource = null;
         StartupSubtitle.Text = message;
+        StartupTotalStat.Text = "—";
+        StartupEnabledStat.Text = "—";
+        StartupDisabledStat.Text = "—";
+        StartupBrokenStat.Text = "—";
 
         if (_active)
         {
@@ -173,8 +178,13 @@ public partial class StartupPage : UserControl
         var broken = _entries.Count(e => !e.TargetExists);
         var partial = _complete ? string.Empty : " \u00b7 partial read";
         var total = _entries.Count;
+        var enabled = total - disabled;
         var entryLabel = total == 1 ? "entry" : "entries";
         StartupSubtitle.Text = $"{total:N0} {entryLabel} \u00b7 {disabled:N0} disabled \u00b7 {broken:N0} pointing at a missing target{partial} \u00b7 read {ReadStamp(_loadedAt)}";
+        StartupTotalStat.Text = total.ToString("N0");
+        StartupEnabledStat.Text = enabled.ToString("N0");
+        StartupDisabledStat.Text = disabled.ToString("N0");
+        StartupBrokenStat.Text = broken.ToString("N0");
     }
 
     private static string ReadStamp(DateTime at) =>
@@ -197,7 +207,25 @@ public partial class StartupPage : UserControl
         StartupListCard.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
 
         if (loading) StartShimmer();
-        else StopShimmer();
+        else
+        {
+            StopShimmer();
+            RevealLoadedContent();
+        }
+    }
+
+    private void RevealLoadedContent()
+    {
+        StartupListCard.Opacity = 1;
+        StartupListCard.BeginAnimation(OpacityProperty, null);
+        if (!MotionPolicy.Enabled) return;
+
+        StartupListCard.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
     }
 
     private void StartShimmer()

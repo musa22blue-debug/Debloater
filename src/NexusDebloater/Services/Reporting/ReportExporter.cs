@@ -165,37 +165,37 @@ public static class ReportExporter
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 48px 24px 72px; background: #0B0C0F; color: #F4F1EA;
+  body { margin: 0; padding: 48px 24px 72px; background: #07080A; color: #F7F4EF;
          font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .wrap { max-width: 980px; margin: 0 auto; }
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .logo { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-          background: linear-gradient(140deg, #F08A5A, #B84D2C); color: #17110D;
+          background: linear-gradient(140deg, #FF8A76, #B72E2A); color: #160D0C;
           font-weight: 700; font-size: 18px; }
   h1 { font-size: 24px; margin: 0; letter-spacing: -0.4px; }
-  .sub { color: #938E87; font-size: 13px; margin-top: 2px; }
-  .card { background: linear-gradient(#17191F, #111217); border: 1px solid #2A2B32;
+  .sub { color: #968F87; font-size: 13px; margin-top: 2px; }
+  .card { background: linear-gradient(#17191F, #0D0F13); border: 1px solid #262830;
           border-radius: 14px; padding: 22px; margin-bottom: 18px; }
   .score { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
   .score b { font-size: 44px; letter-spacing: -1.5px; }
-  .grade { background: #2D2517; color: #E2BD77; border-radius: 7px; padding: 3px 9px;
+  .grade { background: #2C2418; color: #E8C27D; border-radius: 7px; padding: 3px 9px;
            font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-  .k { color: #938E87; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
+  .k { color: #968F87; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
   .v { font-size: 15px; margin-top: 3px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #938E87;
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #968F87;
        margin: 0 0 14px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; color: #938E87; font-weight: 500; font-size: 11px;
+  th { text-align: left; color: #968F87; font-weight: 500; font-size: 11px;
        text-transform: uppercase; letter-spacing: 1px; padding-bottom: 8px; }
-  td { padding: 9px 8px 9px 0; border-top: 1px solid #24262D; vertical-align: top; }
-  .muted { color: #938E87; }
+  td { padding: 9px 8px 9px 0; border-top: 1px solid #262830; vertical-align: top; }
+  .muted { color: #968F87; }
   .mono { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
   .pill { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 11px;
           background: #22242B; color: #BDB6AC; }
-  .pill.ok { background: #152921; color: #6AC9A4; }
-  .pill.warn { background: #2C1F16; color: #F0A06A; }
-  .pill.off { background: #201D1C; color: #938E87; }
+  .pill.ok { background: #152921; color: #67D3A6; }
+  .pill.warn { background: #2C1719; color: #FF9B8B; }
+  .pill.off { background: #201D1C; color: #968F87; }
   footer { color: #8F8A84; font-size: 12px; margin-top: 26px; }
 </style>
 </head>

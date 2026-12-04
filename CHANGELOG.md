@@ -2,6 +2,35 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.7.0 — 4 December 2026
+
+### Signal Red
+- Replaced the graphite/ivory/copper System Studio with a near-black **Signal Red** language: obsidian surfaces, fine warm borders, restrained crimson light and a gold score treatment. The new tokens, typography, cards, buttons, toggles, scrollbars, dialogs, splash and activation window are shared from one theme file.
+- Rebuilt the Home dashboard into a clearer hierarchy: a gold score hero with review guidance, four independent CPU/GPU/Memory/System drive cards with live rings, a 60-second load monitor, health signals and a session card. Added GPU utilisation and temperature as measured readings.
+- Added a layered cinematic atmosphere to the workspace: two original dark crimson/gold textures, a lit score hero, colour-washed metric cards with edge lights and ring halos, brighter bevel buttons, and a chart with a live glow, vertical guides and a real warm-up state. The chart also reports peak, average and sample count from the same live window.
+- Renamed the score-card timestamp to **Last scan** because it reflects the system probe, and routed the recommendation to the actual matched-package workspace. The load monitor now says **COLLECTING · n / 60 s** until its first full window, so an early launch no longer reads as a broken graph.
+- Rebuilt the title bar and 252 px sidebar around the NEXUS / Performance Studio identity, with the machine name, readiness signal, pinned score card and richer identity card. Added a new crimson N brand mark with dedicated ICO frames from 16 to 256 px.
+- Replaced every remaining orange/copper literal in the pages and dialogs with the new palette and updated the exported HTML report to the same system.
+
+### Surfaces
+- Rebuilt the read-only concept pages into finished-looking design surfaces: page-specific intent headlines, capability cards, an illustrative preview canvas and direct handoffs to the live pages. General, Services, Networking, Advanced, App Optimizer, Game Profiles, BIOS, Storage Cleaner, PowerShell Engine, System Restore and Fixes each get their own story instead of the same paragraph.
+- Startup gained a four-part inventory summary (total, enabled, disabled, missing target) and inline **MISSING TARGET** badges on affected rows. Rows are slightly tighter so the table and explanatory note fit the working viewport.
+- Debloating was rebuilt as a two-column workspace: the match list beside a safety rail that explains local matching, inspection and report export. Catalogue and match cards now explain what their numbers mean. The page still never removes or disables a package.
+- Review, Resources and Settings inherit the new cards, icon tiles, chip language and hover treatment. Settings now reports the running v0.7.0 build and keeps all existing data and motion controls.
+- Updated What's New, the splash identity, README and image exports for the Signal Red release.
+
+### Motion and memory
+- Added the new summary and safety-rail surfaces without adding blur or drop-shadow effects. Page entrances, hover lift, rings, shimmer, toasts and dialogs continue to read the same reduced-motion gate; pause-in-background still stops sampling, chart drawing and shimmer. The two new atmosphere textures are shared resources, not live surfaces.
+- Kept the lazy page trees and compact retained rows. Startup and Debloat release their control trees on window close; the dashboard still paints before the automatic profile scan and reuses the cached profile on a warm start.
+- Chart drawing remains coalesced at render priority and stops when Home is not visible. No infinite live-pill or health-bar animation was added.
+
+### Accuracy
+- Fixed the catalogue parser. String-form `AppId` values were skipped because a dangling `else` attached to the inner array loop, leaving only the two array-form entries visible. The full **162-entry** bundled catalogue now loads, and the navigation badge uses a count-only read so it no longer materialises the list merely to show a number.
+- The Startup summary now badges both a missing target and a disabled state at the full 150 px status width instead of clipping the first chip.
+- The four Home vitals now follow the real sampling state: `LIVE` only while sampling, `PAUSED` when the window is inactive, and `NO DATA` on Graphics when the GPU counter is unavailable. The header pill and all four cards can no longer contradict each other.
+- Unavailable CPU, GPU, memory, disk, service, startup or package values still render as `n/a`; a partial startup read is labelled partial. The Startup summary counts the same rows shown in the table, and the GPU card never substitutes a plausible number.
+- Debloating remains a catalogue match and export preview, with its safety model stated in the interface rather than implied by a button.
+
 ## v0.6.0 — 3 December 2026
 
 ### System Studio

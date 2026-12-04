@@ -8,7 +8,7 @@
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal">
 
-    <Border x:Name="Shell" CornerRadius="18" Margin="18" Background="#0D0C0B" BorderBrush="#2B2726"
+    <Border x:Name="Shell" CornerRadius="18" Margin="18" Background="#0B0C10" BorderBrush="#292B32"
             BorderThickness="1" RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
             <ScaleTransform x:Name="ShellScale" ScaleX="0.975" ScaleY="0.975"/>
@@ -18,8 +18,8 @@
             <Border CornerRadius="18" IsHitTestVisible="False">
                 <Border.Background>
                     <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.95" RadiusY="0.95">
-                        <GradientStop Color="#3AF06B3C" Offset="0"/>
-                        <GradientStop Color="#0CF06B3C" Offset="0.5"/>
+                        <GradientStop Color="#3AF05445" Offset="0"/>
+                        <GradientStop Color="#0CF05445" Offset="0.5"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </RadialGradientBrush>
                 </Border.Background>
@@ -28,7 +28,7 @@
             <Border CornerRadius="17" BorderThickness="1" Margin="1" IsHitTestVisible="False">
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#26FFFFFF" Offset="0"/>
+                        <GradientStop Color="#28FFFFFF" Offset="0"/>
                         <GradientStop Color="#0AFFFFFF" Offset="0.38"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </LinearGradientBrush>
@@ -47,16 +47,16 @@
                         <Border x:Name="LogoGlow" CornerRadius="33" Opacity="0.45">
                             <Border.Background>
                                 <RadialGradientBrush>
-                                    <GradientStop Color="#F06B3C" Offset="0"/>
-                                    <GradientStop Color="#00F06B3C" Offset="1"/>
+                                    <GradientStop Color="#F05445" Offset="0"/>
+                                    <GradientStop Color="#00F05445" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
 
-                        <Ellipse Width="64" Height="64" Stroke="#20FFFFFF" StrokeThickness="1"
+                        <Ellipse Width="64" Height="64" Stroke="#22FFFFFF" StrokeThickness="1"
                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-                        <Ellipse x:Name="OrbitArc" Width="64" Height="64" Stroke="#E8744C"
+                        <Ellipse x:Name="OrbitArc" Width="64" Height="64" Stroke="#F05445"
                                  StrokeThickness="2.2" StrokeDashArray="22 69" StrokeDashCap="Round"
                                  HorizontalAlignment="Center" VerticalAlignment="Center"
                                  RenderTransformOrigin="0.5,0.5">
@@ -73,7 +73,7 @@
                     <StackPanel Margin="14,3,0,0" VerticalAlignment="Center">
                         <TextBlock Text="Nexus" FontFamily="Segoe UI Variable Display, Segoe UI"
                                    FontSize="23" FontWeight="Bold" Foreground="{StaticResource Text.Primary}"/>
-                        <TextBlock Text="SYSTEM STUDIO" Style="{StaticResource Eyebrow}" Margin="1,3,0,0"/>
+                        <TextBlock Text="PERFORMANCE STUDIO" Style="{StaticResource Eyebrow}" Margin="1,3,0,0"/>
                     </StackPanel>
 
                     <Border Style="{StaticResource StatPill}" VerticalAlignment="Top" Margin="18,5,0,0">
@@ -96,13 +96,13 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border x:Name="ProgressTrack" Height="3" CornerRadius="1.5" Background="#16FFFFFF" ClipToBounds="True">
+                    <Border x:Name="ProgressTrack" Height="3" CornerRadius="1.5" Background="#18FFFFFF" ClipToBounds="True">
                         <Border x:Name="ProgressFill" Width="0" HorizontalAlignment="Left" CornerRadius="1.5">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#8C3A24" Offset="0"/>
-                                    <GradientStop Color="#E8744C" Offset="0.6"/>
-                                    <GradientStop Color="#FFC09A" Offset="1"/>
+                                    <GradientStop Color="#7A2B27" Offset="0"/>
+                                    <GradientStop Color="#F05445" Offset="0.6"/>
+                                    <GradientStop Color="#FF9B8B" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
@@ -114,9 +114,9 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <TextBlock x:Name="StepCount" Text="0 / 3" Style="{StaticResource Micro}" FontSize="9"
                                        Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <Ellipse x:Name="Pip1" Width="5" Height="5" Margin="0,0,5,0" Fill="#2E2A28"/>
-                            <Ellipse x:Name="Pip2" Width="5" Height="5" Margin="0,0,5,0" Fill="#2E2A28"/>
-                            <Ellipse x:Name="Pip3" Width="5" Height="5" Fill="#2E2A28"/>
+                            <Ellipse x:Name="Pip1" Width="5" Height="5" Margin="0,0,5,0" Fill="#2B2D34"/>
+                            <Ellipse x:Name="Pip2" Width="5" Height="5" Margin="0,0,5,0" Fill="#2B2D34"/>
+                            <Ellipse x:Name="Pip3" Width="5" Height="5" Fill="#2B2D34"/>
                         </StackPanel>
                     </Grid>
                 </Grid>

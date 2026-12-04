@@ -69,7 +69,7 @@ public partial class MainWindow : Window
 
         CacheNavRows();
         ApplyPreferences();
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.6.0");
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0");
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -320,7 +320,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.6.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -391,6 +391,29 @@ public partial class MainWindow : Window
         LivePill.ToolTip = active
             ? "Live readings refresh every second; monitoring pauses when Nexus is minimized or in the background"
             : "Monitoring is paused while another window is active. Focus Nexus to resume; change this in Settings.";
+
+        UpdateVitalStates(active);
+    }
+
+    private void UpdateVitalStates(bool active)
+    {
+        if (CpuLiveLabel is null || GpuLiveLabel is null || MemLiveLabel is null || DiskLiveLabel is null) return;
+
+        ApplyVitalState(CpuLiveDot, CpuLiveLabel, active, true);
+        ApplyVitalState(GpuLiveDot, GpuLiveLabel, active, !double.IsNaN(_sampler.Latest.GpuUtilization));
+        ApplyVitalState(MemLiveDot, MemLiveLabel, active, true);
+        ApplyVitalState(DiskLiveDot, DiskLiveLabel, active, true);
+    }
+
+    private void ApplyVitalState(System.Windows.Shapes.Ellipse dot, TextBlock label, bool active, bool available)
+    {
+        var state = !active ? "PAUSED" : available ? "LIVE" : "NO DATA";
+        var brush = (Brush?)TryFindResource(!active || !available ? "Text.Muted" : "Green.Brush") ?? Brushes.Gray;
+
+        if (label.Text != state) label.Text = state;
+        label.Foreground = brush;
+        dot.Fill = brush;
+        dot.Opacity = !active || !available ? 0.72 : 1;
     }
 
     private void RestartLoadingMotion()
@@ -406,6 +429,8 @@ public partial class MainWindow : Window
             _cpuHistory[i] = double.NaN;
             _gpuHistory[i] = double.NaN;
         }
+
+        UpdateChartWindowLabel();
     }
 
     // --------------------------------------------------------------- identity --
@@ -414,7 +439,12 @@ public partial class MainWindow : Window
     {
         var elevated = IsElevated();
         var user = Environment.UserName;
+        var firstName = string.IsNullOrWhiteSpace(user) ? "there" : user;
+        var hour = DateTime.Now.Hour;
+        var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
+        GreetingText.Text = $"{greeting}, {firstName}";
+        SidebarMachineText.Text = $"{Environment.MachineName} · Windows";
         UserNameText.Text = user;
         UserRoleText.Text = elevated ? "Administrator" : "Standard user";
         UserInitialText.Text = string.IsNullOrEmpty(user) ? "N" : user[..1].ToUpperInvariant();
@@ -536,7 +566,7 @@ public partial class MainWindow : Window
             try
             {
                 var root = AppCatalogue.TryFindVendorRoot();
-                if (root is not null) _catalogueCount = AppCatalogue.Load(root).Count;
+                if (root is not null) _catalogueCount = AppCatalogue.Count(root);
             }
             catch
             {
@@ -629,6 +659,8 @@ public partial class MainWindow : Window
         ScoreGrade.Text = Grade(score);
         ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
         SidebarScoreText.Text = $"{score:N0} / 1,000";
+        SidebarScoreGrade.Text = _grade;
+        AnimateValue(SidebarScoreBar, score);
     }
 
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
@@ -706,6 +738,7 @@ public partial class MainWindow : Window
         var animateRing = MotionPolicy.Enabled && _metricTicks < 2;
         _metricTicks++;
         CpuRing.Animate = animateRing;
+        GpuRing.Animate = animateRing;
         MemRing.Animate = animateRing;
         DiskRing.Animate = animateRing;
 
@@ -718,6 +751,21 @@ public partial class MainWindow : Window
             : double.IsNaN(hardware.CpuTempC)
                 ? "CPU usage"
                 : $"CPU usage · {hardware.CpuTempC:F0}°C";
+
+        if (double.IsNaN(hardware.GpuUtilization))
+        {
+            GpuRing.Value = 0;
+            GpuText.Text = "n/a";
+            GpuSub.Text = "GPU readings unavailable";
+        }
+        else
+        {
+            GpuRing.Value = hardware.GpuUtilization;
+            GpuText.Text = $"{hardware.GpuUtilization:F0}%";
+            GpuSub.Text = double.IsNaN(hardware.GpuTempC)
+                ? "GPU utilization"
+                : $"GPU usage · {hardware.GpuTempC:F0}°C";
+        }
 
         if (double.IsNaN(_metrics.RamUsedPercent))
         {
@@ -749,6 +797,7 @@ public partial class MainWindow : Window
         SessionUptime.Text = FormatUptime(TimeSpan.FromMilliseconds(Environment.TickCount64));
 
         UpdateChartReadout();
+        UpdateVitalStates(ShouldSample);
         QueueChartDraw();
     }
 
@@ -789,6 +838,36 @@ public partial class MainWindow : Window
         _cpuHistory[^1] = value;
     }
 
+    private void UpdateChartWindowLabel()
+    {
+        if (ChartWindowLabel is null) return;
+
+        var summary = SummariseChart();
+        ChartWindowLabel.Text = summary.Count >= HistoryLength
+            ? "60 SECOND WINDOW"
+            : $"COLLECTING · {summary.Count} / {HistoryLength} s";
+    }
+
+    private (int Count, double Peak, double Average) SummariseChart()
+    {
+        var data = _showGpu ? _gpuHistory : _cpuHistory;
+        var count = 0;
+        var sum = 0d;
+        var peak = double.NegativeInfinity;
+
+        foreach (var value in data)
+        {
+            if (double.IsNaN(value)) continue;
+            count++;
+            sum += value;
+            if (value > peak) peak = value;
+        }
+
+        return count == 0
+            ? (0, double.NaN, double.NaN)
+            : (count, peak, sum / count);
+    }
+
     private void PushGpu(double value)
     {
         Array.Copy(_gpuHistory, 1, _gpuHistory, 0, HistoryLength - 1);
@@ -808,6 +887,19 @@ public partial class MainWindow : Window
             : !double.IsNaN(temp)
                 ? $"{reading:F0}% · {temp:F0}°C"
                 : $"{reading:F0}%";
+
+        UpdateChartWindowLabel();
+        UpdateChartStats();
+    }
+
+    private void UpdateChartStats()
+    {
+        if (ChartPeakText is null || ChartAverageText is null || ChartSamplesText is null) return;
+
+        var summary = SummariseChart();
+        ChartPeakText.Text = summary.Count == 0 ? "—" : $"{summary.Peak:F0}%";
+        ChartAverageText.Text = summary.Count == 0 ? "—" : $"{summary.Average:F0}%";
+        ChartSamplesText.Text = $"{summary.Count} / {HistoryLength}";
     }
 
     private void QueueChartDraw()
@@ -880,6 +972,9 @@ public partial class MainWindow : Window
 
         ChartLine.Data = lineGeometry;
         ChartFill.Data = fillGeometry;
+        if (ChartGlow is not null) ChartGlow.Data = lineGeometry;
+        if (ChartEmpty is not null)
+            ChartEmpty.Visibility = last.HasValue ? Visibility.Collapsed : Visibility.Visible;
 
         if (last is Point newest)
         {
@@ -947,6 +1042,7 @@ public partial class MainWindow : Window
         if (line is not null)
         {
             ChartLine.Stroke = line;
+            if (ChartGlow is not null) ChartGlow.Stroke = line;
             if (ChartDot is not null) ChartDot.Fill = line;
         }
         if (fill is not null) ChartFill.Fill = fill;
@@ -1206,7 +1302,7 @@ public partial class MainWindow : Window
     private void ConfigureSettingsPage()
     {
         if (_settingsPage is null) return;
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.6.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
         _settingsPage.Configure(
             _pauseWhenInactive,
             _reduceMotion,
@@ -1387,11 +1483,18 @@ public partial class MainWindow : Window
 
     private static string Describe(string title) => title switch
     {
-        "Debloating" => "The Win11Debloat catalogue is bundled and parsed (see Review), but no removal is wired yet. When the engine lands, this page will list every removable package with its recommendation.",
-        "Services" => "Service and scheduled-task tweaks will live here. The dashboard already counts running services, so you can see the effect of a change.",
-        "Storage Cleaner" => "The Review page shows real used and free space on the system drive. Cleanup targets will be listed here once the engine is wired in.",
-        "System Restore" => "Restore points and registry backups will be created and listed here. Nothing on this page changes your system today.",
-        _ => "This section is a designed placeholder. Live data currently covers the dashboard, Review, Resources, Startup and the bundled debloat catalogue."
+        "General" => "A single guided surface for the everyday Windows choices — plain-language labels, current state and a visible way back. Read-only in this release.",
+        "Services" => "Services sorted by what they do and what depends on them, with publisher, state and startup class visible before any change. Read-only in this release.",
+        "Networking" => "A measured view of latency, DNS and bufferbloat, paired with network changes that show their expected effect before applying. Read-only in this release.",
+        "Advanced" => "The higher-leverage controls, kept behind clear labels, power-plan context and a rollback point. Read-only in this release.",
+        "App Optimizer" => "Installed packages arranged by background behaviour and source, with a restore path for every suggested policy. Read-only in this release.",
+        "Game Profiles" => "Per-title profiles built around frame-time guardrails and reversible settings, with the detected library as the starting point. Read-only in this release.",
+        "BIOS" => "Firmware and memory-profile readiness in one checklist, separating what Windows can prove from what needs a reboot. Read-only in this release.",
+        "Storage Cleaner" => "A scoped scan of user temp and caches that shows a diff before anything is removed. Read-only in this release.",
+        "PowerShell Engine" => "Readable commands, a dry-run first pass and a timestamped local transcript for every automation step. Read-only in this release.",
+        "System Restore" => "Recovery planning that starts with a verified restore point and records what the snapshot covers. Read-only in this release.",
+        "Fixes" => "Symptom-to-cause repairs with dependency checks and a per-fix undo path. Read-only in this release.",
+        _ => "A preview of the next Nexus workspace. Read-only in this release; live measured data is available on Home, Review, Resources, Startup and Debloating."
     };
 
     // ---------------------------------------------------------------- settings --
@@ -1505,7 +1608,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.6.0";
+            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
             var lines = new[]
             {
                 $"Nexus Tweaking Utility v{version}",

@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Planning;
 
 namespace NexusDebloater.Views;
@@ -100,6 +101,8 @@ public partial class DebloatPage : UserControl
     {
         ExportButton.IsEnabled = !busy;
         ExportButton.Content = busy ? "Preparing…" : "Export report";
+        RailExportButton.IsEnabled = !busy;
+        RailExportButton.Content = busy ? "Preparing…" : "Export this preview";
     }
 
     public void FocusFilter()
@@ -175,7 +178,25 @@ public partial class DebloatPage : UserControl
         DebloatContent.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
 
         if (loading) StartShimmer();
-        else StopShimmer();
+        else
+        {
+            StopShimmer();
+            RevealLoadedContent();
+        }
+    }
+
+    private void RevealLoadedContent()
+    {
+        DebloatContent.Opacity = 1;
+        DebloatContent.BeginAnimation(OpacityProperty, null);
+        if (!MotionPolicy.Enabled) return;
+
+        DebloatContent.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
     }
 
     private void StartShimmer()

@@ -3,54 +3,56 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:NexusDebloater.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Nexus Tweaking Utility" Height="880" Width="1400" MinHeight="700" MinWidth="1080"
+        Title="Nexus Tweaking Utility" Height="940" Width="1480" MinHeight="700" MinWidth="1080"
         WindowStartupLocation="CenterScreen" Background="{StaticResource App.Background}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
         FontFamily="Segoe UI Variable Text, Segoe UI" SnapsToDevicePixels="True">
 
     <Window.Resources>
         <Style x:Key="NavGroupLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontSize" Value="8.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#8F8A84"/>
-            <Setter Property="Margin" Value="22,0,0,7"/>
+            <Setter Property="Foreground" Value="#847E78"/>
+            <Setter Property="Margin" Value="20,0,0,7"/>
         </Style>
 
         <Style x:Key="NavRowStyle" TargetType="{x:Type ctl:NavRow}">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Foreground" Value="#B7B1AA"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="10,1"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Margin" Value="9,1"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ctl:InteractiveMotion.Enabled" Value="True"/>
-            <Setter Property="ctl:InteractiveMotion.HoverScale" Value="1.012"/>
+            <Setter Property="ctl:InteractiveMotion.HoverScale" Value="1.008"/>
             <Setter Property="ctl:InteractiveMotion.PressScale" Value="0.994"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ctl:NavRow}">
                         <Grid>
-                            <Border x:Name="Active" CornerRadius="8" Opacity="0">
+                            <Border x:Name="Active" CornerRadius="8" Opacity="0" BorderThickness="1"
+                                    BorderBrush="#7B3A32">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#3A2219" Offset="0"/>
-                                        <GradientStop Color="#171410" Offset="1"/>
+                                        <GradientStop Color="#5C2325" Offset="0"/>
+                                        <GradientStop Color="#2D161B" Offset="0.62"/>
+                                        <GradientStop Color="#18131A" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
-                            <Border x:Name="Hover" CornerRadius="8" Background="#0CFFFFFF" Opacity="0"/>
-                            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="10,6">
+                            <Border x:Name="Hover" CornerRadius="8" Background="#0EFFFFFF" Opacity="0"/>
+                            <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="9,5">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="27"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="IconBox" Width="25" Height="25" CornerRadius="7"
+                                    <Border x:Name="IconBox" Width="23" Height="23" CornerRadius="6"
                                             Background="Transparent" HorizontalAlignment="Left">
                                         <TextBlock x:Name="IconGlyph" Text="{TemplateBinding Icon}"
                                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="13.5" Margin="0,-1,0,0"
+                                                   FontSize="12.5" Margin="0,-1,0,0"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    Foreground="{TemplateBinding Foreground}"/>
                                     </Border>
@@ -58,34 +60,36 @@
                                                Margin="3,0,0,0" TextTrimming="CharacterEllipsis"
                                                Foreground="{TemplateBinding Foreground}"/>
                                     <Border x:Name="Chip" Grid.Column="2" MinWidth="21" CornerRadius="5" Padding="6,1"
-                                            Margin="8,0,1,0" Background="#1D1E24" VerticalAlignment="Center"
+                                            Margin="8,0,1,0" Background="#202229" BorderBrush="#2E3139"
+                                            BorderThickness="1" VerticalAlignment="Center"
                                             Visibility="Collapsed">
-                                        <TextBlock x:Name="ChipText" Text="{TemplateBinding Badge}" FontSize="9"
-                                                   TextAlignment="Center" Foreground="#9A958E"/>
+                                        <TextBlock x:Name="ChipText" Text="{TemplateBinding Badge}" FontSize="8.5"
+                                                   TextAlignment="Center" Foreground="#8F8981"/>
                                     </Border>
                                 </Grid>
                             </Border>
-                            <Border x:Name="Bar" Width="2.5" Height="0" HorizontalAlignment="Left" CornerRadius="2"
-                                    Background="{StaticResource Accent.Brush}" Opacity="0" Margin="0,9"/>
+                            <Border x:Name="Bar" Width="3" Height="0" HorizontalAlignment="Left" CornerRadius="2"
+                                    Background="{StaticResource Accent.Gradient}" Opacity="0" Margin="0,8"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="HasBadge" Value="True">
                                 <Setter TargetName="Chip" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                                <Setter Property="Foreground" Value="#F5F1EB"/>
                                 <Setter TargetName="Hover" Property="Opacity" Value="1"/>
                             </Trigger>
                             <Trigger Property="IsActive" Value="True">
-                                <Setter Property="Foreground" Value="#FFF5EF"/>
+                                <Setter Property="Foreground" Value="#FFF5F1"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Active" Property="Opacity" Value="1"/>
-                                <Setter TargetName="Chip" Property="Background" Value="#3A2119"/>
-                                <Setter TargetName="ChipText" Property="Foreground" Value="#FF9E7D"/>
+                                <Setter TargetName="Chip" Property="Background" Value="#3C1D1E"/>
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="#5D2C2A"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="#FF9C8E"/>
                                 <Setter TargetName="ChipText" Property="FontWeight" Value="SemiBold"/>
-                                <Setter TargetName="IconBox" Property="Background" Value="#1A1512"/>
+                                <Setter TargetName="IconBox" Property="Background" Value="#2A1819"/>
                                 <Setter TargetName="IconGlyph" Property="Foreground" Value="{StaticResource Accent.Soft}"/>
-                                <Setter TargetName="Bar" Property="Height" Value="16"/>
+                                <Setter TargetName="Bar" Property="Height" Value="18"/>
                                 <Setter TargetName="Bar" Property="Opacity" Value="1"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -96,22 +100,28 @@
 
         <Style x:Key="TitleSearchButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Muted}"/>
+            <Setter Property="Foreground" Value="#9B958D"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="B" CornerRadius="7" Background="#0DFFFFFF" BorderBrush="#2B2D35"
+                        <Border x:Name="B" CornerRadius="8" BorderBrush="#2B2E36"
                                 BorderThickness="1" Padding="10,6">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#111318" Offset="0"/>
+                                    <GradientStop Color="#0C0E12" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#1C1D24"/>
-                                <Setter TargetName="B" Property="BorderBrush" Value="#4A3B34"/>
+                                <Setter TargetName="B" Property="Background" Value="#1B1D23"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#5D3732"/>
                                 <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="B" Property="BorderBrush" Value="#A98069"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#C46B5D"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -134,11 +144,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#14161D"/>
+                                <Setter TargetName="Root" Property="Background" Value="#16181E"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#241A16"/>
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#4B3025"/>
+                                <Setter TargetName="Root" Property="Background" Value="#271719"/>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#4F2B28"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -147,8 +157,8 @@
         </Style>
 
         <Style x:Key="SidebarCardButton" TargetType="Button">
-            <Setter Property="Background" Value="#17181D"/>
-            <Setter Property="BorderBrush" Value="#2C2E36"/>
+            <Setter Property="Background" Value="#13151A"/>
+            <Setter Property="BorderBrush" Value="#292C33"/>
             <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
             <Setter Property="Padding" Value="10,9"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -159,17 +169,21 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="CardSurface" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
-                                CornerRadius="10" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                CornerRadius="11" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border Height="1" VerticalAlignment="Top" Margin="1,1,1,0"
+                                        CornerRadius="11,11,0,0" Background="#11FFFFFF" IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CardSurface" Property="Background" Value="#20222A"/>
-                                <Setter TargetName="CardSurface" Property="BorderBrush" Value="#4A3B31"/>
+                                <Setter TargetName="CardSurface" Property="Background" Value="#1B1D23"/>
+                                <Setter TargetName="CardSurface" Property="BorderBrush" Value="#58332F"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="CardSurface" Property="Background" Value="#15161B"/>
+                                <Setter TargetName="CardSurface" Property="Background" Value="#0F1115"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="CardSurface" Property="BorderBrush" Value="{StaticResource Accent.Brush}"/>
@@ -186,13 +200,53 @@
         </Style>
 
         <Style x:Key="SidebarScoreButton" TargetType="Button" BasedOn="{StaticResource SidebarCardButton}">
-            <Setter Property="Background" Value="#1A1714"/>
-            <Setter Property="BorderBrush" Value="#3A2C23"/>
+            <Setter Property="Background" Value="{StaticResource Hero.Gradient}"/>
+            <Setter Property="BorderBrush" Value="#4C2925"/>
             <Setter Property="Padding" Value="11,9"/>
         </Style>
 
-        <Style x:Key="PreviewNavRowStyle" TargetType="ctl:NavRow" BasedOn="{StaticResource NavRowStyle}">
+        <Style x:Key="PreviewNavRowStyle" TargetType="{x:Type ctl:NavRow}" BasedOn="{StaticResource NavRowStyle}">
+            <Setter Property="Foreground" Value="#9A948D"/>
             <Setter Property="ToolTip" Value="Read-only design preview"/>
+        </Style>
+
+        <Style x:Key="HeroButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFF8F4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" CornerRadius="8" BorderThickness="1"
+                                BorderBrush="#4FFF9A8A" Padding="{TemplateBinding Padding}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#F46655" Offset="0"/>
+                                    <GradientStop Color="#D33C32" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#A6FFD1C7"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HeaderGhostButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#2C2F36"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="FontSize" Value="11"/>
         </Style>
     </Window.Resources>
 
@@ -204,57 +258,67 @@
         <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 
         <!-- ============================ TITLE BAR ============================ -->
-        <Grid Grid.Row="0" Background="#F20B0C10">
+        <Grid Grid.Row="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#FC120E12" Offset="0"/>
+                    <GradientStop Color="#FB08090C" Offset="0.72"/>
+                    <GradientStop Color="#FE07080A" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="272"/>
+                <ColumnDefinition Width="252"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="17,0" VerticalAlignment="Center">
-                <Grid Width="31" Height="31">
-                    <Border CornerRadius="9" Background="#1A1714" BorderBrush="#4A3328" BorderThickness="1"/>
-                    <Image Source="/Assets/nexus-mark.png" Width="25" Height="25"
-                           RenderOptions.BitmapScalingMode="HighQuality"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
+                <Grid Width="36" Height="36">
+                    <Ellipse Width="36" Height="36" Fill="#28F05445"/>
+                    <Ellipse Width="27" Height="27" Stroke="#4AFF8A78" StrokeThickness="1"/>
+                    <Image Source="/Assets/nexus-glyph.png" Width="34" Height="34"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Grid>
                 <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Nexus" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="14"
-                               FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                    <TextBlock Text="SYSTEM STUDIO" FontSize="8" FontWeight="SemiBold"
-                               Foreground="#938E87" Margin="1,1,0,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="NEXUS" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="13.5"
+                                   FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                        <Border Background="#2A1719" BorderBrush="#4E2C29" BorderThickness="1"
+                                CornerRadius="4" Padding="5,1" Margin="7,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="AppVersionText" Text="v0.7.0" FontSize="7.5"
+                                       Foreground="#D58C80"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="PERFORMANCE STUDIO" FontSize="7.5" FontWeight="SemiBold"
+                               Foreground="#8F8982" Margin="0,1,0,0"/>
                 </StackPanel>
-                <Border Background="#17181D" CornerRadius="4" Padding="5,1" Margin="9,0,0,0"
-                        VerticalAlignment="Center">
-                    <TextBlock x:Name="AppVersionText" Text="v0.6.0" FontSize="8.5" Foreground="#8F8A84"/>
-                </Border>
             </StackPanel>
 
-            <Grid Grid.Column="1" Margin="18,0,16,0" VerticalAlignment="Center">
+            <Grid Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="&#xE80F;" Style="{StaticResource Glyph}" FontSize="11"
-                           Foreground="#6E6A64" VerticalAlignment="Center"/>
-                <TextBlock Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="8" Margin="9,0"
-                           Foreground="#504C48" VerticalAlignment="Center" Grid.Column="1"/>
-                <TextBlock x:Name="CrumbText" Grid.Column="2" Text="Home" FontSize="12"
+                <TextBlock Text="&#xE80F;" Style="{StaticResource Glyph}" FontSize="10"
+                           Foreground="#6E6962" VerticalAlignment="Center"/>
+                <TextBlock Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="7.5" Margin="8,0"
+                           Foreground="#4C4843" VerticalAlignment="Center" Grid.Column="1"/>
+                <TextBlock x:Name="CrumbText" Grid.Column="2" Text="Home" FontSize="11.5"
                            Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
                 <Button x:Name="CommandButton" Style="{StaticResource TitleSearchButton}"
-                        Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="238"
+                        Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="246"
                         Click="CommandPalette_Click"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         AutomationProperties.Name="Open command palette">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="11"
-                                   VerticalAlignment="Center" Foreground="#8F8A84"/>
-                        <TextBlock Grid.Column="1" Text="Search pages and actions" FontSize="11.5"
-                                   Margin="9,0,0,0" VerticalAlignment="Center"/>
-                        <Border Grid.Column="2" CornerRadius="4" Background="#1C1D24" Padding="5,1"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="Ctrl K" FontSize="8.5" Foreground="#9A958E"/>
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="10.5"
+                                   VerticalAlignment="Center" Foreground="#9D968E"/>
+                        <TextBlock Grid.Column="1" Text="Search or jump to anything" FontSize="10.5"
+                                   Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="2" CornerRadius="4" Background="#1D1F25" BorderBrush="#2E3139"
+                                BorderThickness="1" Padding="5,1" VerticalAlignment="Center">
+                            <TextBlock Text="Ctrl K" FontSize="8" Foreground="#9A938B"/>
                         </Border>
                     </Grid>
                 </Button>
@@ -262,13 +326,13 @@
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                <Border x:Name="LivePill" Style="{StaticResource StatPill}" Margin="0,0,10,0"
+                <Border x:Name="LivePill" Style="{StaticResource StatPill}" Margin="0,0,10,0" Padding="8,4"
                         ToolTip="Live readings refresh every second; monitoring pauses when Nexus is minimized or in the background">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="LiveDot" Width="5" Height="5" Fill="{StaticResource Green.Brush}"
                                  VerticalAlignment="Center"/>
-                        <TextBlock x:Name="LiveLabel" Text="LIVE" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                   Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="LiveLabel" Text="LIVE" Style="{StaticResource Eyebrow}" FontSize="8"
+                                   Margin="6,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
                 <Button Content="&#xE921;" Style="{StaticResource ChromeButton}" Click="Minimize_Click"
@@ -282,8 +346,9 @@
             <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom" IsHitTestVisible="False">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#45F06B3C" Offset="0"/>
-                        <GradientStop Color="#14F06B3C" Offset="0.38"/>
+                        <GradientStop Color="#66F05445" Offset="0"/>
+                        <GradientStop Color="#16F05445" Offset="0.34"/>
+                        <GradientStop Color="#09292B31" Offset="0.72"/>
                         <GradientStop Color="#00000000" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
@@ -291,25 +356,41 @@
         </Grid>
 
         <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="272"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="252"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
             <!-- ============================ SIDEBAR ============================ -->
-            <Border Grid.Column="0" BorderBrush="{StaticResource Surface.Border}" BorderThickness="0,0,1,0"
-                    Background="#F00E0F14" ClipToBounds="True">
+            <Border Grid.Column="0" BorderBrush="#202329" BorderThickness="0,0,1,0"
+                    Background="{StaticResource Sidebar.Gradient}" ClipToBounds="True">
                 <Grid>
-                    <ctl:LatticeField Opacity="0.46" IsHitTestVisible="False" CornerRadius="0"/>
-                    <Border IsHitTestVisible="False">
+                    <ctl:LatticeField Opacity="0.24" IsHitTestVisible="False" CornerRadius="0"/>
+                    <Image Source="/Assets/nexus-atmosphere.jpg" Stretch="UniformToFill"
+                           VerticalAlignment="Bottom" Height="430" Opacity="0.42"
+                           RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                        <Image.RenderTransform><ScaleTransform ScaleX="-1"/></Image.RenderTransform>
+                    </Image>
+                    <Border IsHitTestVisible="False" VerticalAlignment="Bottom" Height="430">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#14231A15" Offset="0"/>
-                                <GradientStop Color="#00000000" Offset="0.32"/>
-                                <GradientStop Color="#00000000" Offset="1"/>
+                                <GradientStop Color="#0007080A" Offset="0"/>
+                                <GradientStop Color="#9907080A" Offset="0.58"/>
+                                <GradientStop Color="#F507080A" Offset="1"/>
                             </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border Width="2" HorizontalAlignment="Right" Margin="0,120,0,120"
+                            Background="{StaticResource Spectrum.Line}" Opacity="0.78" IsHitTestVisible="False"/>
+                    <Border IsHitTestVisible="False" VerticalAlignment="Bottom" Height="290">
+                        <Border.Background>
+                            <RadialGradientBrush Center="0.15,1" GradientOrigin="0.15,1" RadiusX="0.95" RadiusY="0.9">
+                                <GradientStop Color="#24B53732" Offset="0"/>
+                                <GradientStop Color="#0A6A1E1F" Offset="0.5"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
                         </Border.Background>
                     </Border>
 
                     <DockPanel LastChildFill="True">
-                        <Button DockPanel.Dock="Bottom" Margin="12,6,12,12"
+                        <Button DockPanel.Dock="Bottom" Margin="11,7,11,12"
                                 Style="{StaticResource SidebarCardButton}"
                                 ToolTip="Open Settings" Click="UserCard_Click"
                                 AutomationProperties.Name="Open settings"
@@ -318,46 +399,71 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="30" Height="30" CornerRadius="15">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#D56A44" Offset="0"/>
-                                            <GradientStop Color="#72548D" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <TextBlock x:Name="UserInitialText" Text="N" FontSize="12.5" FontWeight="SemiBold"
+                                <Grid Width="32" Height="32">
+                                    <Border Width="32" Height="32" CornerRadius="16">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#DF4C41" Offset="0"/>
+                                                <GradientStop Color="#4C3542" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border Width="32" Height="32" CornerRadius="16" BorderBrush="#35FFFFFF" BorderThickness="1"/>
+                                    <TextBlock x:Name="UserInitialText" Text="N" FontSize="12" FontWeight="SemiBold"
                                                Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                </Grid>
                                 <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="UserNameText" Text="…" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock x:Name="UserNameText" Text="…" FontSize="11.5" FontWeight="SemiBold"
                                                Foreground="{StaticResource Text.Primary}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="UserRoleText" Text="…" FontSize="10"
-                                               Foreground="{StaticResource Text.Muted}" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <Ellipse Width="4" Height="4" Fill="{StaticResource Green.Brush}"
+                                                 VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="UserRoleText" Text="…" FontSize="9"
+                                                   Foreground="{StaticResource Text.Muted}" Margin="5,0,0,0"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="10"
-                                           Foreground="#8F8A84" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="9"
+                                           Foreground="#827C75" VerticalAlignment="Center"/>
                             </Grid>
                         </Button>
 
-                        <Button DockPanel.Dock="Bottom" Margin="12,0,12,6"
+                        <Button DockPanel.Dock="Bottom" Margin="11,0,11,7"
                                 Style="{StaticResource SidebarScoreButton}"
                                 ToolTip="Open the dashboard" Click="SidebarScore_Click"
                                 AutomationProperties.Name="Open dashboard">
                             <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Width="25" Height="25" CornerRadius="12" Background="{StaticResource Gold.Gradient}">
-                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="10"
-                                               Foreground="#2A1E06" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="SYSTEM SCORE" Style="{StaticResource Eyebrow}" FontSize="8.5"/>
-                                    <TextBlock x:Name="SidebarScoreText" Text="—" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{StaticResource Text.Secondary}"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="11"
-                                           Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="28" Height="28">
+                                        <Ellipse Fill="{StaticResource Gold.Halo}"/>
+                                        <Border Width="26" Height="26" CornerRadius="13"
+                                                Background="{StaticResource Gold.Gradient}">
+                                            <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="10"
+                                                       Foreground="#2B200C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="NEXUS SCORE" Style="{StaticResource Eyebrow}" FontSize="7.5"
+                                                       Foreground="{StaticResource Gold.Brush}"/>
+                                            <TextBlock x:Name="SidebarScoreGrade" Text="" FontSize="7.5"
+                                                       FontWeight="SemiBold" Foreground="#C8A46B" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="SidebarScoreText" Text="—" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="#F5ECE0" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="10"
+                                               Foreground="#B49A74" VerticalAlignment="Center"/>
+                                </Grid>
+                                <ProgressBar x:Name="SidebarScoreBar" Grid.Row="1" Value="0" Maximum="1000" Height="3"
+                                             Margin="0,8,0,0" Background="#362A24"
+                                             Foreground="{StaticResource Gold.Gradient}" BorderThickness="0"/>
                             </Grid>
                         </Button>
 
@@ -367,50 +473,53 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Margin="22,13,22,10">
+                            <StackPanel Grid.Row="0" Margin="18,12,18,9">
                                 <Grid>
-                                    <TextBlock Text="WORKSPACE" Style="{StaticResource Eyebrow}" FontSize="8.5"/>
+                                    <TextBlock Text="LOCAL WORKSPACE" Style="{StaticResource Eyebrow}" FontSize="8"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Ellipse Width="4" Height="4" Fill="{StaticResource Green.Brush}"
                                                  VerticalAlignment="Center"/>
-                                        <TextBlock Text="LOCAL" FontSize="8" FontWeight="SemiBold"
-                                                   Foreground="#6F8D80" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="READY" FontSize="7.5" FontWeight="SemiBold"
+                                                   Foreground="#7D998D" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Text="This PC" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                           FontSize="18" FontWeight="SemiBold"
-                                           Foreground="{StaticResource Text.Primary}" Margin="0,5,0,0"/>
+                                           FontSize="17" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Text.Primary}" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="SidebarMachineText" Text="…" FontSize="9"
+                                           Foreground="#817B74" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
 
                             <ScrollViewer x:Name="NavScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled" Focusable="False"
                                           ctl:SmoothScroll.Enabled="True"
-                                          Padding="0,0,0,10">
-                                <StackPanel x:Name="NavList" Margin="0,1,0,0">
-                                    <Grid Margin="22,8,22,8">
+                                          Padding="0,0,0,8">
+                                <StackPanel x:Name="NavList" Margin="0,0,0,0">
+                                    <Grid Margin="20,8,17,7">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                         <TextBlock Text="OVERVIEW" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                        <Border Grid.Column="1" Height="1" Background="#202228" VerticalAlignment="Center"
-                                                Margin="10,0,0,1"/>
+                                        <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
+                                                Margin="9,0,0,1"/>
                                     </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE80F;" Content="Home" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D9;" Content="Review" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE9D2;" Content="Resources" Click="Nav_Click"/>
 
-                                    <Grid Margin="22,18,22,8">
+                                    <Grid Margin="20,17,17,7">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                         <TextBlock Text="OPTIMIZE" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                        <Border Grid.Column="1" Height="1" Background="#202228" VerticalAlignment="Center"
-                                                Margin="10,0,0,1"/>
+                                        <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
+                                                Margin="9,0,0,1"/>
                                     </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE74D;" Content="Debloating" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE7E8;" Content="Startup" Click="Nav_Click"/>
 
-                                    <Grid Margin="22,18,22,8">
+                                    <Grid Margin="20,17,17,7">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <TextBlock Text="DESIGN PREVIEWS · READ ONLY" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                        <Border Grid.Column="1" Height="1" Background="#202228" VerticalAlignment="Center"
-                                                Margin="10,0,0,1"/>
+                                        <TextBlock Text="DESIGN PREVIEWS · READ ONLY" Style="{StaticResource NavGroupLabel}"
+                                                   FontSize="7.5" Margin="0"/>
+                                        <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
+                                                Margin="9,0,0,1"/>
                                     </Grid>
                                     <ctl:NavRow Style="{StaticResource PreviewNavRowStyle}" Icon="&#xE9D5;" Content="General" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource PreviewNavRowStyle}" Icon="&#xE9F3;" Content="Services" Click="Nav_Click"/>
@@ -424,29 +533,29 @@
                                     <ctl:NavRow Style="{StaticResource PreviewNavRowStyle}" Icon="&#xE777;" Content="System Restore" Click="Nav_Click"/>
                                     <ctl:NavRow Style="{StaticResource PreviewNavRowStyle}" Icon="&#xE90F;" Content="Fixes" Click="Nav_Click"/>
 
-                                    <Grid Margin="22,18,22,8">
+                                    <Grid Margin="20,17,17,7">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                         <TextBlock Text="NEXUS" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                        <Border Grid.Column="1" Height="1" Background="#202228" VerticalAlignment="Center"
-                                                Margin="10,0,0,1"/>
+                                        <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
+                                                Margin="9,0,0,1"/>
                                     </Grid>
                                     <ctl:NavRow Style="{StaticResource NavRowStyle}" Icon="&#xE713;" Content="Settings" Click="Nav_Click"/>
                                 </StackPanel>
                             </ScrollViewer>
 
-                            <Border Grid.Row="1" VerticalAlignment="Top" Height="16" IsHitTestVisible="False">
+                            <Border Grid.Row="1" VerticalAlignment="Top" Height="14" IsHitTestVisible="False">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#F00E0F14" Offset="0"/>
-                                        <GradientStop Color="#000E0F14" Offset="1"/>
+                                        <GradientStop Color="#F00A0B0E" Offset="0"/>
+                                        <GradientStop Color="#000A0B0E" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
                             <Border Grid.Row="1" VerticalAlignment="Bottom" Height="16" IsHitTestVisible="False">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#000E0F14" Offset="0"/>
-                                        <GradientStop Color="#F00E0F14" Offset="1"/>
+                                        <GradientStop Color="#000A0B0E" Offset="0"/>
+                                        <GradientStop Color="#F00A0B0E" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
@@ -457,47 +566,94 @@
 
             <!-- ============================ CONTENT ============================ -->
             <Grid Grid.Column="1">
-                <Border IsHitTestVisible="False" Opacity="0.8">
+                <Border IsHitTestVisible="False" Background="#06070A"/>
+                <Image Source="/Assets/nexus-atmosphere.jpg" Stretch="UniformToFill" Opacity="0.42"
+                       RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                    <Image.RenderTransform><ScaleTransform ScaleX="-1"/></Image.RenderTransform>
+                </Image>
+                <Border IsHitTestVisible="False">
                     <Border.Background>
-                        <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.82" RadiusY="0.72">
-                            <GradientStop Color="#24F06B3C" Offset="0"/>
-                            <GradientStop Color="#08F06B3C" Offset="0.46"/>
-                            <GradientStop Color="#00000000" Offset="1"/>
-                        </RadialGradientBrush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#B806070A" Offset="0"/>
+                            <GradientStop Color="#2406070A" Offset="0.35"/>
+                            <GradientStop Color="#8A06070A" Offset="1"/>
+                        </LinearGradientBrush>
                     </Border.Background>
                 </Border>
-                <ctl:LatticeField Opacity="0.45" IsHitTestVisible="False" CornerRadius="0" Margin="0,0,0,0"/>
+                <Border IsHitTestVisible="False" Background="{StaticResource App.Wash}"/>
+                <Border IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#2E000000" Offset="0"/>
+                            <GradientStop Color="#00000000" Offset="0.24"/>
+                            <GradientStop Color="#4A000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <ctl:LatticeField Opacity="0.30" IsHitTestVisible="False" CornerRadius="0" Margin="0,0,0,0"/>
 
                 <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
-                              ctl:SmoothScroll.Enabled="True" Padding="30,26,30,30">
+                              ctl:SmoothScroll.Enabled="True" Padding="28,22,28,30">
                     <Grid x:Name="PageHost">
 
                         <!-- ======================= HOME ======================= -->
                         <StackPanel x:Name="Page_Home">
-                            <Grid x:Name="HeaderBlock" Margin="0,0,0,20">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="46" Height="46" CornerRadius="13" BorderThickness="1"
-                                            BorderBrush="#4D3124" Background="#21150F">
-                                        <Image Source="/Assets/nexus-mark.png" Width="38" Height="38"
-                                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    </Border>
-                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="LIVE OVERVIEW" Style="{StaticResource Eyebrow}" Margin="1,0,0,0"/>
-                                        <TextBlock Text="System overview" Style="{StaticResource H0}" Margin="0,2,0,0"/>
-                                        <TextBlock Text="Performance, startup and storage, measured on this PC"
-                                                   Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+
+                            <!-- header -->
+                            <Grid x:Name="HeaderBlock" Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource StatPill}" Padding="8,3">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="5" Height="5" Fill="{StaticResource Accent.Brush}"
+                                                         VerticalAlignment="Center"/>
+                                                <TextBlock Text="SYSTEM ONLINE" Style="{StaticResource Eyebrow}"
+                                                           FontSize="8.5" Foreground="#F09A8C" Margin="6,0,0,0"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="LOCAL TELEMETRY" Style="{StaticResource Eyebrow}"
+                                                   FontSize="8.5" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="GreetingText" Text="System overview"
+                                               Style="{StaticResource H0}" FontSize="33" Margin="0,8,0,0"
+                                               Foreground="{StaticResource Greeting.Gradient}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                        <Border Width="22" Height="2" Background="{StaticResource Accent.Gradient}"
+                                                VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                        <TextBlock Text="Performance, startup load and storage health — measured on this PC."
+                                                   Style="{StaticResource Caption}"/>
                                     </StackPanel>
                                 </StackPanel>
+
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="ReportButton" Content="Report" Style="{StaticResource GhostButton}"
-                                            Margin="0,0,8,0" Click="ExportReport_Click"/>
-                                    <Button Content="What's New" Style="{StaticResource GhostButton}"
-                                            Margin="0,0,8,0" Click="WhatsNew_Click"
-                                            ToolTip="Release notes and update log"/>
+                                    <Button x:Name="ReportButton" Style="{StaticResource HeaderGhostButton}"
+                                            Margin="0,0,7,0" Click="ExportReport_Click"
+                                            AutomationProperties.Name="Export system report">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="11"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="Report" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource HeaderGhostButton}"
+                                            Margin="0,0,7,0" Click="WhatsNew_Click"
+                                            AutomationProperties.Name="Open What's New"
+                                            ToolTip="Release notes and update log">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="What's New" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
                                     <Button x:Name="RescanButton" Style="{StaticResource PrimaryButtonStyle}"
-                                            MinWidth="112" AutomationProperties.Name="Rescan system profile"
+                                            MinWidth="104" AutomationProperties.Name="Rescan system profile"
                                             Click="Rescan_Click">
                                         <StackPanel Orientation="Horizontal">
                                             <Ellipse x:Name="RescanSpinner" Width="12" Height="12" Stroke="#FFFFFF"
@@ -512,200 +668,390 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- score -->
+                            <!-- score hero -->
                             <Grid x:Name="ScoreHost" Margin="0,0,0,16">
-                                <Border x:Name="ScoreCard" Style="{StaticResource CardBorder}" Padding="20,18"
-                                        BorderBrush="#4B3D29">
+                                <Border x:Name="ScoreCard" CornerRadius="20" BorderThickness="1"
+                                        BorderBrush="#8A4438" ClipToBounds="True"
+                                        Background="{StaticResource Hero.Gradient}">
                                     <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                                        <Image Source="/Assets/nexus-ember.jpg" Stretch="UniformToFill"
+                                               Opacity="0.78" IsHitTestVisible="False"/>
+                                        <Border IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#F20B080B" Offset="0"/>
+                                                    <GradientStop Color="#B80D090D" Offset="0.46"/>
+                                                    <GradientStop Color="#2B090A0D" Offset="0.78"/>
+                                                    <GradientStop Color="#48070609" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border IsHitTestVisible="False" Background="{StaticResource App.Wash}" Opacity="0.7"/>
+                                        <ctl:LatticeField Opacity="0.35" IsHitTestVisible="False" CornerRadius="20"/>
+                                        <TextBlock Text="N" FontFamily="Bahnschrift, Segoe UI Variable Display, Segoe UI"
+                                                   FontSize="230" FontWeight="Bold" Foreground="#0BE8C27D"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Margin="0,0,215,-28" IsHitTestVisible="False"/>
+                                        <Border Height="1" VerticalAlignment="Top" Margin="20,0"
+                                                Background="#52E8C27D" IsHitTestVisible="False"/>
+                                        <Grid Margin="26,19">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
 
-                                        <Grid Width="122" Height="122" VerticalAlignment="Center">
-                                            <ctl:RingGauge x:Name="ScoreRing" Width="122" Height="122"
-                                                           Value="0" Maximum="1000" Thickness="7"
-                                                           ArcBrush="{StaticResource Gold.Gradient}"
-                                                           TrackBrush="#302C25"/>
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock x:Name="ScoreValue" Text="—" Style="{StaticResource ScoreValue}"
-                                                           FontSize="32" HorizontalAlignment="Center"/>
-                                                <TextBlock Text="/ 1,000" FontSize="9.5" Foreground="#938E87"
-                                                           HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                                            <Grid Width="146" Height="146" VerticalAlignment="Center">
+                                                <Ellipse Width="155" Height="155" Fill="#2BF05445"/>
+                                                <Ellipse Width="146" Height="146" Fill="{StaticResource Gold.Halo}"/>
+                                                <Ellipse Width="128" Height="128" Stroke="#42E8C27D" StrokeThickness="1"/>
+                                                <Ellipse Width="121" Height="121" Stroke="#19FFF2D6" StrokeThickness="1"/>
+                                                <ctl:RingGauge x:Name="ScoreRing" Width="118" Height="118"
+                                                               Value="0" Maximum="1000" Thickness="8"
+                                                               ArcBrush="{StaticResource Gold.Gradient}"
+                                                               TrackBrush="#3B3025"/>
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="ScoreValue" Text="—" Style="{StaticResource ScoreValue}"
+                                                               FontSize="36" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="/ 1,000" FontSize="8.5" Foreground="#B9AA92"
+                                                               HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="1" Margin="23,3,24,3" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="OPTIMIZATION INDEX" Style="{StaticResource Eyebrow}"
+                                                               Foreground="{StaticResource Gold.Brush}" FontSize="8.5"/>
+                                                    <Border CornerRadius="5" Background="#3B2C19" BorderBrush="#725931"
+                                                            BorderThickness="1" Padding="6,2" Margin="9,0,0,0">
+                                                        <TextBlock x:Name="ScoreGrade" Text="—"
+                                                                   Style="{StaticResource Eyebrow}" FontSize="8"
+                                                                   Foreground="{StaticResource Gold.Brush}"/>
+                                                    </Border>
+                                                    <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="9"
+                                                               Margin="8,0,0,0" Foreground="#B5A78E"
+                                                               VerticalAlignment="Center"
+                                                               ToolTip="Heuristic: starts at 1000 and deducts for low free space, many startup entries, many running services and a large installed-app count."/>
+                                                </StackPanel>
+                                                <TextBlock Text="One measured signal for the machine you are actually using."
+                                                           FontSize="15" FontWeight="SemiBold"
+                                                           Foreground="#FFF9F2" Margin="0,8,0,0"/>
+                                                <TextBlock Text="No invented numbers. Unavailable readings stay n/a."
+                                                           Style="{StaticResource Caption}" Margin="0,3,0,0" Foreground="#C7B8A9"/>
+                                                <ProgressBar x:Name="ScoreBar" Value="0" Maximum="1000" Height="5"
+                                                             Margin="0,14,0,0" Style="{StaticResource SlimBar}"
+                                                             Foreground="{StaticResource Gold.Gradient}"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                                    <TextBlock Text="Last scan" Style="{StaticResource Micro}" FontSize="9"/>
+                                                    <TextBlock x:Name="ScoreLastScan" Text="—" Style="{StaticResource Micro}"
+                                                               FontSize="9" Foreground="#E1D4C0" Margin="7,0,0,0"/>
+                                                    <Border Width="1" Height="10" Background="#584238" Margin="14,0"/>
+                                                    <TextBlock Text="Areas to review" Style="{StaticResource Micro}" FontSize="9"/>
+                                                    <TextBlock x:Name="ScoreAreas" Text="—" Style="{StaticResource Micro}"
+                                                               FontSize="9" Foreground="#E1D4C0" Margin="7,0,0,0"/>
+                                                    <Border Width="1" Height="10" Background="#584238" Margin="14,0"/>
+                                                    <TextBlock Text="LOCAL ONLY" Style="{StaticResource Micro}" FontSize="8"
+                                                               Foreground="#C89287"/>
+                                                </StackPanel>
                                             </StackPanel>
+
+                                            <Border Grid.Column="2" Width="196" VerticalAlignment="Center"
+                                                    Margin="0,0,2,0" Padding="14,12" CornerRadius="12"
+                                                    Background="#5C0A090C" BorderBrush="#6B3A2C" BorderThickness="1">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="5" Height="5" Fill="{StaticResource Accent.Brush}"
+                                                                 VerticalAlignment="Center"/>
+                                                        <TextBlock Text="RECOMMENDED NEXT" Style="{StaticResource Eyebrow}"
+                                                                   FontSize="8" Foreground="#E0A697" Margin="6,0,0,0"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="Review the matched packages, then export a plan."
+                                                               FontSize="11.5" Foreground="#F0E6DD"
+                                                               TextWrapping="Wrap" Margin="0,7,0,12"/>
+                                                    <Button Style="{StaticResource GoldButtonStyle}" MinWidth="142"
+                                                            HorizontalAlignment="Left" Tag="Debloating" Click="GoToPage_Click"
+                                                            AutomationProperties.Name="Review matched packages">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="11"
+                                                                       VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Review matches" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
                                         </Grid>
-
-                                        <StackPanel Grid.Column="1" Margin="22,4,28,4" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="SYSTEM SCORE" Style="{StaticResource Eyebrow}"/>
-                                                <Border Style="{StaticResource StatPill}" Padding="7,2" Margin="9,0,0,0">
-                                                    <TextBlock x:Name="ScoreGrade" Text="—" Style="{StaticResource Eyebrow}"
-                                                               FontSize="8.5"/>
-                                                </Border>
-                                                <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="9"
-                                                           Margin="8,0,0,0" Foreground="#8F8A84" VerticalAlignment="Center"
-                                                           ToolTip="Heuristic: starts at 1000 and deducts for low free space, many startup entries, many running services and a large installed-app count."/>
-                                            </StackPanel>
-                                            <TextBlock Text="A measured health score for this machine."
-                                                       Style="{StaticResource Body}" FontSize="12"
-                                                       Foreground="#A8A199" Margin="0,5,0,0"/>
-                                            <ProgressBar x:Name="ScoreBar" Value="0" Maximum="1000" Height="4"
-                                                         Margin="0,12,0,0" Style="{StaticResource SlimBar}"
-                                                         Foreground="{StaticResource Gold.Gradient}"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,11,0,0">
-                                                <TextBlock Text="Last scan" Style="{StaticResource Micro}"/>
-                                                <TextBlock x:Name="ScoreLastScan" Text="—" Style="{StaticResource Micro}"
-                                                           Foreground="{StaticResource Text.Secondary}" Margin="7,0,0,0"/>
-                                                <Border Width="1" Height="10" Background="#302F35" Margin="14,0"/>
-                                                <TextBlock Text="Areas to review" Style="{StaticResource Micro}"/>
-                                                <TextBlock x:Name="ScoreAreas" Text="—" Style="{StaticResource Micro}"
-                                                           Foreground="{StaticResource Text.Secondary}" Margin="7,0,0,0"/>
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <Button Grid.Column="2" Style="{StaticResource GoldButtonStyle}"
-                                                VerticalAlignment="Center" MinWidth="104"
-                                                Tag="Review" Click="GoToPage_Click">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="12"
-                                                           VerticalAlignment="Center"/>
-                                                <TextBlock Text="Review" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
                                     </Grid>
                                 </Border>
                             </Grid>
 
                             <!-- live vitals -->
-                            <Border x:Name="GaugeGrid" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
-                                <Grid>
-                                    <ctl:LatticeField Opacity="0.34" IsHitTestVisible="False" CornerRadius="15"/>
+                            <UniformGrid x:Name="GaugeGrid" Columns="4" Margin="0,0,0,16">
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,5,0" Padding="15,14" ClipToBounds="True">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#2B1519" Offset="0"/>
+                                            <GradientStop Color="#0E0B0F" Offset="0.58"/>
+                                            <GradientStop Color="#3B1116" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
                                     <Grid>
-                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                        <Grid Margin="20,16,20,0">
-                                            <TextBlock Text="LIVE TELEMETRY" Style="{StaticResource Eyebrow}"/>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <Ellipse Width="4" Height="4" Fill="{StaticResource Green.Brush}"
-                                                         VerticalAlignment="Center"/>
-                                                <TextBlock Text="1 SAMPLE / SEC" Style="{StaticResource Micro}" FontSize="8.5"
-                                                           Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Height="2" VerticalAlignment="Top" Margin="10,-14,10,0" IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#00FF6B58" Offset="0"/>
+                                                    <GradientStop Color="#CFFF6B58" Offset="0.45"/>
+                                                    <GradientStop Color="#00FF6B58" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Ellipse Width="140" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 Margin="0,0,-54,-48" Fill="#28F05445" IsHitTestVisible="False"/>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource IconTile.Accent}" Width="27" Height="27" CornerRadius="7">
+                                                    <TextBlock Text="&#xE950;" Style="{StaticResource Glyph}" FontSize="10"
+                                                               Foreground="{StaticResource Accent.Soft}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="PROCESSOR" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Ellipse x:Name="CpuLiveDot" Width="4" Height="4" Fill="{StaticResource Green.Brush}"/>
+                                                <TextBlock x:Name="CpuLiveLabel" Text="LIVE" FontSize="7.5" FontWeight="SemiBold"
+                                                           Foreground="#7E9489" Margin="4,0,0,0"/>
                                             </StackPanel>
                                         </Grid>
-                                        <UniformGrid Grid.Row="1" Columns="3" Margin="0,8,0,0">
-                                            <Grid Margin="20,0,16,18">
-                                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Border Style="{StaticResource IconTile.Accent}" Width="25" Height="25" CornerRadius="7">
-                                                        <TextBlock Text="&#xE950;" Style="{StaticResource Glyph}" FontSize="10"
-                                                                   Foreground="{StaticResource Accent.Soft}"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <TextBlock Text="PROCESSOR" Style="{StaticResource Eyebrow}" Margin="8,0,0,0"
-                                                               VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                                <Grid Grid.Row="1" Margin="0,10,0,0">
-                                                    <ctl:RingGauge x:Name="CpuRing" Width="82" Height="82"
-                                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                                   Value="0" Maximum="100" Thickness="4"
-                                                                   ArcBrush="{StaticResource Accent.Brush}" TrackBrush="#322A27"/>
-                                                    <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock x:Name="CpuText" Text="—" Style="{StaticResource Metric}"/>
-                                                        <TextBlock x:Name="CpuSub" Text="CPU usage" Style="{StaticResource Caption}"
-                                                                   Margin="0,4,0,0"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Grid>
-
-                                            <Border BorderBrush="#25272E" BorderThickness="1,0,1,0" Padding="18,0">
-                                                <Grid>
-                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Border Style="{StaticResource IconTile.Blue}" Width="25" Height="25" CornerRadius="7">
-                                                            <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}" FontSize="10"
-                                                                       Foreground="{StaticResource Blue.Brush}"
-                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <TextBlock Text="MEMORY" Style="{StaticResource Eyebrow}" Margin="8,0,0,0"
-                                                                   VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                    <Grid Grid.Row="1" Margin="0,10,0,0">
-                                                        <ctl:RingGauge x:Name="MemRing" Width="82" Height="82"
-                                                                       HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                                       Value="0" Maximum="100" Thickness="4"
-                                                                       ArcBrush="{StaticResource Blue.Brush}" TrackBrush="#26333B"/>
-                                                        <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock x:Name="MemText" Text="—" Style="{StaticResource Metric}"/>
-                                                            <TextBlock x:Name="MemSub" Text="Memory in use" Style="{StaticResource Caption}"
-                                                                       Margin="0,4,0,0"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Grid>
-                                            </Border>
-
-                                            <Grid Margin="16,0,20,18">
-                                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Border Style="{StaticResource IconTile.Green}" Width="25" Height="25" CornerRadius="7">
-                                                        <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="10"
-                                                                   Foreground="{StaticResource Green.Brush}"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <TextBlock Text="SYSTEM DRIVE" Style="{StaticResource Eyebrow}" Margin="8,0,0,0"
-                                                               VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                                <Grid Grid.Row="1" Margin="0,10,0,0">
-                                                    <ctl:RingGauge x:Name="DiskRing" Width="82" Height="82"
-                                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                                   Value="0" Maximum="100" Thickness="4"
-                                                                   ArcBrush="{StaticResource Green.Brush}" TrackBrush="#26342E"/>
-                                                    <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock x:Name="DiskText" Text="—" Style="{StaticResource Metric}"/>
-                                                        <TextBlock x:Name="DiskSub" Text="System drive" Style="{StaticResource Caption}"
-                                                                   Margin="0,4,0,0"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Grid>
-                                        </UniformGrid>
+                                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
+                                                <TextBlock x:Name="CpuText" Text="—" Style="{StaticResource Metric}" FontSize="31"/>
+                                                <TextBlock x:Name="CpuSub" Text="CPU usage" Style="{StaticResource Caption}"
+                                                           FontSize="10.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Ellipse Width="86" Height="86" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                     Margin="0,0,-12,0" Fill="#22F05445" IsHitTestVisible="False"/>
+                                            <ctl:RingGauge x:Name="CpuRing" Width="63" Height="63"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                           Value="0" Maximum="100" Thickness="5"
+                                                           ArcBrush="{StaticResource Accent.Brush}" TrackBrush="#4A2928"/>
+                                        </Grid>
                                     </Grid>
-                                </Grid>
-                            </Border>
+                                </Border>
 
-                            <!-- chart + right column -->
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,5,0" Padding="15,14" ClipToBounds="True">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#112433" Offset="0"/>
+                                            <GradientStop Color="#0A0D13" Offset="0.58"/>
+                                            <GradientStop Color="#0C2D42" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Height="2" VerticalAlignment="Top" Margin="10,-14,10,0" IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#0078BEE6" Offset="0"/>
+                                                    <GradientStop Color="#B878BEE6" Offset="0.45"/>
+                                                    <GradientStop Color="#0078BEE6" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Ellipse Width="140" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 Margin="0,0,-54,-48" Fill="#2378BEE6" IsHitTestVisible="False"/>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource IconTile.Blue}" Width="27" Height="27" CornerRadius="7">
+                                                    <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="10"
+                                                               Foreground="{StaticResource Blue.Brush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="GRAPHICS" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Ellipse x:Name="GpuLiveDot" Width="4" Height="4" Fill="{StaticResource Green.Brush}"/>
+                                                <TextBlock x:Name="GpuLiveLabel" Text="LIVE" FontSize="7.5" FontWeight="SemiBold"
+                                                           Foreground="#7E9489" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
+                                                <TextBlock x:Name="GpuText" Text="—" Style="{StaticResource Metric}" FontSize="31"/>
+                                                <TextBlock x:Name="GpuSub" Text="GPU utilization" Style="{StaticResource Caption}"
+                                                           FontSize="10.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Ellipse Width="86" Height="86" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                     Margin="0,0,-12,0" Fill="#2078BEE6" IsHitTestVisible="False"/>
+                                            <ctl:RingGauge x:Name="GpuRing" Width="63" Height="63"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                           Value="0" Maximum="100" Thickness="5"
+                                                           ArcBrush="{StaticResource Blue.Brush}" TrackBrush="#294151"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,5,0" Padding="15,14" ClipToBounds="True">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#25162F" Offset="0"/>
+                                            <GradientStop Color="#0E0B13" Offset="0.58"/>
+                                            <GradientStop Color="#32133E" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Height="2" VerticalAlignment="Top" Margin="10,-14,10,0" IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#00B49BE8" Offset="0"/>
+                                                    <GradientStop Color="#ADB49BE8" Offset="0.45"/>
+                                                    <GradientStop Color="#00B49BE8" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Ellipse Width="140" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 Margin="0,0,-54,-48" Fill="#25B49BE8" IsHitTestVisible="False"/>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource IconTile.Violet}" Width="27" Height="27" CornerRadius="7">
+                                                    <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}" FontSize="10"
+                                                               Foreground="{StaticResource Violet.Brush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="MEMORY" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Ellipse x:Name="MemLiveDot" Width="4" Height="4" Fill="{StaticResource Green.Brush}"/>
+                                                <TextBlock x:Name="MemLiveLabel" Text="LIVE" FontSize="7.5" FontWeight="SemiBold"
+                                                           Foreground="#7E9489" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
+                                                <TextBlock x:Name="MemText" Text="—" Style="{StaticResource Metric}" FontSize="31"/>
+                                                <TextBlock x:Name="MemSub" Text="Memory in use" Style="{StaticResource Caption}"
+                                                           FontSize="10.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Ellipse Width="86" Height="86" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                     Margin="0,0,-12,0" Fill="#20B49BE8" IsHitTestVisible="False"/>
+                                            <ctl:RingGauge x:Name="MemRing" Width="63" Height="63"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                           Value="0" Maximum="100" Thickness="5"
+                                                           ArcBrush="{StaticResource Violet.Brush}" TrackBrush="#3E3152"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0" Padding="15,14" ClipToBounds="True">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#12271D" Offset="0"/>
+                                            <GradientStop Color="#0A0E0C" Offset="0.58"/>
+                                            <GradientStop Color="#0F3322" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Height="2" VerticalAlignment="Top" Margin="10,-14,10,0" IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#0067D3A6" Offset="0"/>
+                                                    <GradientStop Color="#B867D3A6" Offset="0.45"/>
+                                                    <GradientStop Color="#0067D3A6" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Ellipse Width="140" Height="140" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 Margin="0,0,-54,-48" Fill="#2267D3A6" IsHitTestVisible="False"/>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource IconTile.Green}" Width="27" Height="27" CornerRadius="7">
+                                                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="10"
+                                                               Foreground="{StaticResource Green.Brush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="SYSTEM DRIVE" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Ellipse x:Name="DiskLiveDot" Width="4" Height="4" Fill="{StaticResource Green.Brush}"/>
+                                                <TextBlock x:Name="DiskLiveLabel" Text="LIVE" FontSize="7.5" FontWeight="SemiBold"
+                                                           Foreground="#7E9489" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,4,0">
+                                                <TextBlock x:Name="DiskText" Text="—" Style="{StaticResource Metric}" FontSize="31"/>
+                                                <TextBlock x:Name="DiskSub" Text="System drive" Style="{StaticResource Caption}"
+                                                           FontSize="10.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Ellipse Width="86" Height="86" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                     Margin="0,0,-12,0" Fill="#1E67D3A6" IsHitTestVisible="False"/>
+                                            <ctl:RingGauge x:Name="DiskRing" Width="63" Height="63"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                           Value="0" Maximum="100" Thickness="5"
+                                                           ArcBrush="{StaticResource Green.Brush}" TrackBrush="#29483C"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </UniformGrid>
+
+                            <!-- chart + evidence -->
                             <Grid x:Name="LowerGrid">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.85*"/>
+                                    <ColumnDefinition Width="1*"/>
+                                </Grid.ColumnDefinitions>
 
-                                <Border Style="{StaticResource CardBorder}" Margin="0,0,9,0" Padding="18">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="17,15,17,13">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,14">
+                                        <Grid Margin="0,0,0,13">
                                             <StackPanel Orientation="Horizontal">
                                                 <Border Style="{StaticResource IconTile.Accent}" Width="29" Height="29" CornerRadius="8">
                                                     <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="12"
                                                                Foreground="{StaticResource Accent.Soft}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Text="Load monitor" Style="{StaticResource H2}"
-                                                           Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="60 SECONDS" Style="{StaticResource Micro}" FontSize="8.5"
-                                                           Margin="10,1,0,0" VerticalAlignment="Center"/>
+                                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="Load monitor" Style="{StaticResource H2}" FontSize="14"/>
+                                                    <TextBlock x:Name="ChartWindowLabel" Text="COLLECTING · 0 / 60 s"
+                                                               Style="{StaticResource Eyebrow}"
+                                                               FontSize="7.5" Margin="0,2,0,0"/>
+                                                </StackPanel>
                                             </StackPanel>
                                             <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="7"
-                                                    Background="#14151A" BorderBrush="#2D2F37" BorderThickness="1" Padding="2">
+                                                    Background="#121419" BorderBrush="#2D3038" BorderThickness="1" Padding="2">
                                                 <StackPanel Orientation="Horizontal">
                                                     <ToggleButton x:Name="ChipCpu" Style="{StaticResource ChipToggle}"
                                                                   IsChecked="True" Checked="Chip_Checked"
                                                                   ToolTip="Processor load">
                                                         <StackPanel Orientation="Horizontal">
                                                             <TextBlock Text="&#xE950;" Style="{StaticResource Glyph}"
-                                                                       FontSize="9" VerticalAlignment="Center"/>
+                                                                       FontSize="8" VerticalAlignment="Center"/>
                                                             <TextBlock Text="CPU" Margin="4,0,0,0" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                     </ToggleButton>
                                                     <ToggleButton x:Name="ChipGpu" Style="{StaticResource ChipToggle}"
                                                                   Checked="Chip_Checked" ToolTip="Graphics engine load">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}"
-                                                                       FontSize="9" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}"
+                                                                       FontSize="8" VerticalAlignment="Center"/>
                                                             <TextBlock Text="GPU" Margin="4,0,0,0" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                     </ToggleButton>
@@ -713,77 +1059,163 @@
                                             </Border>
                                         </Grid>
 
-                                        <Border Height="218" CornerRadius="9" Background="#0E0F13"
-                                                BorderBrush="#24262D" BorderThickness="1" ClipToBounds="True">
+                                        <Border Height="244" CornerRadius="12"
+                                                BorderBrush="#39282A" BorderThickness="1" ClipToBounds="True">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                                                    <GradientStop Color="#100D12" Offset="0"/>
+                                                    <GradientStop Color="#09090D" Offset="0.62"/>
+                                                    <GradientStop Color="#140C10" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
                                             <Grid>
-                                                <Grid Width="40" HorizontalAlignment="Left" Margin="4,18,0,30">
+                                                <Ellipse Width="460" Height="230" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                         Margin="-120,0,0,-120" Fill="#1FF05445" IsHitTestVisible="False"/>
+                                                <Border Height="1" VerticalAlignment="Top" Margin="20,0"
+                                                        Background="#44E8C27D" IsHitTestVisible="False"/>
+                                                <Grid Width="40" HorizontalAlignment="Left" Margin="4,16,0,29">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition/><RowDefinition/><RowDefinition/>
                                                         <RowDefinition/><RowDefinition/>
                                                     </Grid.RowDefinitions>
-                                                    <TextBlock Grid.Row="0" Text="100%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
-                                                    <TextBlock Grid.Row="1" Text="80%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
-                                                    <TextBlock Grid.Row="2" Text="60%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
-                                                    <TextBlock Grid.Row="3" Text="40%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
-                                                    <TextBlock Grid.Row="4" Text="20%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" Margin="0,-6,4,0"/>
-                                                    <TextBlock Grid.Row="4" Text="0%" Style="{StaticResource Micro}" FontSize="9"
-                                                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,-6"/>
+                                                    <TextBlock Grid.Row="0" Text="100%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" Margin="0,-5,4,0"/>
+                                                    <TextBlock Grid.Row="1" Text="80%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" Margin="0,-5,4,0"/>
+                                                    <TextBlock Grid.Row="2" Text="60%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" Margin="0,-5,4,0"/>
+                                                    <TextBlock Grid.Row="3" Text="40%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" Margin="0,-5,4,0"/>
+                                                    <TextBlock Grid.Row="4" Text="20%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" Margin="0,-5,4,0"/>
+                                                    <TextBlock Grid.Row="4" Text="0%" Style="{StaticResource Micro}" FontSize="8.5"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,-5"/>
                                                 </Grid>
 
-                                                <Grid Margin="46,18,18,30">
+                                                <Grid Margin="46,16,17,29" IsHitTestVisible="False">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Rectangle Grid.Column="1" Width="1" HorizontalAlignment="Left" Fill="#171A20"/>
+                                                    <Rectangle Grid.Column="2" Width="1" HorizontalAlignment="Left" Fill="#15181E"/>
+                                                    <Rectangle Grid.Column="3" Width="1" HorizontalAlignment="Left" Fill="#171A20"/>
+                                                </Grid>
+
+                                                <Grid Margin="46,16,17,29">
                                                     <Grid.RowDefinitions>
                                                         <RowDefinition/><RowDefinition/><RowDefinition/>
                                                         <RowDefinition/><RowDefinition/>
                                                     </Grid.RowDefinitions>
-                                                    <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Top" Fill="#1D1F25"/>
-                                                    <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Top" Fill="#1D1F25"/>
-                                                    <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Top" Fill="#1D1F25"/>
-                                                    <Rectangle Grid.Row="4" Height="1" VerticalAlignment="Top" Fill="#1D1F25"/>
-                                                    <Path Grid.RowSpan="5" x:Name="ChartFill" Opacity="0.5"
+                                                    <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Top" Fill="#1A1D23"/>
+                                                    <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Top" Fill="#1A1D23"/>
+                                                    <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Top" Fill="#1A1D23"/>
+                                                    <Rectangle Grid.Row="4" Height="1" VerticalAlignment="Top" Fill="#1A1D23"/>
+                                                    <Path Grid.RowSpan="5" x:Name="ChartFill" Opacity="0.62"
                                                           Fill="{StaticResource Accent.ChartFill}"/>
+                                                    <Path Grid.RowSpan="5" x:Name="ChartGlow" Stroke="{StaticResource Accent.Brush}"
+                                                          StrokeThickness="7" Opacity="0.16" StrokeLineJoin="Round"/>
                                                     <Path Grid.RowSpan="5" x:Name="ChartLine" Stroke="{StaticResource Accent.Brush}"
-                                                          StrokeThickness="1.8" StrokeLineJoin="Round"/>
+                                                          StrokeThickness="2.2" StrokeLineJoin="Round"/>
                                                     <Ellipse x:Name="ChartDot" Grid.RowSpan="5" Width="7" Height="7"
                                                              HorizontalAlignment="Left" VerticalAlignment="Top"
                                                              Fill="{StaticResource Accent.Brush}" Visibility="Collapsed"
                                                              IsHitTestVisible="False"/>
                                                 </Grid>
 
-                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"
-                                                        CornerRadius="7" Background="#1B1C22" BorderBrush="#34363F"
-                                                        BorderThickness="1" Padding="10,5">
+                                                <Grid x:Name="ChartEmpty" Margin="46,16,17,29" IsHitTestVisible="False">
+                                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Border Width="34" Height="34" CornerRadius="10" Background="#2B1719"
+                                                                BorderBrush="#66382F" BorderThickness="1" HorizontalAlignment="Center">
+                                                            <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="13"
+                                                                       Foreground="#E99A89" HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <TextBlock Text="WARMING UP" Style="{StaticResource Eyebrow}" FontSize="8"
+                                                                   Foreground="#D9A294" HorizontalAlignment="Center"
+                                                                   Margin="0,8,0,0"/>
+                                                        <TextBlock Text="The 60-second window fills from live samples."
+                                                                   Style="{StaticResource Micro}" FontSize="9" TextAlignment="Center"
+                                                                   Margin="0,3,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0"
+                                                        CornerRadius="7" Background="#1A1C22" BorderBrush="#363A42"
+                                                        BorderThickness="1" Padding="9,5">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE950;" Style="{StaticResource Glyph}" FontSize="9"
-                                                                   Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="ChartValue" Text="—" FontSize="13" FontWeight="SemiBold"
+                                                        <Ellipse Width="5" Height="5" Fill="{StaticResource Accent.Brush}"
+                                                                 VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="ChartValue" Text="—" FontSize="12" FontWeight="SemiBold"
                                                                    Foreground="{StaticResource Text.Primary}"
                                                                    Margin="6,0,0,0" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
 
-                                                <TextBlock Text="60 s ago" Style="{StaticResource Micro}" FontSize="9"
-                                                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="46,0,0,9"/>
-                                                <TextBlock Text="45 s" Style="{StaticResource Micro}" FontSize="9"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-90,0,0,9"/>
-                                                <TextBlock Text="30 s" Style="{StaticResource Micro}" FontSize="9"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,9"/>
-                                                <TextBlock Text="15 s" Style="{StaticResource Micro}" FontSize="9"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="90,0,0,9"/>
-                                                <TextBlock Text="now" Style="{StaticResource Micro}" FontSize="9"
-                                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,9"/>
+                                                <TextBlock Text="60 s ago" Style="{StaticResource Micro}" FontSize="8.5"
+                                                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="46,0,0,7"/>
+                                                <TextBlock Text="45 s" Style="{StaticResource Micro}" FontSize="8.5"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-90,0,0,7"/>
+                                                <TextBlock Text="30 s" Style="{StaticResource Micro}" FontSize="8.5"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+                                                <TextBlock Text="15 s" Style="{StaticResource Micro}" FontSize="8.5"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="90,0,0,7"/>
+                                                <TextBlock Text="now" Style="{StaticResource Micro}" FontSize="8.5"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,17,7"/>
                                             </Grid>
                                         </Border>
+
+                                        <Grid Margin="2,9,2,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="4" Height="4" Fill="{StaticResource Accent.Brush}"
+                                                         VerticalAlignment="Center"/>
+                                                <TextBlock Text="Sampled once per second while Nexus is visible"
+                                                           Style="{StaticResource Micro}" FontSize="8.5" Margin="5,0,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Ellipse Width="4" Height="4" Fill="{StaticResource Accent.Brush}"
+                                                         VerticalAlignment="Center"/>
+                                                <TextBlock Text="LIVE SERIES" Style="{StaticResource Micro}" FontSize="8"
+                                                           Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,14,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Background="#0E0D11" BorderBrush="#2D2225" BorderThickness="1"
+                                                    CornerRadius="8" Padding="10,8" Margin="2,0,4,0">
+                                                <Grid>
+                                                    <TextBlock Text="PEAK" Style="{StaticResource Eyebrow}" FontSize="7.5"/>
+                                                    <TextBlock x:Name="ChartPeakText" Text="—" FontSize="13" FontWeight="SemiBold"
+                                                               Foreground="#F5E9DE" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <Border Grid.Column="1" Background="#0E0D11" BorderBrush="#2D2225" BorderThickness="1"
+                                                    CornerRadius="8" Padding="10,8" Margin="2,0,2,0">
+                                                <Grid>
+                                                    <TextBlock Text="AVERAGE" Style="{StaticResource Eyebrow}" FontSize="7.5"/>
+                                                    <TextBlock x:Name="ChartAverageText" Text="—" FontSize="13" FontWeight="SemiBold"
+                                                               Foreground="#F5E9DE" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                            <Border Grid.Column="2" Background="#0E0D11" BorderBrush="#2D2225" BorderThickness="1"
+                                                    CornerRadius="8" Padding="10,8" Margin="4,0,2,0">
+                                                <Grid>
+                                                    <TextBlock Text="SAMPLES" Style="{StaticResource Eyebrow}" FontSize="7.5"/>
+                                                    <TextBlock x:Name="ChartSamplesText" Text="0 / 60" FontSize="13" FontWeight="SemiBold"
+                                                               Foreground="#F09A8C" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
-                                <StackPanel Grid.Column="1" Margin="9,0,0,0">
-                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="16">
+                                <StackPanel Grid.Column="1" Margin="0,0,0,0">
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="16,15"
+                                            ClipToBounds="True">
                                         <StackPanel>
+                                            <Border Height="1" Margin="-16,-15,-16,12" Background="#5AE8C27D"/>
                                             <Grid Margin="0,0,0,13">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Border Style="{StaticResource IconTile.Gold}" Width="28" Height="28" CornerRadius="8">
@@ -791,47 +1223,60 @@
                                                                    Foreground="{StaticResource Gold.Brush}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
-                                                    <TextBlock Text="System health" Style="{StaticResource H2}"
-                                                               Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                                    <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="Health signals" Style="{StaticResource H2}" FontSize="14"/>
+                                                        <TextBlock x:Name="HealthStateText" Text="reading profile…"
+                                                                   Style="{StaticResource Micro}" FontSize="8.5" Margin="0,1,0,0"/>
+                                                    </StackPanel>
                                                 </StackPanel>
-                                                <TextBlock x:Name="HealthStateText" Text="reading profile…"
-                                                           Style="{StaticResource Micro}" FontSize="9"
+                                                <TextBlock Text="HEURISTIC" Style="{StaticResource Eyebrow}" FontSize="7.5"
                                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                             </Grid>
 
-                                            <Grid Margin="0,0,0,4">
-                                                <TextBlock Text="Free space" Style="{StaticResource Caption}"/>
-                                                <TextBlock x:Name="HealthFreeText" Text="—" Style="{StaticResource Caption}"
-                                                           HorizontalAlignment="Right" Foreground="{StaticResource Text.Secondary}"/>
+                                            <Grid Margin="0,0,0,3">
+                                                <TextBlock Text="Free space" Style="{StaticResource Caption}" FontSize="10.5"/>
+                                                <TextBlock x:Name="HealthFreeText" Text="—" Style="{StaticResource Micro}"
+                                                           FontSize="9" HorizontalAlignment="Right" Foreground="#D3CCC4"/>
                                             </Grid>
-                                            <ProgressBar x:Name="HealthFreeBar" Value="0" Maximum="100" Margin="0,0,0,10"
+                                            <ProgressBar x:Name="HealthFreeBar" Value="0" Maximum="100" Margin="0,0,0,8"
                                                          Style="{StaticResource SlimBar}" Foreground="{StaticResource Green.Brush}"/>
-                                            <Grid Margin="0,0,0,4">
-                                                <TextBlock Text="Startup entries" Style="{StaticResource Caption}"/>
-                                                <TextBlock x:Name="HealthStartupText" Text="—" Style="{StaticResource Caption}"
-                                                           HorizontalAlignment="Right" Foreground="{StaticResource Text.Secondary}"/>
+
+                                            <Grid Margin="0,0,0,3">
+                                                <TextBlock Text="Startup entries" Style="{StaticResource Caption}" FontSize="10.5"/>
+                                                <TextBlock x:Name="HealthStartupText" Text="—" Style="{StaticResource Micro}"
+                                                           FontSize="9" HorizontalAlignment="Right" Foreground="#D3CCC4"/>
                                             </Grid>
-                                            <ProgressBar x:Name="HealthStartupBar" Value="0" Maximum="100" Margin="0,0,0,10"
+                                            <ProgressBar x:Name="HealthStartupBar" Value="0" Maximum="100" Margin="0,0,0,8"
                                                          Style="{StaticResource SlimBar}" Foreground="{StaticResource Gold.Brush}"/>
-                                            <Grid Margin="0,0,0,4">
-                                                <TextBlock Text="Services running" Style="{StaticResource Caption}"/>
-                                                <TextBlock x:Name="HealthServicesText" Text="—" Style="{StaticResource Caption}"
-                                                           HorizontalAlignment="Right" Foreground="{StaticResource Text.Secondary}"/>
+
+                                            <Grid Margin="0,0,0,3">
+                                                <TextBlock Text="Services running" Style="{StaticResource Caption}" FontSize="10.5"/>
+                                                <TextBlock x:Name="HealthServicesText" Text="—" Style="{StaticResource Micro}"
+                                                           FontSize="9" HorizontalAlignment="Right" Foreground="#D3CCC4"/>
                                             </Grid>
-                                            <ProgressBar x:Name="HealthServicesBar" Value="0" Maximum="100" Margin="0,0,0,10"
+                                            <ProgressBar x:Name="HealthServicesBar" Value="0" Maximum="100" Margin="0,0,0,8"
                                                          Style="{StaticResource SlimBar}" Foreground="{StaticResource Blue.Brush}"/>
-                                            <Grid Margin="0,0,0,4">
-                                                <TextBlock Text="Installed apps" Style="{StaticResource Caption}"/>
-                                                <TextBlock x:Name="HealthAppsText" Text="—" Style="{StaticResource Caption}"
-                                                           HorizontalAlignment="Right" Foreground="{StaticResource Text.Secondary}"/>
+
+                                            <Grid Margin="0,0,0,3">
+                                                <TextBlock Text="Installed apps" Style="{StaticResource Caption}" FontSize="10.5"/>
+                                                <TextBlock x:Name="HealthAppsText" Text="—" Style="{StaticResource Micro}"
+                                                           FontSize="9" HorizontalAlignment="Right" Foreground="#D3CCC4"/>
                                             </Grid>
                                             <ProgressBar x:Name="HealthAppsBar" Value="0" Maximum="100"
                                                          Style="{StaticResource SlimBar}" Foreground="{StaticResource Violet.Brush}"/>
+
+                                            <Border Background="#121419" BorderBrush="#282B32" BorderThickness="1"
+                                                    CornerRadius="7" Padding="9,7" Margin="0,12,0,0">
+                                                <TextBlock Text="The score is a transparent heuristic, not a benchmark."
+                                                           Style="{StaticResource Micro}" FontSize="8.5"
+                                                           TextWrapping="Wrap"/>
+                                            </Border>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Style="{StaticResource CardBorder}" Padding="16">
+                                    <Border Style="{StaticResource CardBorder}" Padding="16,15" ClipToBounds="True">
                                         <StackPanel>
+                                            <Border Height="1" Margin="-16,-15,-16,12" Background="#42B49BE8"/>
                                             <Grid Margin="0,0,0,11">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Border Style="{StaticResource IconTile.Violet}" Width="28" Height="28" CornerRadius="8">
@@ -839,8 +1284,11 @@
                                                                    Foreground="{StaticResource Violet.Brush}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
-                                                    <TextBlock Text="Session" Style="{StaticResource H2}"
-                                                               Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                                    <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="Session" Style="{StaticResource H2}" FontSize="14"/>
+                                                        <TextBlock Text="READ-ONLY SNAPSHOT" Style="{StaticResource Eyebrow}"
+                                                                   FontSize="7.5" Margin="0,1,0,0"/>
+                                                    </StackPanel>
                                                 </StackPanel>
                                                 <Button Content="COPY" Style="{StaticResource MicroButton}"
                                                         HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -848,59 +1296,62 @@
                                                         ToolTip="Copy this session summary to the clipboard"/>
                                             </Grid>
 
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Windows" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="Windows" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionWindows" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5" TextWrapping="Wrap"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="CPU" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="CPU" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionCpu" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5" TextWrapping="Wrap"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="GPU" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="GPU" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionGpu" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5" TextWrapping="Wrap"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Memory" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="Memory" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionMemory" Text="Detecting…"
-                                                           Style="{StaticResource Body}" FontSize="11.5"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Uptime" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="Uptime" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionUptime" Text="—"
-                                                           Style="{StaticResource Body}" FontSize="11.5"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="User" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="User" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionUser" Text="—"
-                                                           Style="{StaticResource Body}" FontSize="11.5"
+                                                           Style="{StaticResource Body}" FontSize="10.5"
                                                            TextTrimming="CharacterEllipsis"/>
                                             </Grid>
-                                            <Grid Margin="0,0,0,8">
+                                            <Grid Margin="0,0,0,7">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Policy" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="Policy" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionDomain" Text="—"
-                                                           Style="{StaticResource Body}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5" TextWrapping="Wrap"/>
                                             </Grid>
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="Licence" Style="{StaticResource Micro}"/>
+                                                <TextBlock Text="Licence" Style="{StaticResource Micro}" FontSize="9"/>
                                                 <TextBlock Grid.Column="1" x:Name="SessionLicence" Text="—"
-                                                           Style="{StaticResource Body}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                           Style="{StaticResource Body}" FontSize="10.5" TextWrapping="Wrap"/>
                                             </Grid>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
                             </Grid>
+
+                            <TextBlock Style="{StaticResource Micro}" FontSize="9" Margin="2,13,0,0" TextWrapping="Wrap"
+                                       Text="Nexus samples only while visible. Missing readings remain n/a, and every diagnostic is generated from this PC — never uploaded."/>
                         </StackPanel>
 
                         <!-- Lazy secondary pages -->
@@ -929,7 +1380,7 @@
             <Border Background="#B807080B"/>
             <Border x:Name="CommandPaletteCard" Width="620" MaxHeight="490" VerticalAlignment="Top"
                     HorizontalAlignment="Center" Margin="0,104,0,0" CornerRadius="14"
-                    Background="#14151B" BorderBrush="#4A3A31" BorderThickness="1"
+                    Background="#14151B" BorderBrush="#4A2A2C" BorderThickness="1"
                     MouseLeftButtonDown="CommandPaletteCard_MouseDown">
                 <Border.Effect>
                     <DropShadowEffect Color="#000000" BlurRadius="36" ShadowDepth="10" Opacity="0.5"/>
@@ -948,12 +1399,12 @@
                                      TextChanged="PaletteInput_TextChanged"
                                      PreviewKeyDown="PaletteInput_PreviewKeyDown"/>
                             <TextBlock x:Name="PaletteInputHint" Text="Search pages, actions and settings…"
-                                       FontSize="15" Foreground="#9A958E" VerticalAlignment="Center"
+                                       FontSize="15" Foreground="#9B948D" VerticalAlignment="Center"
                                        IsHitTestVisible="False"/>
                         </Grid>
-                        <Border Grid.Column="2" CornerRadius="4" Background="#1D1E24" Padding="6,2"
+                        <Border Grid.Column="2" CornerRadius="4" Background="#1B1D23" Padding="6,2"
                                 VerticalAlignment="Center">
-                            <TextBlock Text="ESC" FontSize="8.5" Foreground="#9A958E"/>
+                            <TextBlock Text="ESC" FontSize="8.5" Foreground="#9B948D"/>
                         </Border>
                     </Grid>
                     <Border Grid.Row="0" Height="1" Background="#282A32" VerticalAlignment="Bottom"/>
@@ -968,8 +1419,8 @@
                             <DataTemplate>
                                 <Grid Margin="10,8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <Border Width="25" Height="25" CornerRadius="7" Background="#211D1A"
-                                            BorderBrush="#3D312B" BorderThickness="1" VerticalAlignment="Center">
+                                    <Border Width="25" Height="25" CornerRadius="7" Background="#201719"
+                                            BorderBrush="#48302F" BorderThickness="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="11"
                                                    Foreground="{StaticResource Accent.Soft}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -983,10 +1434,10 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Category}" FontSize="8.5" FontWeight="SemiBold"
-                                                   Foreground="#8F8A84" Margin="0,0,9,0"/>
-                                        <Border CornerRadius="4" Background="#1D1E24" Padding="5,2"
+                                                   Foreground="#8E8780" Margin="0,0,9,0"/>
+                                        <Border CornerRadius="4" Background="#1B1D23" Padding="5,2"
                                                 Visibility="{Binding Shortcut, Converter={StaticResource ShortcutVisibility}}">
-                                            <TextBlock Text="{Binding Shortcut}" FontSize="8.5" Foreground="#9A958E"/>
+                                            <TextBlock Text="{Binding Shortcut}" FontSize="8.5" Foreground="#9B948D"/>
                                         </Border>
                                     </StackPanel>
                                 </Grid>
@@ -1007,7 +1458,7 @@
 
         <!-- ============================ TOAST ============================ -->
         <Border x:Name="Toast" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                Margin="0,0,0,28" Background="#F216171D" BorderBrush="#3C3E47" BorderThickness="1"
+                Margin="0,0,0,28" Background="#F216171D" BorderBrush="#3B3D46" BorderThickness="1"
                 CornerRadius="10" Padding="0" Opacity="0" IsHitTestVisible="False" Panel.ZIndex="120">
             <Border.RenderTransform><TranslateTransform x:Name="ToastTx"/></Border.RenderTransform>
             <Grid>

@@ -15,8 +15,8 @@ public sealed class LatticeField : FrameworkElement
         nameof(CornerRadius), typeof(double), typeof(LatticeField),
         new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Pen GridPen = FrozenPen(Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF), 0.7);
-    private static readonly Pen ArcPen = FrozenPen(Color.FromArgb(0x24, 0xF0, 0x9A, 0x70), 1.1);
+    private static readonly Pen GridPen = FrozenPen(Color.FromArgb(0x0B, 0xFF, 0xFF, 0xFF), 0.7);
+    private static readonly Pen ArcPen = FrozenPen(Color.FromArgb(0x24, 0xF0, 0x54, 0x45), 1.1);
     private static readonly Brush FadeMask;
 
     static LatticeField()
@@ -46,7 +46,7 @@ public sealed class LatticeField : FrameworkElement
 
         dc.PushOpacityMask(FadeMask);
 
-        const double step = 28;
+        const double step = 32;
         for (var x = step; x < w; x += step)
             dc.DrawLine(GridPen, new Point(x, 0), new Point(x, h));
         for (var y = step; y < h; y += step)
