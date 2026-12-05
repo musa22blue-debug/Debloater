@@ -19,6 +19,25 @@ On Linux/macOS (compile check only, WPF still needs Windows to run):
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
 
+## Start here if git says "not a git repository"
+
+That message only means PowerShell is pointed at another folder — usually
+`C:\WINDOWS\system32` because the window was opened as administrator. You do not
+need git to run Nexus. Paste this into PowerShell from any folder:
+
+```powershell
+irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Get-Nexus.ps1 | iex
+```
+
+It downloads the current source into `%USERPROFILE%\Nexus`, builds it with the
+.NET 8 SDK and launches it. If the SDK is missing it installs the published
+Windows build instead. After that, use `%USERPROFILE%\Nexus\Run-Nexus.cmd` — it
+updates itself on every launch.
+
+If you already have the project folder, open PowerShell **in that folder**
+(`Shift` + right-click inside it → *Open PowerShell window here*) and run
+`git pull --ff-only origin main` there. Running it from `system32` can only fail.
+
 ## One-click launch (recommended)
 
 Double-click **Run-Nexus.cmd** at the repository root on Windows. It now updates

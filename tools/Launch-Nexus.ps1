@@ -237,7 +237,35 @@ function Invoke-GitUpdate {
     }
 }
 
+function Get-RemoteVersion {
+    $raw = 'https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/src/NexusDebloater/NexusDebloater.csproj'
+
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    }
+    catch {
+    }
+
+    try {
+        $text = (Invoke-WebRequest -UseBasicParsing -Uri $raw -TimeoutSec 25).Content
+        if ($text -match '<Version>\s*([0-9]+\.[0-9]+\.[0-9]+)') { return $Matches[1] }
+    }
+    catch {
+    }
+
+    return $null
+}
+
 function Invoke-ZipUpdate {
+    # A downloaded copy has no .git, so compare the published version first and
+    # skip the 5 MB source archive when it is already current.
+    $remote = Get-RemoteVersion
+    $local = Get-SourceVersion
+    if ($remote -and $local -and (Compare-AppVersion $remote $local) -le 0) {
+        $script:SourceWhere = 'GitHub main (already current)'
+        return 'current'
+    }
+
     $stage = Join-Path $env:TEMP ('nexus-source-' + [Guid]::NewGuid().ToString('N'))
 
     try {
