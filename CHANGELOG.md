@@ -2,6 +2,12 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.9.2 — 5 December 2026
+
+- The release workflow no longer replaces the assets of an existing version: a pushed tag is immutable, so a correction always ships as a new version. The guard checks `gh release view` before publishing.
+- A successful install now removes the downloaded zip and the staged copy from `%LOCALAPPDATA%\NexusDebloater\updates` once the new build is running.
+- The Settings “Open release notes” shortcut only appears after a successful check, not after a failed one that fell back to the releases list.
+
 ## v0.9.1 — 5 December 2026
 
 ### Updates that arrive
@@ -14,6 +20,10 @@ All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog 
 
 ### Preserved
 - Every Prism feature from 0.8 — six palettes, per-section identity colours, liquid glass, backdrops, ambience, the rebuilt splash, the smoothed chart and honest `n/a` / NO DATA readings — is unchanged.
+
+## v0.9.0 — 5 December 2026
+
+First release of the updater. `Run-Nexus.cmd` fetches GitHub before it builds and prints the old build beside the new one; Settings → Updates checks and installs the published release; `.github/workflows/release.yml` publishes the Windows package. Superseded by 0.9.1, which hardened the install path.
 
 ## v0.8.0 — 5 December 2026
 

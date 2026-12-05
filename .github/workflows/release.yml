@@ -52,7 +52,24 @@ jobs:
           "$hash  $zip" | Out-File -FilePath checksum.txt -Encoding ascii
           Write-Host ("Packaged {0} ({1:N1} MB, sha256 {2})" -f $zip, ((Get-Item $zip).Length / 1MB), $hash)
 
+      - name: Check for an existing release
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v${{ steps.version.outputs.version }}"
+          gh release view $tag --repo ${{ github.repository }} *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists; leaving it untouched."
+            "exists=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "Release $tag does not exist yet."
+            "exists=false" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Publish release
+        if: steps.release.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}

@@ -305,6 +305,7 @@ public static class UpdateService
                 "        Add-Type -AssemblyName PresentationFramework",
                 "        [System.Windows.MessageBox]::Show('The update was installed but Nexus did not restart. Open NexusDebloater.exe in: ' + $dst, 'Nexus update', 'OK', 'Warning') | Out-Null",
                 "    }",
+                "    Remove-Item -LiteralPath (Split-Path -Parent $src) -Recurse -Force",
                 "}",
                 "else {",
                 "    Add-Type -AssemblyName PresentationFramework",

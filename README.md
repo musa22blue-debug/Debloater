@@ -4,7 +4,7 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current release: **v0.9.1 — Prism + auto-update**. See [CHANGELOG.md](CHANGELOG.md)
+Current release: **v0.9.2 — Prism + auto-update**. See [CHANGELOG.md](CHANGELOG.md)
 or the in-app **What's New** dialog for the release log.
 
 ## Build
@@ -70,7 +70,7 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.9.1**, and **Settings → Build** shows the
+The title bar should read **v0.9.2**, and **Settings → Build** shows the
 version plus the executable's build time. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 

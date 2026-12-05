@@ -2214,7 +2214,7 @@ public partial class MainWindow : Window
     private void ApplyUpdateResult(UpdateCheck check, bool announce)
     {
         _update = check;
-        _settingsPage?.SetReleaseNotes(!string.IsNullOrWhiteSpace(check.PageUrl));
+        _settingsPage?.SetReleaseNotes(check.Error is null && !string.IsNullOrWhiteSpace(check.PageUrl));
 
         if (check.Error is not null)
         {
