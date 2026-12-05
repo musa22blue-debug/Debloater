@@ -292,7 +292,7 @@
                         <Border Background="#1FFFFFFF" BorderBrush="{DynamicResource Accent.Border}"
                                 BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="7,0,0,0"
                                 VerticalAlignment="Center">
-                            <TextBlock x:Name="AppVersionText" Text="v0.9.2" FontSize="7.5"
+                            <TextBlock x:Name="AppVersionText" Text="" FontSize="7.5"
                                        Foreground="{DynamicResource Accent.Soft}"/>
                         </Border>
                         <Border x:Name="UpdateChip" Visibility="Collapsed" CornerRadius="4" Padding="5,1"

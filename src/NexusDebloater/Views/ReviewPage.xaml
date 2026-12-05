@@ -82,14 +82,13 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource IconTile.Blue}" Width="34" Height="34" CornerRadius="9">
                                 <TextBlock Text="&#xE9F3;" Style="{StaticResource Glyph}" FontSize="13"
                                            Foreground="{DynamicResource Blue.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <StackPanel Grid.Column="1" Margin="13,0,12,0" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Windows services" Style="{StaticResource Body}"
                                            Foreground="{DynamicResource Text.Primary}" FontSize="13"/>
                                 <TextBlock x:Name="ReviewServices" Text="Measuring…" Style="{StaticResource Caption}"
@@ -103,14 +102,13 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource IconTile.Green}" Width="34" Height="34" CornerRadius="9">
                                 <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="13"
                                            Foreground="{DynamicResource Green.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <StackPanel Grid.Column="1" Margin="13,0,12,0" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="System drive" Style="{StaticResource Body}"
                                            Foreground="{DynamicResource Text.Primary}" FontSize="13"/>
                                 <TextBlock x:Name="ReviewDisk" Text="Measuring…" Style="{StaticResource Caption}"

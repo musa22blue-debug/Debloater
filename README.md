@@ -59,7 +59,7 @@ The banner looks like this:
   +--------------------------------------------------------------+
    OLD   v0.7.0          built 2026-12-02 14:11
           \
-           +-------------------------->  NEW   v0.9.2   GitHub main @ 4ee908d
+           +-------------------------->  NEW   v0.9.3   GitHub main @ 3c57883
   +--------------------------------------------------------------+
 ```
 
@@ -91,7 +91,7 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.9.2**, and **Settings → Build** shows the
+The title bar should read **v0.9.3**, and **Settings → Build** shows the
 version plus the executable's build time. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 

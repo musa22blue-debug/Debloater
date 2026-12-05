@@ -79,7 +79,6 @@
     <SolidColorBrush x:Key="Page.Debloat"      Color="#E0556B"/>
     <SolidColorBrush x:Key="Page.Startup"      Color="#67D3A6"/>
     <SolidColorBrush x:Key="Page.Settings"     Color="#B49BE8"/>
-    <SolidColorBrush x:Key="Page.Preview"      Color="#9EA9C4"/>
 
     <LinearGradientBrush x:Key="Glass.Fill" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#E61C181D" Offset="0"/>

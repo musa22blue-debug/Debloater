@@ -253,7 +253,6 @@ public static class ThemeService
         Set(resources, "Page.Debloat", Solid(Color.FromRgb(0xE0, 0x55, 0x6B)));
         Set(resources, "Page.Startup", Solid(Color.FromRgb(0x67, 0xD3, 0xA6)));
         Set(resources, "Page.Settings", Solid(Color.FromRgb(0xB4, 0x9B, 0xE8)));
-        Set(resources, "Page.Preview", Solid(Color.FromRgb(0x9E, 0xA9, 0xC4)));
         Set(resources, "Focus.Brush", Solid(p.AccentSoft));
     }
 

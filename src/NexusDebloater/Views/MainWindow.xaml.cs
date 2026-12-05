@@ -1759,7 +1759,7 @@ public partial class MainWindow : Window
         "Debloating" => "Page.Debloat",
         "Startup" => "Page.Startup",
         "Settings" => "Page.Settings",
-        _ => "Page.Preview"
+        _ => "Page.Home"
     };
 
     // ---------------------------------------------------------------- settings --
@@ -2363,7 +2363,16 @@ public partial class MainWindow : Window
             {
                 Title = title,
                 Hint = "Open this section",
-                Glyph = row.Icon,
+                Glyph = title switch
+                {
+                    "Home" => "\uE80F",
+                    "Review" => "\uE9D9",
+                    "Resources" => "\uE8F1",
+                    "Debloating" => "\uE74D",
+                    "Startup" => "\uE7C4",
+                    "Settings" => "\uE713",
+                    _ => row.Icon
+                },
                 Shortcut = title switch
                 {
                     "Home" => "Ctrl 1",
