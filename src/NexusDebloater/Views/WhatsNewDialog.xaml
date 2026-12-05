@@ -106,45 +106,16 @@
                                         <GradientStop Color="#F00C0C10" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="v0.9.3 · SLIM SHELL" Style="{StaticResource Eyebrow}"
-                                                   Foreground="{DynamicResource Gold.Brush}"/>
-                                        <TextBlock Text="Less chrome, same measurements."
-                                                   Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
-                                                   TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"/>
-                                        <TextBlock Text="A smaller shell, fewer labels, and nothing to download until Nexus is ready."
-                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
-                                                   MaxWidth="440" HorizontalAlignment="Left"/>
-                                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                            <Border CornerRadius="5" Padding="8,3" Margin="0,0,5,0" Background="#33F05445">
-                                                <TextBlock Text="SIGNAL" FontSize="7.5" FontWeight="Bold" Foreground="#FFC8BC"/>
-                                            </Border>
-                                            <Border CornerRadius="5" Padding="8,3" Margin="0,0,5,0" Background="#33E8C27D">
-                                                <TextBlock Text="PARAGON" FontSize="7.5" FontWeight="Bold" Foreground="#F6E1B9"/>
-                                            </Border>
-                                            <Border CornerRadius="5" Padding="8,3" Margin="0,0,5,0" Background="#334FE0B0">
-                                                <TextBlock Text="MINT" FontSize="7.5" FontWeight="Bold" Foreground="#C4F9E6"/>
-                                            </Border>
-                                            <Border CornerRadius="5" Padding="8,3" Margin="0,0,5,0" Background="#33A98BF5">
-                                                <TextBlock Text="VIOLET" FontSize="7.5" FontWeight="Bold" Foreground="#E3D6FF"/>
-                                            </Border>
-                                            <Border CornerRadius="5" Padding="8,3" Margin="0,0,5,0" Background="#336FB7F0">
-                                                <TextBlock Text="ICE" FontSize="7.5" FontWeight="Bold" Foreground="#D6EBFF"/>
-                                            </Border>
-                                            <Border CornerRadius="5" Padding="8,3" Background="#33D8D4CE">
-                                                <TextBlock Text="SELENITE" FontSize="7.5" FontWeight="Bold" Foreground="#F2EFEA"/>
-                                            </Border>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="09" FontFamily="Bahnschrift, Segoe UI"
-                                               FontSize="52" FontWeight="SemiBold" Foreground="#3BE8C27D"
-                                               VerticalAlignment="Center" Margin="22,0,4,0"/>
-                                </Grid>
+                                <StackPanel>
+                                    <TextBlock Text="v0.9.3 · SLIM SHELL" Style="{StaticResource Eyebrow}"
+                                               Foreground="{DynamicResource Gold.Brush}"/>
+                                    <TextBlock Text="Less chrome, same measurements."
+                                               Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
+                                               TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="A smaller shell, fewer labels, and nothing to download until Nexus is ready."
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
+                                               MaxWidth="520" HorizontalAlignment="Left"/>
+                                </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource ReleaseCard}" BorderBrush="{DynamicResource Accent.BorderSoft}">

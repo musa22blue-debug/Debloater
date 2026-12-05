@@ -2377,7 +2377,7 @@ public partial class MainWindow : Window
                     "Debloating" => "\uE74D",
                     "Startup" => "\uE7C4",
                     "Settings" => "\uE713",
-                    _ => row.Icon
+                    _ => string.Empty
                 },
                 Shortcut = title switch
                 {

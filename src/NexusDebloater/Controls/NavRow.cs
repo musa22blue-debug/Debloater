@@ -16,9 +16,6 @@ namespace NexusDebloater.Controls;
 /// </summary>
 public class NavRow : Button
 {
-    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
-        nameof(Icon), typeof(string), typeof(NavRow), new PropertyMetadata(string.Empty));
-
     public static readonly DependencyProperty BadgeProperty = DependencyProperty.Register(
         nameof(Badge), typeof(string), typeof(NavRow),
         new PropertyMetadata(string.Empty, (d, _) => ((NavRow)d).HasBadge = !string.IsNullOrEmpty(((NavRow)d).Badge)));
@@ -32,14 +29,9 @@ public class NavRow : Button
     public static readonly DependencyProperty AccentBrushProperty = DependencyProperty.Register(
         nameof(AccentBrush), typeof(Brush), typeof(NavRow), new PropertyMetadata(null));
 
-    /// <summary>Optional bespoke line icon. When present it replaces the glyph
-    /// so the six primary destinations render the Nexus icon set.</summary>
+    /// <summary>The bespoke stroke icon every destination draws in its own hue.</summary>
     public static readonly DependencyProperty IconGeometryProperty = DependencyProperty.Register(
-        nameof(IconGeometry), typeof(Geometry), typeof(NavRow),
-        new PropertyMetadata(null, (d, _) => ((NavRow)d).HasGeometry = ((NavRow)d).IconGeometry is not null));
-
-    public static readonly DependencyProperty HasGeometryProperty = DependencyProperty.Register(
-        nameof(HasGeometry), typeof(bool), typeof(NavRow), new PropertyMetadata(false));
+        nameof(IconGeometry), typeof(Geometry), typeof(NavRow), new PropertyMetadata(null));
 
     private Border? _bar;
     private Border? _activeEdge;
@@ -47,12 +39,6 @@ public class NavRow : Button
     private ScaleTransform? _iconScale;
 
     protected override AutomationPeer OnCreateAutomationPeer() => new NavRowAutomationPeer(this);
-
-    public string Icon
-    {
-        get => (string)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
 
     public string Badge
     {
@@ -84,12 +70,6 @@ public class NavRow : Button
     {
         get => (Geometry?)GetValue(IconGeometryProperty);
         set => SetValue(IconGeometryProperty, value);
-    }
-
-    public bool HasGeometry
-    {
-        get => (bool)GetValue(HasGeometryProperty);
-        private set => SetValue(HasGeometryProperty, value);
     }
 
     public NavRow()
