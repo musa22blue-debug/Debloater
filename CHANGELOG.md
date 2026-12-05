@@ -2,6 +2,18 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.9.3 — 5 December 2026
+
+Not published. The preview releases from 0.9.0–0.9.2 were withdrawn so nobody installs a build that is still changing; `main` is the only source until Nexus ships.
+
+### A smaller shell
+- The sidebar lists only the six screens that exist: **Home, Review, Resources, Debloating, Startup and Settings**. The eleven “read-only design preview” rows, their “DESIGN PREVIEWS” heading and the placeholder page behind them are gone.
+- Removed the LIVE chrome: the title-bar LIVE/PAUSED pill, the four per-card LIVE badges, the “LIVE SERIES” caption and the “LIVE PREVIEW” tag in Settings. The sampler is unchanged, so the numbers still update once a second.
+- Removed the remaining status decoration (“SYSTEM ONLINE”, “LOCAL TELEMETRY”, “LOCAL ONLY”, the sidebar READY dot and the four-line workspace header), so each screen leads with data instead of labels.
+
+### Publishing
+- `.github/workflows/release.yml` now builds the Windows package and keeps it as a workflow artifact on every push; a GitHub Release is created only from a manual run with **publish** checked. The in-app updater reports that nothing is published instead of offering a download.
+
 ## v0.9.2 — 5 December 2026
 
 - The release workflow no longer replaces the assets of an existing version: a pushed tag is immutable, so a correction always ships as a new version. The guard checks `gh release view` before publishing.

@@ -97,7 +97,7 @@ public static class UpdateService
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
-                    "No release has been published yet. Run Run-Nexus.cmd to pull and build the latest source.");
+                    "Nexus is not published yet, so there is nothing to install. Run-Nexus.cmd builds the latest source from main.");
             }
 
             if (!response.IsSuccessStatusCode)

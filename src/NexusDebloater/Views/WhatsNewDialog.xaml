@@ -79,7 +79,7 @@
                                 <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
                                 <Border CornerRadius="5" Padding="7,2" Margin="9,4,0,0" VerticalAlignment="Top"
                                         Background="#33E8C27D" BorderBrush="#66E8C27D" BorderThickness="1">
-                                    <TextBlock Text="UPDATER" FontSize="7.5" FontWeight="Bold"
+                                    <TextBlock Text="POLISHING" FontSize="7.5" FontWeight="Bold"
                                                Foreground="{DynamicResource Gold.Brush}"/>
                                 </Border>
                             </StackPanel>
@@ -112,12 +112,12 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="v0.9.2 · PRISM ENGINE" Style="{StaticResource Eyebrow}"
+                                        <TextBlock Text="v0.9.3 · SLIM SHELL" Style="{StaticResource Eyebrow}"
                                                    Foreground="{DynamicResource Gold.Brush}"/>
-                                        <TextBlock Text="The update you never had to chase."
+                                        <TextBlock Text="Less chrome, same measurements."
                                                    Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                    TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"/>
-                                        <TextBlock Text="Run-Nexus.cmd now pulls GitHub first and shows the old build in red next to the new one. Settings -> Updates checks the published release and installs it in one click. Everything from the Prism shell is included below."
+                                        <TextBlock Text="The sidebar now lists only the six screens that exist, and the LIVE badges that repeated on every card are gone. Nexus is not published yet: builds come from main while it is still being polished."
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                    MaxWidth="440" HorizontalAlignment="Left"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">

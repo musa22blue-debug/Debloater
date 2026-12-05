@@ -9,8 +9,9 @@
 #      irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Get-Nexus.ps1 | iex
 #
 #  It downloads the current source from GitHub into %USERPROFILE%\Nexus,
-#  builds it with the .NET 8 SDK when one is installed, and starts Nexus.
-#  Without the SDK it installs the published Windows build instead.
+#  builds it with the .NET 8 SDK and starts Nexus. Nothing is published while
+#  Nexus is being polished, so the SDK is required; without it the installer
+#  says so instead of installing an old build.
 # ===========================================================================
 
 [CmdletBinding()]
@@ -215,7 +216,17 @@ param(
             New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
             Write-Line '  [1/3] Looking up the latest published build...' 'Cyan'
-            $json = Read-Url $ReleaseApi
+            try {
+                $json = Read-Url $ReleaseApi
+            }
+            catch {
+                if ([string]$_.Exception.Message -match '404') {
+                    throw ('There is no published build to download yet - Nexus is still being polished. ' +
+                        'Install the .NET 8 SDK and run this again to build it from source: ' +
+                        'https://dotnet.microsoft.com/download/dotnet/8.0')
+                }
+                throw
+            }
             $release = $json | ConvertFrom-Json
 
             $asset = @($release.assets | Where-Object { $_.name -like '*.zip' }) | Select-Object -First 1
@@ -275,7 +286,7 @@ param(
 
         if ($usePrebuilt) {
             if (-not $Prebuilt) {
-                Write-Line '  The .NET 8 SDK was not found, so the published build is installed.' 'Yellow'
+                Write-Line '  The .NET 8 SDK was not found, so this checks for a published build.' 'Yellow'
                 Write-Line '  Install the SDK from https://dotnet.microsoft.com/download/dotnet/8.0 to build from source.' 'DarkGray'
             }
 

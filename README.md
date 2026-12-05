@@ -4,8 +4,8 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current release: **v0.9.2 — Prism + auto-update**. See [CHANGELOG.md](CHANGELOG.md)
-or the in-app **What's New** dialog for the release log.
+Current build: **v0.9.3 — slim shell**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
+or the in-app **What's New** dialog for the build log.
 
 ## Build
 
@@ -30,16 +30,12 @@ irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Get-Nexus.
 ```
 
 It downloads the current source into `%USERPROFILE%\Nexus`, builds it with the
-.NET 8 SDK and launches it. If the SDK is missing it installs the published
-Windows build instead (that build needs the .NET 8 **Desktop Runtime**; the
-installer tells you if it is missing).
+.NET 8 SDK and launches it. Nothing is published while Nexus is being polished,
+so the SDK is required: without it the installer says so instead of installing
+an old build.
 
-After that, launch whichever the installer chose:
-
-- built from source → `%USERPROFILE%\Nexus\Run-Nexus.cmd`, which updates itself
-  on every launch;
-- published build → `%USERPROFILE%\Nexus\NexusDebloater.exe`, and update from
-  **Settings → Updates** inside Nexus.
+After that, launch `%USERPROFILE%\Nexus\Run-Nexus.cmd` — it updates itself on
+every launch.
 
 If you already have the project folder, open PowerShell **in that folder**
 (`Shift` + right-click inside it → *Open PowerShell window here*) and run
@@ -76,14 +72,13 @@ overwrite them — the launcher reports that and builds what is on disk.
 
 ## Updates from inside the app
 
-**Settings → Updates** checks the repository's latest GitHub release and can
-download, install and restart into it in one click. When a newer release exists,
-a gold **UPDATE** chip appears in the title bar.
+**Settings → Updates** checks the repository's latest GitHub release. While
+Nexus is being polished nothing is published, so it reports that there is
+nothing to install and the app keeps running the build it has.
 
-The updater needs a published release to install. Pushing to `main` triggers
-`.github/workflows/release.yml`, which builds the Windows x64 package and
-publishes it as `v<version>` with a checksum. You can also install by hand from
-the [releases page](https://github.com/musa22blue-debug/Debloater/releases/latest).
+Pushing to `main` runs `.github/workflows/release.yml`, which builds the Windows
+x64 package and keeps it as a workflow artifact. A GitHub Release is created
+only by running that workflow by hand with **publish** checked.
 
 ## Manual update
 
@@ -111,9 +106,8 @@ If Git refuses the branch switch or the pull because of local changes, run
   restart. The whole shell reads those brushes dynamically.
 - Every primary destination owns a theme colour: Home follows the active palette,
   Review antique gold, Resources blue, Debloating rose, Startup mint and Settings
-  violet; the eleven read-only previews share a quiet slate identity. The colour
-  reaches the sidebar row, active bar, bespoke stroke icon, page header and the
-  breadcrumb.
+  violet. The colour reaches the sidebar row, active bar, bespoke stroke icon,
+  page header and the breadcrumb.
 - **Settings → Appearance** is a real studio: theme swatches, three glass
   finishes (Solid, Frosted, Liquid), three backdrops (Nebula, Ember, Bare),
   ambient glow and ambience motion. Glass changes the native window backdrop,
@@ -131,31 +125,26 @@ If Git refuses the branch switch or the pull because of local changes, run
   shown in Settings → Diagnostics.
 - The title bar and 252 px sidebar carry the **NEXUS / Prism Studio**
   identity, six bespoke stroke icons in the sidebar, a theme chip that opens the
-  appearance studio, the machine name, a
-  live readiness signal and the pinned score and identity cards. The brand mark
+  appearance studio, the machine name and the pinned score and identity cards. The brand mark
   is a crimson N, with dedicated 16–256 px icon frames for the taskbar, tray,
   splash and title bar.
 - **Ctrl+K** opens the command palette. It searches every section and action,
   supports arrow keys and Enter, and shows direct shortcuts. **Ctrl+1…6** jump to
   the main surfaces; **F5**, **Ctrl+R**, **Ctrl+E** and **Ctrl+F** remain
   available.
-- The eleven read-only concept pages are no longer blank placeholders. Each has
-  its own headline, intent, capability cards and illustrative canvas, grouped
-  under a visible **DESIGN PREVIEWS · READ ONLY** heading. They hand off to the
-  live Review, Resources, Settings, Startup or Debloating surfaces where useful.
 - **Startup** now opens with a four-part inventory summary and inline
   **MISSING TARGET** badges. **Debloating** has a real workspace layout with a
   safety rail explaining matching, inspection and report export; it remains a
   preview and never removes a package.
-- Review, Resources, Settings and the preview pages are created on first visit.
+- Review, Resources and Settings are created on first visit.
   Home stays eager because it is the live landing dashboard. Startup and
   Debloating retain compact rows through a background pause so a paused window
   cannot show a summary above an empty table; shimmer and sampling stop until
   the window is active again.
 - Motion is one system: a restrained spring on page transitions, a destination
   beam that sweeps the content edge, animated nav edges and icon scale, a small
-  card lift under the pointer, animated rings, a breathing live pill, a
-  depleting toast countdown, animated switches and a single reduced-motion gate.
+  card lift under the pointer, animated rings, a depleting toast countdown,
+  animated switches and a single reduced-motion gate.
   When Windows or the in-app preference asks for less motion, every decorative
   animation snaps or stops, and the ambient field freezes.
 - **Settings** owns the appearance studio (theme, glass, backdrop, ambience),
@@ -169,7 +158,6 @@ If Git refuses the branch switch or the pull because of local changes, run
 - `src/NexusDebloater/Views/MainWindow.xaml` — shell, navigation, Home dashboard and command palette
 - `src/NexusDebloater/Views/ReviewPage.xaml`, `ResourcesPage.xaml`, `SettingsPage.xaml` — lazy secondary surfaces
 - `src/NexusDebloater/Views/StartupPage.xaml` and `DebloatPage.xaml` — lazy inventory and catalogue-preview surfaces
-- `src/NexusDebloater/Views/PlaceholderPage.xaml` — shared read-only concept surface for the eleven design-preview sections
 - `src/NexusDebloater/Assets/Styles/FluentDark.xaml` — the shared theme dictionary (surface, card, glass, tile and identity brushes are DynamicResource keys rebuilt by the theme service)
 - `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines

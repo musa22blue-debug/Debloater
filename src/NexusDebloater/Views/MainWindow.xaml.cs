@@ -56,7 +56,6 @@ public partial class MainWindow : Window
     private ReviewPage? _reviewPage;
     private ResourcesPage? _resourcesPage;
     private SettingsPage? _settingsPage;
-    private PlaceholderPage? _otherPage;
     private int _score;
     private int _scoreShown;
     private DispatcherTimer? _scoreTimer;
@@ -225,7 +224,6 @@ public partial class MainWindow : Window
             _reviewPage = null;
             _resourcesPage = null;
             _settingsPage = null;
-            _otherPage = null;
             _specs = null;
             InstalledAppScanner.ClearCache();
             _sampler.Dispose();
@@ -376,7 +374,6 @@ public partial class MainWindow : Window
     {
         var active = ShouldSample;
         _sampler.Paused = !active;
-        UpdateLivePill(active);
         UpdateLazyPageActivity();
 
         if (active)
@@ -418,55 +415,6 @@ public partial class MainWindow : Window
         _startupPage?.SetActive(active && StartupHost.Visibility == Visibility.Visible);
         _debloatPage?.SetActive(active && DebloatHost.Visibility == Visibility.Visible);
         _resourcesPage?.SetActive(active && ResourcesHost.Visibility == Visibility.Visible);
-    }
-
-    private void UpdateLivePill(bool active)
-    {
-        if (LiveLabel is null || LiveDot is null || LivePill is null) return;
-
-        LiveLabel.Text = active ? "LIVE" : "PAUSED";
-        LiveLabel.Foreground = (Brush?)TryFindResource(active ? "Text.Secondary" : "Text.Muted") ?? Brushes.Gray;
-        LiveDot.Fill = (Brush?)TryFindResource(active ? "Green.Brush" : "Text.Muted") ?? Brushes.Gray;
-
-        LiveDot.BeginAnimation(OpacityProperty, null);
-        if (active && MotionPolicy.Enabled)
-        {
-            LiveDot.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.28, TimeSpan.FromMilliseconds(1100))
-            {
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever
-            });
-        }
-        else
-        {
-            LiveDot.Opacity = active ? 1 : 0.72;
-        }
-        LivePill.ToolTip = active
-            ? "Live readings refresh every second; monitoring pauses when Nexus is minimized or in the background"
-            : "Monitoring is paused while another window is active. Focus Nexus to resume; change this in Settings.";
-
-        UpdateVitalStates(active);
-    }
-
-    private void UpdateVitalStates(bool active)
-    {
-        if (CpuLiveLabel is null || GpuLiveLabel is null || MemLiveLabel is null || DiskLiveLabel is null) return;
-
-        ApplyVitalState(CpuLiveDot, CpuLiveLabel, active, true);
-        ApplyVitalState(GpuLiveDot, GpuLiveLabel, active, !double.IsNaN(_sampler.Latest.GpuUtilization));
-        ApplyVitalState(MemLiveDot, MemLiveLabel, active, true);
-        ApplyVitalState(DiskLiveDot, DiskLiveLabel, active, true);
-    }
-
-    private void ApplyVitalState(System.Windows.Shapes.Ellipse dot, TextBlock label, bool active, bool available)
-    {
-        var state = !active ? "PAUSED" : available ? "LIVE" : "NO DATA";
-        var brush = (Brush?)TryFindResource(!active || !available ? "Text.Muted" : "Green.Brush") ?? Brushes.Gray;
-
-        if (label.Text != state) label.Text = state;
-        label.Foreground = brush;
-        dot.Fill = brush;
-        dot.Opacity = !active || !available ? 0.72 : 1;
     }
 
     private void RestartLoadingMotion()
@@ -864,7 +812,6 @@ public partial class MainWindow : Window
         SessionUptime.Text = FormatUptime(TimeSpan.FromMilliseconds(Environment.TickCount64));
 
         UpdateChartReadout();
-        UpdateVitalStates(ShouldSample);
         QueueChartDraw();
     }
 
@@ -1397,7 +1344,6 @@ public partial class MainWindow : Window
         var isStartup = title == "Startup";
         var isResources = title == "Resources";
         var isSettings = title == "Settings";
-        var isOther = !isHome && !isReview && !isDebloat && !isStartup && !isResources && !isSettings;
 
         Page_Home.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
         ReviewHost.Visibility = isReview ? Visibility.Visible : Visibility.Collapsed;
@@ -1405,14 +1351,12 @@ public partial class MainWindow : Window
         SettingsHost.Visibility = isSettings ? Visibility.Visible : Visibility.Collapsed;
         StartupHost.Visibility = isStartup ? Visibility.Visible : Visibility.Collapsed;
         DebloatHost.Visibility = isDebloat ? Visibility.Visible : Visibility.Collapsed;
-        OtherHost.Visibility = isOther ? Visibility.Visible : Visibility.Collapsed;
 
         if (isReview) EnsureReviewPage();
         if (isResources) EnsureResourcesPage();
         if (isSettings) EnsureSettingsPage();
         if (isStartup) EnsureStartupPage();
         if (isDebloat) EnsureDebloatPage();
-        if (isOther) EnsureOtherPage(title, navButton);
 
         if (isReview) UpdateReviewPage();
         if (isSettings) ConfigureSettingsPage();
@@ -1429,8 +1373,7 @@ public partial class MainWindow : Window
             : isDebloat ? DebloatHost
             : isStartup ? StartupHost
             : isResources ? ResourcesHost
-            : isSettings ? SettingsHost
-            : OtherHost;
+            : SettingsHost;
 
         if (MotionPolicy.Enabled)
         {
@@ -1534,18 +1477,6 @@ public partial class MainWindow : Window
         _debloatPage.SetMotion(_reduceMotion);
         _debloatPage.ExportRequested += (_, _) => ExportReport_Click(this, new RoutedEventArgs());
         DebloatHost.Content = _debloatPage;
-    }
-
-    private void EnsureOtherPage(string title, Button? navButton)
-    {
-        if (_otherPage is null)
-        {
-            _otherPage = new PlaceholderPage();
-            _otherPage.NavigationRequested += target => ShowPage(target, FindNavButton(target));
-            OtherHost.Content = _otherPage;
-        }
-
-        _otherPage.Present(title, navButton is NavRow nav ? nav.Icon : "\uE713", Describe(title));
     }
 
     private void ConfigureSettingsPage()
@@ -1831,22 +1762,6 @@ public partial class MainWindow : Window
         _ => "Page.Preview"
     };
 
-    private static string Describe(string title) => title switch
-    {
-        "General" => "A single guided surface for the everyday Windows choices — plain-language labels, current state and a visible way back. Read-only in this release.",
-        "Services" => "Services sorted by what they do and what depends on them, with publisher, state and startup class visible before any change. Read-only in this release.",
-        "Networking" => "A measured view of latency, DNS and bufferbloat, paired with network changes that show their expected effect before applying. Read-only in this release.",
-        "Advanced" => "The higher-leverage controls, kept behind clear labels, power-plan context and a rollback point. Read-only in this release.",
-        "App Optimizer" => "Installed packages arranged by background behaviour and source, with a restore path for every suggested policy. Read-only in this release.",
-        "Game Profiles" => "Per-title profiles built around frame-time guardrails and reversible settings, with the detected library as the starting point. Read-only in this release.",
-        "BIOS" => "Firmware and memory-profile readiness in one checklist, separating what Windows can prove from what needs a reboot. Read-only in this release.",
-        "Storage Cleaner" => "A scoped scan of user temp and caches that shows a diff before anything is removed. Read-only in this release.",
-        "PowerShell Engine" => "Readable commands, a dry-run first pass and a timestamped local transcript for every automation step. Read-only in this release.",
-        "System Restore" => "Recovery planning that starts with a verified restore point and records what the snapshot covers. Read-only in this release.",
-        "Fixes" => "Symptom-to-cause repairs with dependency checks and a per-fix undo path. Read-only in this release.",
-        _ => "A preview of the next Nexus workspace. Read-only in this release; live measured data is available on Home, Review, Resources, Startup and Debloating."
-    };
-
     // ---------------------------------------------------------------- settings --
 
     private static string DataFolder => Path.Combine(
@@ -2077,7 +1992,7 @@ public partial class MainWindow : Window
         foreach (var page in new FrameworkElement[]
                  {
                      Page_Home, ReviewHost, ResourcesHost, SettingsHost,
-                     StartupHost, DebloatHost, OtherHost
+                     StartupHost, DebloatHost
                  })
         {
             page.BeginAnimation(OpacityProperty, null);

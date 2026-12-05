@@ -142,22 +142,15 @@
                 <!-- ============================ appearance ============================ -->
                 <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,0,0,12">
                     <StackPanel>
-                        <Grid>
-                            <StackPanel Orientation="Horizontal">
-                                <Border Style="{StaticResource IconTile.Accent}" Width="27" Height="27" CornerRadius="7">
-                                    <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}" FontSize="11"
-                                               Foreground="{DynamicResource Accent.Soft}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="APPEARANCE" Style="{StaticResource Eyebrow}"
-                                           Margin="9,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="5"
-                                    Padding="7,2" Background="#1D2A24" BorderBrush="#2F4A3E" BorderThickness="1">
-                                <TextBlock Text="LIVE PREVIEW" Style="{StaticResource Eyebrow}" FontSize="7.5"
-                                           Foreground="{DynamicResource Green.Brush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource IconTile.Accent}" Width="27" Height="27" CornerRadius="7">
+                                <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}" FontSize="11"
+                                           Foreground="{DynamicResource Accent.Soft}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                        </Grid>
+                            <TextBlock Text="APPEARANCE" Style="{StaticResource Eyebrow}"
+                                       Margin="9,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
 
                         <TextBlock Text="Theme" Style="{StaticResource SettingTitle}" Margin="0,16,0,0"/>
                         <TextBlock Text="Every surface, card, glow and chart shifts together. The six primary destinations keep their own hue."

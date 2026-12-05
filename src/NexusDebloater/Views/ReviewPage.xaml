@@ -95,9 +95,6 @@
                                 <TextBlock x:Name="ReviewServices" Text="Measuring…" Style="{StaticResource Caption}"
                                            Margin="0,3,0,0"/>
                             </StackPanel>
-                            <Button Grid.Column="2" Content="Services · preview" Style="{StaticResource GhostButton}"
-                                    Tag="Services" Click="OpenPage_Click" VerticalAlignment="Center"
-                                    ToolTip="Read-only design preview"/>
                         </Grid>
                     </Border>
 
@@ -119,9 +116,6 @@
                                 <TextBlock x:Name="ReviewDisk" Text="Measuring…" Style="{StaticResource Caption}"
                                            Margin="0,3,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <Button Grid.Column="2" Content="Storage · preview" Style="{StaticResource GhostButton}"
-                                    Tag="Storage Cleaner" Click="OpenPage_Click" VerticalAlignment="Center"
-                                    ToolTip="Read-only design preview"/>
                         </Grid>
                     </Border>
 
@@ -197,7 +191,7 @@
                 <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="18">
                     <StackPanel>
                         <TextBlock Text="QUICK LINKS" Style="{StaticResource Eyebrow}"/>
-                        <Button Content="Debloating preview" Style="{StaticResource GhostButton}"
+                        <Button Content="Debloating" Style="{StaticResource GhostButton}"
                                 Tag="Debloating" Click="OpenPage_Click" Margin="0,12,0,8"
                                 HorizontalContentAlignment="Left"/>
                         <Button Content="Startup inventory" Style="{StaticResource GhostButton}"
