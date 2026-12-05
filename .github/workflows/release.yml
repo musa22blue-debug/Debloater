@@ -60,13 +60,16 @@ jobs:
         run: |
           $tag = "v${{ steps.version.outputs.version }}"
           gh release view $tag --repo ${{ github.repository }} *> $null
-          if ($LASTEXITCODE -eq 0) {
+          $found = ($LASTEXITCODE -eq 0)
+          if ($found) {
             Write-Host "Release $tag already exists; leaving it untouched."
-            "exists=true" >> $env:GITHUB_OUTPUT
           } else {
             Write-Host "Release $tag does not exist yet."
-            "exists=false" >> $env:GITHUB_OUTPUT
           }
+          "exists=$($found.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          # The Actions pwsh wrapper exits with $LASTEXITCODE; a "not found"
+          # result from gh must not fail the job.
+          exit 0
 
       - name: Publish release
         if: steps.release.outputs.exists == 'false'
