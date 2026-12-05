@@ -256,19 +256,105 @@ function Get-RemoteVersion {
     return $null
 }
 
-function Invoke-ZipUpdate {
-    # A downloaded copy has no .git, so compare the published version first and
-    # skip the 5 MB source archive when it is already current.
-    $remote = Get-RemoteVersion
-    $local = Get-SourceVersion
-    if ($remote -and $local -and (Compare-AppVersion $remote $local) -le 0) {
-        $script:SourceWhere = 'GitHub main (already current)'
-        return 'current'
-    }
-
-    $stage = Join-Path $env:TEMP ('nexus-source-' + [Guid]::NewGuid().ToString('N'))
+function Get-RemoteStamp {
+    $url = 'https://api.github.com/repos/musa22blue-debug/Debloater/git/ref/heads/main'
 
     try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    }
+    catch {
+    }
+
+    try {
+        $json = (Invoke-WebRequest -UseBasicParsing -Uri $url `
+            -Headers @{ 'User-Agent' = 'NexusLauncher' } -TimeoutSec 25).Content
+        if ($json -match '"sha"\s*:\s*"([0-9a-f]{40})"') { return $Matches[1] }
+    }
+    catch {
+    }
+
+    return $null
+}
+
+# A renamed or deleted source file must not survive in a downloaded copy, or the
+# next build fails with duplicate types. bin\ and obj\ are left alone.
+function Remove-StaleSource([string]$SourceRoot, [string]$TargetRoot) {
+    if (-not (Test-Path -LiteralPath $SourceRoot) -or -not (Test-Path -LiteralPath $TargetRoot)) { return }
+
+    $extensions = @('.cs', '.xaml', '.csproj', '.manifest', '.resx')
+    $keep = @{}
+
+    Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Force | Where-Object {
+        $extensions -contains $_.Extension
+    } | ForEach-Object {
+        $keep[$_.FullName.Substring($SourceRoot.Length).TrimStart('\', '/')] = $true
+    }
+
+    Get-ChildItem -LiteralPath $TargetRoot -Recurse -File -Force | Where-Object {
+        $extensions -contains $_.Extension -and $_.FullName -notmatch '[\\/](bin|obj)[\\/]'
+    } | ForEach-Object {
+        $relative = $_.FullName.Substring($TargetRoot.Length).TrimStart('\', '/')
+        if (-not $keep.ContainsKey($relative)) {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+# Merges every file from one tree into another without nesting folders on a
+# second run, and without depending on robocopy.
+function Copy-Tree([string]$From, [string]$To) {
+    if (-not (Test-Path -LiteralPath $To)) { New-Item -ItemType Directory -Path $To -Force | Out-Null }
+
+    $trim = $From.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+    Get-ChildItem -LiteralPath $trim -Recurse -Force | ForEach-Object {
+        $relative = $_.FullName.Substring($trim.Length).TrimStart('\', '/')
+        $destination = [IO.Path]::Combine($To, $relative)
+
+        if ($_.PSIsContainer) {
+            if (-not (Test-Path -LiteralPath $destination)) {
+                New-Item -ItemType Directory -Path $destination -Force | Out-Null
+            }
+            return
+        }
+
+        $parent = Split-Path -Parent $destination
+        if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
+
+        Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
+    }
+}
+
+function Invoke-ZipUpdate {
+    # A downloaded copy has no .git. Compare the commit it was unpacked from, so
+    # a launcher-only fix is collected even when the app version did not change.
+    $stampFile = Join-Path $Root '.nexus-source'
+    $remoteStamp = Get-RemoteStamp
+
+    if ($remoteStamp -and (Test-Path -LiteralPath $stampFile)) {
+        $localStamp = ([string](Get-Content -LiteralPath $stampFile -Raw)).Trim()
+        if ($localStamp -eq $remoteStamp) {
+            $short = $remoteStamp.Substring(0, [Math]::Min(7, $remoteStamp.Length))
+            $script:SourceWhere = 'GitHub main @ ' + $short + ' (already current)'
+            return 'current'
+        }
+    }
+
+    # Commit API unavailable? Fall back to the published version.
+    if (-not $remoteStamp) {
+        $remote = Get-RemoteVersion
+        $localVersion = Get-SourceVersion
+        if ($remote -and $localVersion -and (Compare-AppVersion $remote $localVersion) -le 0) {
+            $script:SourceWhere = 'GitHub main (already current)'
+            return 'current'
+        }
+    }
+
+    $stage = $null
+
+    try {
+        $stage = Join-Path ([IO.Path]::GetTempPath()) ('nexus-source-' + [Guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
         $zip = Join-Path $stage 'main.zip'
 
@@ -294,15 +380,23 @@ function Invoke-ZipUpdate {
             $to = Join-Path $Root $folder
             if (-not (Test-Path -LiteralPath $to)) { New-Item -ItemType Directory -Path $to -Force | Out-Null }
 
-            & robocopy $from $to /E /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) {
+            try {
+                Copy-Tree $from $to
+            }
+            catch {
                 if ($folder -eq 'tools') {
-                    Write-Warn 'Could not refresh tools\ while it is running; the front-end source is updated.'
+                    Write-Warn 'Could not refresh tools\ while it is running; the program source is updated.'
                 }
                 else {
-                    throw ('Could not copy ' + $folder + ' into the project.')
+                    throw
                 }
             }
+        }
+
+        Remove-StaleSource ([IO.Path]::Combine($source, 'src')) ([IO.Path]::Combine($Root, 'src'))
+
+        if ($remoteStamp) {
+            Set-Content -LiteralPath $stampFile -Value $remoteStamp -Encoding ascii
         }
 
         $script:SourceWhere = 'GitHub main (downloaded archive)'
@@ -313,7 +407,7 @@ function Invoke-ZipUpdate {
         return 'offline'
     }
     finally {
-        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+        if ($stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
 

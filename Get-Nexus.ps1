@@ -98,6 +98,62 @@ function Copy-Tree([string]$From, [string]$To) {
     }
 }
 
+function Test-DotnetSdk {
+    $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
+    if (-not $dotnet) { return $false }
+
+    # dotnet.exe exists on runtime-only machines too, so ask it for SDKs.
+    try {
+        $sdks = @(& dotnet --list-sdks 2>$null)
+        foreach ($line in $sdks) {
+            if ($line -match '^(\d+)\.' -and [int]$Matches[1] -ge 8) { return $true }
+        }
+    }
+    catch {
+    }
+
+    return $false
+}
+
+function Get-RemoteStamp {
+    $url = 'https://api.github.com/repos/musa22blue-debug/Debloater/git/ref/heads/main'
+
+    try {
+        Enable-Tls12
+        $json = (Invoke-WebRequest -UseBasicParsing -Uri $url `
+            -Headers @{ 'User-Agent' = 'NexusInstaller' } -TimeoutSec 25).Content
+        if ($json -match '"sha"\s*:\s*"([0-9a-f]{40})"') { return $Matches[1] }
+    }
+    catch {
+    }
+
+    return $null
+}
+
+# A renamed or deleted source file must not survive in a downloaded copy, or the
+# next build fails with duplicate types. bin\ and obj\ are left alone.
+function Remove-StaleSource([string]$SourceRoot, [string]$TargetRoot) {
+    if (-not (Test-Path -LiteralPath $SourceRoot) -or -not (Test-Path -LiteralPath $TargetRoot)) { return }
+
+    $extensions = @('.cs', '.xaml', '.csproj', '.manifest', '.resx')
+    $keep = @{}
+
+    Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Force | Where-Object {
+        $extensions -contains $_.Extension
+    } | ForEach-Object {
+        $keep[$_.FullName.Substring($SourceRoot.Length).TrimStart('\', '/')] = $true
+    }
+
+    Get-ChildItem -LiteralPath $TargetRoot -Recurse -File -Force | Where-Object {
+        $extensions -contains $_.Extension -and $_.FullName -notmatch '[\\/](bin|obj)[\\/]'
+    } | ForEach-Object {
+        $relative = $_.FullName.Substring($TargetRoot.Length).TrimStart('\', '/')
+        if (-not $keep.ContainsKey($relative)) {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 function Install-Source([string]$Target) {
     $stage = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'nexus-source-' + [Guid]::NewGuid().ToString('N'))
 
@@ -117,6 +173,14 @@ function Install-Source([string]$Target) {
 
         Write-Line ('  [3/3] Installing into ' + $Target) 'Cyan'
         Copy-Tree $inner[0].FullName $Target
+        Remove-StaleSource ([IO.Path]::Combine($inner[0].FullName, 'src')) ([IO.Path]::Combine($Target, 'src'))
+
+        # Remember which commit was unpacked so the launcher does not fetch the
+        # same archive again on its first run.
+        $stamp = Get-RemoteStamp
+        if ($stamp) {
+            Set-Content -LiteralPath ([IO.Path]::Combine($Target, '.nexus-source')) -Value $stamp -Encoding ascii
+        }
     }
     finally {
         Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -156,11 +220,15 @@ function Install-Prebuilt([string]$Target) {
 try {
     Write-Head
 
+    if (-not $NoLaunch -and (Get-Process -Name 'NexusDebloater' -ErrorAction SilentlyContinue)) {
+        Write-Line '  Nexus is open. Close the Nexus window, then run this again.' 'Yellow'
+        return
+    }
+
     $target = Resolve-InstallPath $InstallPath
     Write-Line ('  Folder: ' + $target) 'DarkGray'
 
-    $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
-    $usePrebuilt = $Prebuilt -or (-not $dotnet)
+    $usePrebuilt = $Prebuilt -or (-not (Test-DotnetSdk))
 
     if ($usePrebuilt) {
         if (-not $Prebuilt) {
@@ -203,8 +271,14 @@ try {
     }
 
     Write-Host ''
-    Write-Line ('  Next time just run: ' + [IO.Path]::Combine($target, 'Run-Nexus.cmd')) 'DarkGray'
-    Write-Line '  That launcher pulls the newest version, rebuilds it and starts it.' 'DarkGray'
+    if ($usePrebuilt) {
+        Write-Line ('  Next time open: ' + [IO.Path]::Combine($target, 'NexusDebloater.exe')) 'DarkGray'
+        Write-Line '  Updates live in Settings -> Updates inside Nexus.' 'DarkGray'
+    }
+    else {
+        Write-Line ('  Next time just run: ' + [IO.Path]::Combine($target, 'Run-Nexus.cmd')) 'DarkGray'
+        Write-Line '  That launcher pulls the newest version, rebuilds it and starts it.' 'DarkGray'
+    }
     Write-Host ''
 }
 catch {
