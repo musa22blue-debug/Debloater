@@ -562,9 +562,6 @@ public partial class MainWindow : Window
         ScoreLastScan.Text = $"{specs.ScannedAt:HH:mm}";
         ScoreLastScan.ToolTip = null;
 
-        SetBadge("App Optimizer", specs.InstalledAppCount >= 0 ? specs.InstalledAppCount.ToString("N0") : "n/a");
-        SetBadge("Services", specs.RunningServiceCount >= 0 ? specs.RunningServiceCount.ToString("N0") : "n/a");
-
         if (_catalogueCount < 0)
         {
             try
