@@ -1,7 +1,7 @@
 <Window x:Class="NexusDebloater.Views.WhatsNewDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="What's New" Width="700" Height="690"
+        Title="What's New" Width="700" Height="600"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
@@ -117,7 +117,7 @@
                                         <TextBlock Text="Less chrome, same measurements."
                                                    Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                    TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"/>
-                                        <TextBlock Text="The sidebar now lists only the six screens that exist, and the LIVE badges that repeated on every card are gone. Nexus is not published yet: builds come from main while it is still being polished."
+                                        <TextBlock Text="A smaller shell, fewer labels, and nothing to download until Nexus is ready."
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                    MaxWidth="440" HorizontalAlignment="Left"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
@@ -160,145 +160,29 @@
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Updates that actually arrive" Style="{StaticResource H2}" FontSize="13.5"/>
+                                        <TextBlock Text="What changed in this build" Style="{StaticResource H2}" FontSize="13.5"/>
                                         <StackPanel Margin="0,10,0,0">
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Run-Nexus.cmd now fetches GitHub main first, prints the build you had in red and the build you are getting in green, then rebuilds. A failed build never falls through to an old exe.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The sidebar lists only the six screens that exist — Home, Review, Resources, Debloating, Startup and Settings — and the score and profile cards sit directly beneath them instead of floating at the bottom of the rail.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Settings -> Updates checks the published release, downloads the Windows package, replaces this build and reopens Nexus. A gold UPDATE chip appears in the title bar when something newer exists.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The read-only preview pages, the LIVE pill, the per-card LIVE badges and the status chips are gone. The sampler is untouched, so every reading still updates once a second.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Settings -> Build reports the running version and the executable's build time, so a stale binary can never pretend to be current again.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  No build is published while Nexus is being polished. Settings -> Updates says “not published yet”, and nothing is offered for download.
                                             </TextBlock>
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <Border Style="{StaticResource ReleaseCard}" BorderBrush="{DynamicResource Accent.BorderSoft}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                            Background="#2B1B1D" BorderBrush="{DynamicResource Accent.Border}" BorderThickness="1">
-                                        <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}" FontSize="12"
-                                                   Foreground="{DynamicResource Accent.Soft}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Themes that reach the whole shell" Style="{StaticResource H2}" FontSize="13.5"/>
-                                        <StackPanel Margin="0,10,0,0">
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Accent.Soft}">—</Run>  Six complete palettes rebuild the accent, gold, card film, sidebar, hero and chart brushes live: Signal Red, Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Accent.Soft}">—</Run>  Each primary destination owns a hue in the sidebar and page header; the eleven read-only previews share a quiet slate identity. The six sidebar glyphs are now a bespoke stroke icon set drawn in the section colour.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Accent.Soft}">—</Run>  Theme, glass and backdrop are also command-palette actions, and the title-bar chip opens the appearance studio from anywhere.
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border Style="{StaticResource ReleaseCard}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                            Background="#17242E" BorderBrush="#2E4557" BorderThickness="1">
-                                        <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="12"
-                                                   Foreground="{DynamicResource Blue.Brush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Liquid glass, on your terms" Style="{StaticResource H2}" FontSize="13.5"/>
-                                        <StackPanel Margin="0,10,0,0">
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Blue.Brush}">—</Run>  Solid, Frosted and Liquid finishes change the native window backdrop, card film, sidebar alpha and title bar together — no restart, no fake screenshot.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Blue.Brush}">—</Run>  A layered ambience field drifts behind the workspace in three cached radial blooms. Turn the glow off, or keep it still, without losing the depth.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Blue.Brush}">—</Run>  Backdrops switch between the graphite nebula, hot ember metal and a bare surface that lets the palette carry the room.
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border Style="{StaticResource ReleaseCard}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                            Background="#20222B" BorderBrush="#3B3F4D" BorderThickness="1">
-                                        <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="12"
-                                                   Foreground="{DynamicResource Violet.Brush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Small details, loudly felt" Style="{StaticResource H2}" FontSize="13.5"/>
-                                        <StackPanel Margin="0,10,0,0">
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Violet.Brush}">—</Run>  A new boot screen: ember glass, counter-rotating orbit rings, a travelling scan line, a sweeping rail highlight and real step labels.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Violet.Brush}">—</Run>  Navigation now animates its own accent bar, icon scale and edge light. A destination-coloured beam sweeps the content edge on every jump.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Violet.Brush}">—</Run>  Toasts carry a depleting countdown rail; switches glide; the live pill breathes; scrolled lists ease; scrollbars answer the pointer.
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border Style="{StaticResource ReleaseCard}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                            Background="#152820" BorderBrush="#2F4A3E" BorderThickness="1">
-                                        <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="12"
-                                                   Foreground="{DynamicResource Green.Brush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Charts that read like instruments" Style="{StaticResource H2}" FontSize="13.5"/>
-                                        <StackPanel Margin="0,10,0,0">
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Green.Brush}">—</Run>  The load monitor now draws a Catmull-Rom smoothed series and matching area fill, with a dashed average guide and a hover crosshair that reports value and age.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Green.Brush}">—</Run>  Each vital card gained a live sparkline for CPU, GPU, memory and the system drive, fed by the same one-second sampler.
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Green.Brush}">—</Run>  Geometry is frozen after each pass, the redraw cost is measured and shown in Settings, and unavailable counters still render NO DATA instead of a plausible line.
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <TextBlock Text="Full history is in CHANGELOG.md. Unavailable readings remain n/a — never a plausible guess."
+                            <TextBlock Text="Older builds are listed in CHANGELOG.md. Unavailable readings remain n/a — never a plausible guess."
                                        Style="{StaticResource Micro}" Margin="2,4,0,8" TextWrapping="Wrap"/>
                         </StackPanel>
                     </ScrollViewer>
 
                     <Grid Grid.Row="2" Margin="24,12,24,20">
-                        <TextBlock Text="Nexus Tweaking Utility · local release log"
+                        <TextBlock Text="Nexus Tweaking Utility · notes for this build"
                                    Style="{StaticResource Micro}" VerticalAlignment="Center"/>
                         <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
                                 HorizontalAlignment="Right" Click="Close_Click"/>

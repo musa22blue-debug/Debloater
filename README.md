@@ -124,8 +124,9 @@ If Git refuses the branch switch or the pull because of local changes, run
   its age. Geometry is frozen after each pass and the measured redraw cost is
   shown in Settings → Diagnostics.
 - The title bar and 252 px sidebar carry the **NEXUS / Prism Studio**
-  identity, six bespoke stroke icons in the sidebar, a theme chip that opens the
-  appearance studio, the machine name and the pinned score and identity cards. The brand mark
+  identity, six bespoke stroke icons, a theme chip that opens the appearance
+  studio, the machine name and the score and profile cards, which sit directly
+  under the links so a short list never floats above an empty rail. The brand mark
   is a crimson N, with dedicated 16–256 px icon frames for the taskbar, tray,
   splash and title bar.
 - **Ctrl+K** opens the command palette. It searches every section and action,
