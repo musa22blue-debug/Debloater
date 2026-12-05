@@ -210,6 +210,7 @@ public partial class MainWindow : Window
 
         Loaded += OnLoaded;
         SizeChanged += (_, _) => QueueChartDraw();
+        ChartPlot.SizeChanged += (_, _) => QueueChartDraw();
         Closed += (_, _) =>
         {
             ThemeService.Changed -= OnThemeChanged;
@@ -433,7 +434,8 @@ public partial class MainWindow : Window
             _diskHistory[i] = double.NaN;
         }
 
-        UpdateChartWindowLabel();
+        UpdateChartReadout();
+        ChartValue.Text = "—";
         QueueChartDraw();
     }
 
@@ -518,7 +520,7 @@ public partial class MainWindow : Window
         finally
         {
             _scanning = false;
-            HealthStateText.Text = _specs is null ? "unavailable" : "heuristic";
+            HealthStateText.Text = _specs is null ? "unavailable" : string.Empty;
             SetRescanBusy(false);
         }
     }
@@ -654,7 +656,6 @@ public partial class MainWindow : Window
         _score = score;
         _grade = Grade(score);
         AnimateScore(score);
-        AnimateValue(ScoreBar, score);
         ScoreRing.Animate = MotionPolicy.Enabled && ShouldSample;
         ScoreRing.Value = score;
         ScoreGrade.Text = Grade(score);
@@ -743,55 +744,62 @@ public partial class MainWindow : Window
         MemRing.Animate = animateRing;
         DiskRing.Animate = animateRing;
 
-        UpdateGauge(CpuRing, CpuText, CpuSub, _metrics.CpuLoad, "CPU usage");
-        if (!double.IsNaN(_metrics.CpuLoad)) CpuText.Text = $"{_metrics.CpuLoad:F0}%";
-        PushCpu(_metrics.CpuLoad);
+        if (double.IsNaN(_metrics.CpuLoad))
+        {
+            CpuRing.Value = 0;
+            CpuText.Text = "n/a";
+            CpuSub.Text = "unavailable";
+        }
+        else
+        {
+            CpuRing.Value = _metrics.CpuLoad;
+            CpuText.Text = $"{_metrics.CpuLoad:F0}%";
+            CpuSub.Text = double.IsNaN(hardware.CpuTempC)
+                ? string.Empty
+                : $"{hardware.CpuTempC:F0}°C";
+        }
 
-        CpuSub.Text = double.IsNaN(_metrics.CpuLoad)
-            ? "CPU readings unavailable"
-            : double.IsNaN(hardware.CpuTempC)
-                ? "CPU usage"
-                : $"CPU usage · {hardware.CpuTempC:F0}°C";
+        PushCpu(_metrics.CpuLoad);
 
         if (double.IsNaN(hardware.GpuUtilization))
         {
             GpuRing.Value = 0;
             GpuText.Text = "n/a";
-            GpuSub.Text = "GPU readings unavailable";
+            GpuSub.Text = "unavailable";
         }
         else
         {
             GpuRing.Value = hardware.GpuUtilization;
             GpuText.Text = $"{hardware.GpuUtilization:F0}%";
             GpuSub.Text = double.IsNaN(hardware.GpuTempC)
-                ? "GPU utilization"
-                : $"GPU usage · {hardware.GpuTempC:F0}°C";
+                ? string.Empty
+                : $"{hardware.GpuTempC:F0}°C";
         }
 
         if (double.IsNaN(_metrics.RamUsedPercent))
         {
             MemRing.Value = 0;
             MemText.Text = "n/a";
-            MemSub.Text = "Memory info unavailable";
+            MemSub.Text = "unavailable";
         }
         else
         {
             MemRing.Value = _metrics.RamUsedPercent;
-            MemText.Text = $"{ToGb(_metrics.RamUsedBytes):F1}GB";
-            MemSub.Text = $"{ToGb(_metrics.RamUsedBytes):F1} / {ToGb(_metrics.RamTotalBytes):F1} GB";
+            MemText.Text = $"{ToGb(_metrics.RamUsedBytes):F1} GB";
+            MemSub.Text = $"of {ToGb(_metrics.RamTotalBytes):F1} GB RAM";
         }
 
         if (double.IsNaN(_metrics.DiskUsedPercent))
         {
             DiskRing.Value = 0;
             DiskText.Text = "n/a";
-            DiskSub.Text = "Drive info unavailable";
+            DiskSub.Text = "unavailable";
         }
         else
         {
             DiskRing.Value = _metrics.DiskUsedPercent;
             DiskText.Text = $"{ToGb((ulong)_metrics.DiskUsedBytes):F0} GB";
-            DiskSub.Text = $"{ToGb((ulong)_metrics.DiskUsedBytes):F0} / {ToGb((ulong)_metrics.DiskTotalBytes):F0} GB used";
+            DiskSub.Text = $"of {ToGb((ulong)_metrics.DiskTotalBytes):F0} GB total";
         }
 
         PushGpu(hardware.GpuUtilization);
@@ -817,21 +825,6 @@ public partial class MainWindow : Window
         if (span.Days > 0) return $"{span.Days}d {span.Hours}h {span.Minutes}m";
         if (span.Hours > 0) return $"{span.Hours}h {span.Minutes}m";
         return $"{span.Minutes}m";
-    }
-
-    private static void UpdateGauge(RingGauge ring, TextBlock value, TextBlock caption, double reading, string captionText)
-    {
-        if (double.IsNaN(reading))
-        {
-            ring.Value = 0;
-            value.Text = "n/a";
-            caption.Text = "unavailable";
-            return;
-        }
-
-        ring.Value = reading;
-        value.Text = $"{reading:F0}%";
-        caption.Text = captionText;
     }
 
     private static double ToGb(ulong bytes) => bytes / 1024d / 1024d / 1024d;
@@ -868,24 +861,6 @@ public partial class MainWindow : Window
         return copy;
     }
 
-    private void UpdateChartWindowLabel()
-    {
-        if (ChartWindowLabel is null) return;
-
-        var summary = SummariseChart();
-        if (summary.Count == 0 && SelectedReadingUnavailable)
-        {
-            ChartWindowLabel.Text = _showGpu
-                ? "NO DATA · GPU COUNTER UNAVAILABLE"
-                : "NO DATA · CPU READING UNAVAILABLE";
-            return;
-        }
-
-        ChartWindowLabel.Text = summary.Count >= HistoryLength
-            ? "60 SECOND WINDOW"
-            : $"COLLECTING · {summary.Count} / {HistoryLength} s";
-    }
-
     private bool SelectedReadingUnavailable => _showGpu
         ? double.IsNaN(_sampler.Latest.GpuUtilization)
         : double.IsNaN(_metrics.CpuLoad);
@@ -896,14 +871,14 @@ public partial class MainWindow : Window
 
         if (SelectedReadingUnavailable)
         {
-            ChartEmptyTitle.Text = "NO DATA";
+            ChartEmptyTitle.Text = "No data";
             ChartEmptyBody.Text = _showGpu
                 ? "The GPU performance counter is unavailable on this PC."
                 : "The CPU reading is unavailable right now.";
             return;
         }
 
-        ChartEmptyTitle.Text = "WARMING UP";
+        ChartEmptyTitle.Text = "Warming up";
         ChartEmptyBody.Text = "The 60-second window fills from live samples.";
     }
 
@@ -947,7 +922,6 @@ public partial class MainWindow : Window
                 ? $"{reading:F0}% · {temp:F0}°C"
                 : $"{reading:F0}%";
 
-        UpdateChartWindowLabel();
         UpdateChartStats();
         UpdateChartEmptyState();
     }
@@ -1964,7 +1938,6 @@ public partial class MainWindow : Window
         {
             _scoreShown = 0;
             ScoreValue.Text = "—";
-            SetBarValue(ScoreBar, 0);
             foreach (var bar in new[] { HealthFreeBar, HealthStartupBar, HealthServicesBar, HealthAppsBar })
                 SetBarValue(bar, 0);
         }

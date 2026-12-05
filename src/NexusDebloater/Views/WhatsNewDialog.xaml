@@ -140,6 +140,9 @@
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The read-only preview pages, the LIVE pill, the per-card LIVE badges and the status chips are gone. The sampler is untouched, so every reading still updates once a second.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Home follows the same rule: one label per card instead of an icon tile plus an eyebrow, the duplicate score bar and the repeated honesty notes are gone, and the load monitor fills its column with a single aligned time axis.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  No build is published while Nexus is being polished. Settings -> Updates says “not published yet”, and nothing is offered for download.
                                             </TextBlock>
                                         </StackPanel>
