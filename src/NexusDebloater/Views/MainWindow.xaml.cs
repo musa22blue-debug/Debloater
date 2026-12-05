@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,6 +22,7 @@ using NexusDebloater.Services.Licensing;
 using NexusDebloater.Services.Planning;
 using NexusDebloater.Services.Reporting;
 using NexusDebloater.Services.Theming;
+using NexusDebloater.Services.Updates;
 
 namespace NexusDebloater.Views;
 
@@ -74,6 +76,8 @@ public partial class MainWindow : Window
     private const double AmbientOpacity = 0.54;
     private double _lastChartMs;
     private int _chartDraws;
+    private bool _checkingUpdate;
+    private UpdateCheck? _update;
 
     public MainWindow()
     {
@@ -81,7 +85,7 @@ public partial class MainWindow : Window
 
         CacheNavRows();
         ApplyPreferences();
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0");
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0");
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -258,6 +262,7 @@ public partial class MainWindow : Window
 
         ApplyCachedProfile();
         AnnounceUpdate();
+        _ = CheckForUpdatesAsync(silent: true);
 
         IsVisibleChanged += (_, _) => UpdateSamplingState();
         StateChanged += (_, _) => UpdateSamplingState();
@@ -354,7 +359,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -1295,6 +1300,9 @@ public partial class MainWindow : Window
     private void UserCard_Click(object sender, RoutedEventArgs e) =>
         ShowPage("Settings", FindNavButton("Settings"));
 
+    private void UpdateChip_Click(object sender, MouseButtonEventArgs e) =>
+        ShowPage("Settings", FindNavButton("Settings"));
+
     private void CopySession_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1480,6 +1488,18 @@ public partial class MainWindow : Window
         };
         _settingsPage.AmbientGlowChanged += SetAmbientGlow;
         _settingsPage.AmbientMotionChanged += SetAmbientMotion;
+        _settingsPage.CheckUpdatesRequested += () => _ = CheckForUpdatesAsync(silent: false);
+        _settingsPage.InstallUpdateRequested += () => _ = InstallUpdateAsync();
+        if (_update is null)
+        {
+            _settingsPage.SetUpdateStatus(
+                $"You are running v{UpdateService.CurrentText}. Not checked yet.", false, false);
+        }
+        else
+        {
+            ApplyUpdateResult(_update, announce: false);
+        }
+
         SettingsHost.Content = _settingsPage;
     }
 
@@ -1515,14 +1535,14 @@ public partial class MainWindow : Window
     private void ConfigureSettingsPage()
     {
         if (_settingsPage is null) return;
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
         var chartReadout = FrameBudget();
         _settingsPage.Configure(
             _pauseWhenInactive,
             _reduceMotion,
             _rememberPage,
             _showGpu,
-            $"v{version} · Windows {Environment.OSVersion.Version}",
+            $"v{version} · built {BuildTimestamp()} · Windows {Environment.OSVersion.Version}",
             $"{Environment.MachineName} · {Environment.UserName}",
             IsElevated() ? "Administrator / elevated" : "Standard user / not elevated",
             DataFolder,
@@ -1534,6 +1554,25 @@ public partial class MainWindow : Window
             chartReadout);
 
         _settingsPage.SetFrameBudget(chartReadout);
+    }
+
+    /// <summary>
+    /// Write time of the running executable. It is the fastest way for the user to
+    /// tell a fresh build from a stale one that Windows launched instead.
+    /// </summary>
+    private static string BuildTimestamp()
+    {
+        try
+        {
+            var path = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                return File.GetLastWriteTime(path).ToString("dd MMM yyyy HH:mm");
+        }
+        catch
+        {
+        }
+
+        return "unknown";
     }
 
     private string FrameBudget()
@@ -2067,7 +2106,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
+            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
             var lines = new[]
             {
                 $"Nexus Tweaking Utility v{version}",
@@ -2133,6 +2172,122 @@ public partial class MainWindow : Window
         // Linear on purpose: the rail is a clock, not an ornament.
         ToastCountdownScale.BeginAnimation(ScaleTransform.ScaleXProperty,
             new DoubleAnimation(1, 0, TimeSpan.FromSeconds(2.8)));
+    }
+
+    // ------------------------------------------------------------------ updates --
+
+    private void SetUpdateChip(bool visible, string text)
+    {
+        UpdateChip.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        UpdateChipText.Text = text;
+    }
+
+    private static string FirstLine(string text, int limit = 220)
+    {
+        foreach (var line in text.Split('\n'))
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length == 0) continue;
+            return trimmed.Length <= limit ? trimmed : trimmed[..limit] + "...";
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>Paints one update result into the title bar and the Settings card.</summary>
+    private void ApplyUpdateResult(UpdateCheck check, bool announce)
+    {
+        _update = check;
+
+        if (check.Error is not null)
+        {
+            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, false);
+            _settingsPage?.SetUpdateNote(check.Error);
+            SetUpdateChip(false, "UPDATE");
+            if (announce) ShowToast(check.Error, true);
+            return;
+        }
+
+        if (check.HasUpdate)
+        {
+            _settingsPage?.SetUpdateStatus(
+                $"{check.Tag} is available · you are running v{UpdateService.CurrentText}", true, false);
+            _settingsPage?.SetUpdateNote(string.IsNullOrWhiteSpace(check.Notes)
+                ? "Click Install update to download the new build and restart into it."
+                : FirstLine(check.Notes!));
+            SetUpdateChip(true, check.Tag ?? "UPDATE");
+            if (announce) ShowToast($"{check.Tag} is on GitHub - Settings > Updates to install");
+            return;
+        }
+
+        _settingsPage?.SetUpdateStatus(
+            $"v{UpdateService.CurrentText} is the latest published build.", false, false);
+        _settingsPage?.SetUpdateNote("You are up to date. Nexus checks again on the next launch.");
+        SetUpdateChip(false, "UPDATE");
+    }
+
+    private async Task CheckForUpdatesAsync(bool silent)
+    {
+        if (_checkingUpdate) return;
+        _checkingUpdate = true;
+
+        try
+        {
+            _settingsPage?.SetUpdateStatus(
+                $"Checking GitHub for the newest release (you are on v{UpdateService.CurrentText})...", false, true);
+
+            ApplyUpdateResult(await UpdateService.CheckAsync(), !silent);
+        }
+        catch (Exception ex)
+        {
+            _settingsPage?.SetUpdateNote("Update check failed: " + ex.Message);
+            if (!silent) ShowToast("Update check failed", true);
+        }
+        finally
+        {
+            _checkingUpdate = false;
+        }
+    }
+
+    private async Task InstallUpdateAsync()
+    {
+        var check = _update;
+        if (check is null || !check.CanInstall)
+        {
+            ShowToast("No downloadable update is available", true);
+            return;
+        }
+
+        try
+        {
+            _settingsPage?.SetUpdateStatus($"Downloading {check.Tag}...", false, true);
+            var progress = new Progress<double>(value =>
+                _settingsPage?.SetUpdateNote($"Downloading... {value * 100:0}%"));
+
+            var zip = await UpdateService.DownloadAsync(check, progress);
+
+            _settingsPage?.SetUpdateNote("Unpacking the new build...");
+            var staged = UpdateService.Stage(zip, check);
+
+            if (!UpdateService.TryStartApplier(staged, out var reason))
+            {
+                _settingsPage?.SetUpdateStatus($"Could not install {check.Tag}.", true, false);
+                _settingsPage?.SetUpdateNote(reason + " Run Run-Nexus.cmd from the repository instead.");
+                ShowToast("Update could not be applied", true);
+                return;
+            }
+
+            _settingsPage?.SetUpdateStatus("Update ready - restarting...", false, true);
+            ShowToast("Nexus is restarting into the new build");
+            await Task.Delay(900);
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            _settingsPage?.SetUpdateStatus("Update failed.", true, false);
+            _settingsPage?.SetUpdateNote(ex.Message);
+            ShowToast("Update failed: " + ex.Message, true);
+        }
     }
 
     private void ShowToast(string message, bool error = false)

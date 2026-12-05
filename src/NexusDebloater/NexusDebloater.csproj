@@ -8,7 +8,10 @@
     <RootNamespace>NexusDebloater</RootNamespace>
     <AssemblyName>NexusDebloater</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
+    <AssemblyVersion>0.9.0.0</AssemblyVersion>
+    <FileVersion>0.9.0.0</FileVersion>
+    <InformationalVersion>0.9.0</InformationalVersion>
     <Authors>NexusDebloater</Authors>
     <ApplicationIcon>Assets\nexus.ico</ApplicationIcon>
     <Description>NEXUS DEBLOATER - modern Windows debloater front-end over Win11Debloat.</Description>
@@ -20,6 +23,14 @@
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.4" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the Win11Debloat catalogue next to the executable so a published
+         build also works outside a repo checkout. -->
+    <None Include="..\..\vendor\Win11Debloat\**\*"
+          Link="vendor\Win11Debloat\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Assets\nexus.ico" />

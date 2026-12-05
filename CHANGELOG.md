@@ -2,6 +2,18 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.9.0 — 5 December 2026
+
+### Updates that arrive
+- `Run-Nexus.cmd` is now a launcher rather than a plain build: it reads the executable already sitting in `bin\Release`, fetches GitHub `main` (a fast-forward merge in a git checkout, or the source archive when the folder is not one), prints the old version in **red** with an arrow to the new version in **green**, rebuilds, then verifies that the fresh executable really reports the new version before it starts. A failed build no longer leaves an older binary running, which is what made an update look like it never happened.
+- Added an in-app updater. **Settings → Updates** reads the repository's latest GitHub release, reports the version difference, downloads the Windows package, copies it over the application folder and reopens Nexus. A gold **UPDATE** chip appears in the title bar whenever a newer release exists.
+- Added `.github/workflows/release.yml`: every push to `main` builds the Windows x64 package and publishes it as a versioned GitHub Release with a SHA-256 checksum, so the in-app updater always has a real, published target.
+- The published package now carries the Win11Debloat catalogue (`vendor\Win11Debloat`) beside the executable, so a build that lives outside the repository still resolves the full 162-entry list.
+- Settings → Build now shows the running version *and* the executable's build time, and What's New was rebuilt around the update path.
+
+### Preserved
+- Every Prism feature from 0.8 — six palettes, per-section identity colours, liquid glass, backdrops, ambience, the rebuilt splash, the smoothed chart and honest `n/a` / NO DATA readings — is unchanged.
+
 ## v0.8.0 — 5 December 2026
 
 ### Prism themes

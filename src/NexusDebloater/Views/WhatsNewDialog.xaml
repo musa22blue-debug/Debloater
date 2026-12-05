@@ -79,7 +79,7 @@
                                 <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
                                 <Border CornerRadius="5" Padding="7,2" Margin="9,4,0,0" VerticalAlignment="Top"
                                         Background="#33E8C27D" BorderBrush="#66E8C27D" BorderThickness="1">
-                                    <TextBlock Text="PRISM" FontSize="7.5" FontWeight="Bold"
+                                    <TextBlock Text="UPDATER" FontSize="7.5" FontWeight="Bold"
                                                Foreground="{DynamicResource Gold.Brush}"/>
                                 </Border>
                             </StackPanel>
@@ -112,12 +112,12 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="v0.8.0 · PRISM ENGINE" Style="{StaticResource Eyebrow}"
+                                        <TextBlock Text="v0.9.0 · PRISM ENGINE" Style="{StaticResource Eyebrow}"
                                                    Foreground="{DynamicResource Gold.Brush}"/>
-                                        <TextBlock Text="Every tab has a theme. Every surface has a finish."
+                                        <TextBlock Text="The update you never had to chase."
                                                    Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                    TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"/>
-                                        <TextBlock Text="Six palettes, per-section identity colours, live liquid-glass modes, a rebuilt boot screen and a chart engine with smoothing, averaging and hover readouts."
+                                        <TextBlock Text="Run-Nexus.cmd now pulls GitHub first and shows the old build in red next to the new one. Settings -> Updates checks the published release and installs it in one click. Everything from the Prism shell is included below."
                                                    Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                    MaxWidth="440" HorizontalAlignment="Left"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
@@ -141,9 +141,38 @@
                                             </Border>
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="08" FontFamily="Bahnschrift, Segoe UI"
+                                    <TextBlock Grid.Column="1" Text="09" FontFamily="Bahnschrift, Segoe UI"
                                                FontSize="52" FontWeight="SemiBold" Foreground="#3BE8C27D"
                                                VerticalAlignment="Center" Margin="22,0,4,0"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource ReleaseCard}" BorderBrush="{DynamicResource Accent.BorderSoft}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
+                                            Background="#2B2418" BorderBrush="{DynamicResource Tile.Gold.Border}" BorderThickness="1">
+                                        <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="12"
+                                                   Foreground="{DynamicResource Gold.Brush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Updates that actually arrive" Style="{StaticResource H2}" FontSize="13.5"/>
+                                        <StackPanel Margin="0,10,0,0">
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Run-Nexus.cmd now fetches GitHub main first, prints the build you had in red and the build you are getting in green, then rebuilds. A failed build never falls through to an old exe.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Settings -> Updates checks the published release, downloads the Windows package, replaces this build and reopens Nexus. A gold UPDATE chip appears in the title bar when something newer exists.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Settings -> Build reports the running version and the executable's build time, so a stale binary can never pretend to be current again.
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
 

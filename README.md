@@ -4,8 +4,8 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current release: **v0.8.0 — Prism**. See [CHANGELOG.md](CHANGELOG.md) or
-the in-app **What's New** dialog for the release log.
+Current release: **v0.9.0 — Prism + auto-update**. See [CHANGELOG.md](CHANGELOG.md)
+or the in-app **What's New** dialog for the release log.
 
 ## Build
 
@@ -19,13 +19,46 @@ On Linux/macOS (compile check only, WPF still needs Windows to run):
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
 
-## One-click launch
+## One-click launch (recommended)
 
-Double-click **Run-Nexus.cmd** at the repository root on Windows. It builds the
-current Release source, then opens the new executable. Close any running Nexus
-window first. The first build may take a few seconds; later runs are incremental.
+Double-click **Run-Nexus.cmd** at the repository root on Windows. It now updates
+before it builds:
 
-## Update and run
+1. reads the version of the executable already in `bin\Release`;
+2. fetches the newest source from GitHub — a fast-forward merge when the folder
+   is a git checkout, or the `main` source archive when it is a plain download;
+3. prints the old build in **red**, an arrow, and the new build in **green**;
+4. rebuilds, then checks that the fresh executable reports the new version
+   before starting it.
+
+The banner looks like this:
+
+```
+  +--------------------------------------------------------------+
+   OLD   v0.7.0          built 2026-12-02 14:11
+          \
+           +-------------------------->  NEW   v0.9.0   GitHub main @ 460aa0a
+  +--------------------------------------------------------------+
+```
+
+Close any running Nexus window first. If the build fails, the launcher stops and
+shows the errors — it never silently starts an older executable.
+
+Local edits are never discarded: if `git status` is dirty, the launcher keeps
+your working copy and says so instead of pulling.
+
+## Updates from inside the app
+
+**Settings → Updates** checks the repository's latest GitHub release and can
+download, install and restart into it in one click. When a newer release exists,
+a gold **UPDATE** chip appears in the title bar.
+
+The updater needs a published release to install. Pushing to `main` triggers
+`.github/workflows/release.yml`, which builds the Windows x64 package and
+publishes it as `v<version>` with a checksum. You can also install by hand from
+the [releases page](https://github.com/musa22blue-debug/Debloater/releases/latest).
+
+## Manual update
 
 From the repository root on Windows. Close any running Nexus window first so the
 build can replace the binaries:
@@ -36,7 +69,8 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.8.0**. `git log -1 --oneline` should match the
+The title bar should read **v0.9.0**, and **Settings → Build** shows the
+version plus the executable's build time. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 
 If Git refuses the branch switch or the pull because of local changes, run

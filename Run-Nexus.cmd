@@ -1,44 +1,33 @@
 @echo off
 setlocal
-title Nexus Tweaking Utility
+title Nexus Tweaking Utility - launcher
 cd /d "%~dp0"
 
-set "NEXUS_EXE=src\NexusDebloater\bin\Release\net8.0-windows\NexusDebloater.exe"
-
-tasklist /FI "IMAGENAME eq NexusDebloater.exe" 2>nul | find /I "NexusDebloater.exe" >nul
-if not errorlevel 1 (
-    echo Nexus is already open. Close it before launching a fresh build.
-    timeout /t 3 >nul
-    exit /b 1
-)
-
-where dotnet >nul 2>nul
-if errorlevel 1 (
-    echo Nexus needs the .NET 8 SDK to build the current version.
-    echo Install it from https://dotnet.microsoft.com/download/dotnet/8.0
+if not exist "tools\Launch-Nexus.ps1" (
+    echo.
+    echo   [X] tools\Launch-Nexus.ps1 is missing.
+    echo       Re-download the repository, then run this file again.
     echo.
     pause
     exit /b 1
 )
 
-echo Preparing the current Nexus build...
-dotnet build "src\NexusDebloater\NexusDebloater.csproj" -c Release -v q >"%TEMP%\nexus-launch-build.log" 2>&1
+where powershell >nul 2>nul
 if errorlevel 1 (
     echo.
-    echo The build failed. Details:
-    type "%TEMP%\nexus-launch-build.log"
+    echo   [X] Windows PowerShell was not found. It ships with Windows 10 and 11.
     echo.
     pause
     exit /b 1
 )
 
-if not exist "%NEXUS_EXE%" (
-    echo The build finished but NexusDebloater.exe was not produced.
-    echo Open the log below for details:
-    echo %TEMP%\nexus-launch-build.log
-    pause
-    exit /b 1
-)
+powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -File "tools\Launch-Nexus.ps1" %*
+set "NEXUS_EXIT=%ERRORLEVEL%"
 
-start "" "%NEXUS_EXE%"
-exit /b 0
+if not "%NEXUS_EXIT%"=="0" (
+    echo.
+    echo   Launcher stopped with code %NEXUS_EXIT%.
+    echo.
+    pause
+)
+exit /b %NEXUS_EXIT%

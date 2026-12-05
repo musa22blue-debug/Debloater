@@ -1,0 +1,76 @@
+name: Release
+
+# Builds the Windows package on every push to main and publishes it as a
+# versioned GitHub Release. The in-app updater (Settings -> Updates) reads
+# /releases/latest, so this workflow is what makes auto-update work.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content -LiteralPath 'src/NexusDebloater/NexusDebloater.csproj'
+          $version = @($project.Project.PropertyGroup | ForEach-Object { $_.Version } |
+            Where-Object { $_ }) | Select-Object -First 1
+          if (-not $version) { throw 'No <Version> element in NexusDebloater.csproj.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Nexus v$version"
+
+      - name: Publish
+        run: >
+          dotnet publish src/NexusDebloater/NexusDebloater.csproj
+          -c Release
+          -r win-x64
+          --self-contained false
+          -o publish
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $zip = "NexusDebloater-${{ steps.version.outputs.version }}-win-x64.zip"
+          Compress-Archive -Path 'publish/*' -DestinationPath $zip -Force
+          Write-Host ("Packaged {0} ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB))
+
+      - name: Upload the executable checksum
+        shell: pwsh
+        run: |
+          $exe = 'publish/NexusDebloater.exe'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
+          "SHA256 NexusDebloater.exe = $hash" | Out-File -FilePath checksum.txt -Encoding utf8
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Nexus v${{ steps.version.outputs.version }}
+          make_latest: 'true'
+          generate_release_notes: true
+          files: |
+            NexusDebloater-${{ steps.version.outputs.version }}-win-x64.zip
+            checksum.txt
+          body: |
+            Windows x64 build of Nexus Tweaking Utility **v${{ steps.version.outputs.version }}**.
+
+            - Unzip anywhere and run `NexusDebloater.exe` (needs the .NET 8 Desktop Runtime).
+            - The Win11Debloat catalogue ships beside the executable, so the full
+              162-entry list resolves without the repository.
+            - Existing installs can update from **Settings -> Updates** in the app.

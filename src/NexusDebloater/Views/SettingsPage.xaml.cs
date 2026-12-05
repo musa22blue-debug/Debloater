@@ -12,6 +12,7 @@ namespace NexusDebloater.Views;
 public partial class SettingsPage : UserControl
 {
     private bool _loading;
+    private bool _installArmed;
 
     public SettingsPage()
     {
@@ -32,6 +33,8 @@ public partial class SettingsPage : UserControl
     public event Action? CopyDiagnosticsRequested;
     public event Action? ClearCacheRequested;
     public event Action? WhatsNewRequested;
+    public event Action? CheckUpdatesRequested;
+    public event Action? InstallUpdateRequested;
     public event Action? ResetRequested;
 
     public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
@@ -166,4 +169,40 @@ public partial class SettingsPage : UserControl
     private void ClearCache_Click(object sender, RoutedEventArgs e) => ClearCacheRequested?.Invoke();
     private void WhatsNew_Click(object sender, RoutedEventArgs e) => WhatsNewRequested?.Invoke();
     private void Reset_Click(object sender, RoutedEventArgs e) => ResetRequested?.Invoke();
+
+    // ------------------------------------------------------------------ updates --
+
+    /// <summary>Shows the current update state; install stays hidden until a newer release is known.</summary>
+    public void SetUpdateStatus(string text, bool canInstall, bool busy)
+    {
+        _installArmed = false;
+        SettingsUpdateState.Text = text;
+        InstallUpdateButton.Content = "Install update";
+        InstallUpdateButton.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+        InstallUpdateButton.IsEnabled = canInstall && !busy;
+        CheckUpdateButton.IsEnabled = !busy;
+        UpdateBadge.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public void SetUpdateNote(string text)
+    {
+        SettingsUpdateNote.Text = text;
+    }
+
+    private void CheckUpdates_Click(object sender, RoutedEventArgs e) => CheckUpdatesRequested?.Invoke();
+
+    private void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_installArmed)
+        {
+            _installArmed = true;
+            InstallUpdateButton.Content = "Confirm install + restart";
+            SettingsUpdateNote.Text =
+                "Nexus closes, copies the new build over this folder, then reopens. Your licence and settings are kept. Click again to continue.";
+            return;
+        }
+
+        _installArmed = false;
+        InstallUpdateRequested?.Invoke();
+    }
 }
