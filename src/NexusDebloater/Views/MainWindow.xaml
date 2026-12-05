@@ -24,13 +24,6 @@
         <PathGeometry x:Key="Icon.Settings"
                       Figures="M2.4,4.5 H13.6 M2.4,8 H13.6 M2.4,11.5 H13.6 M5.4,3.3 A1.2,1.2 0 1 0 5.41,3.3 M10.3,6.8 A1.2,1.2 0 1 0 10.31,6.8 M6.7,10.3 A1.2,1.2 0 1 0 6.71,10.3"/>
 
-        <Style x:Key="NavGroupLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="8.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#847E78"/>
-            <Setter Property="Margin" Value="20,0,0,7"/>
-        </Style>
-
         <Style x:Key="NavRowStyle" TargetType="{x:Type ctl:NavRow}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#B7B1AA"/>
@@ -411,99 +404,87 @@
                                       ctl:SmoothScroll.Enabled="True"
                                       Padding="0,0,0,14">
                             <StackPanel x:Name="NavList" Margin="0,0,0,0">
-                                <Grid Margin="20,8,17,7">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="OVERVIEW" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                    <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
-                                            Margin="9,0,0,1"/>
-                                </Grid>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Home}" Content="Home" Click="Nav_Click" AccentBrush="{DynamicResource Page.Home}"/>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Review}" Content="Review" Click="Nav_Click" AccentBrush="{DynamicResource Page.Review}"/>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Resources}" Content="Resources" Click="Nav_Click" AccentBrush="{DynamicResource Page.Resources}"/>
 
-                                <Grid Margin="20,17,17,7">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="OPTIMIZE" Style="{StaticResource NavGroupLabel}" Margin="0"/>
-                                    <Border Grid.Column="1" Height="1" Background="#202329" VerticalAlignment="Center"
-                                            Margin="9,0,0,1"/>
-                                </Grid>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Debloat}" Content="Debloating" Click="Nav_Click" AccentBrush="{DynamicResource Page.Debloat}"/>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Startup}" Content="Startup" Click="Nav_Click" AccentBrush="{DynamicResource Page.Startup}"/>
 
                                 <Border Height="1" Background="#202329" Margin="20,16,17,10"/>
                                 <ctl:NavRow Style="{StaticResource NavRowStyle}" IconGeometry="{StaticResource Icon.Settings}" Content="Settings" Click="Nav_Click" AccentBrush="{DynamicResource Page.Settings}"/>
 
-                            <Button Margin="11,18,11,7"
-                                    Style="{StaticResource SidebarScoreButton}"
-                                    ToolTip="Open the dashboard" Click="SidebarScore_Click"
-                                    AutomationProperties.Name="Open dashboard">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+                                <Button Margin="11,18,11,7"
+                                        Style="{StaticResource SidebarScoreButton}"
+                                        ToolTip="Open the dashboard" Click="SidebarScore_Click"
+                                        AutomationProperties.Name="Open dashboard">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Width="28" Height="28">
+                                                <Ellipse Fill="{DynamicResource Gold.Halo}"/>
+                                                <Border Width="26" Height="26" CornerRadius="13"
+                                                        Background="{DynamicResource Gold.Gradient}">
+                                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="10"
+                                                               Foreground="{DynamicResource Gold.OnColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="NEXUS SCORE" Style="{StaticResource Eyebrow}" FontSize="7.5"
+                                                               Foreground="{DynamicResource Gold.Brush}"/>
+                                                    <TextBlock x:Name="SidebarScoreGrade" Text="" FontSize="7.5"
+                                                               FontWeight="SemiBold" Foreground="{DynamicResource Gold.Brush}" Margin="6,0,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock x:Name="SidebarScoreText" Text="—" FontSize="11.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Text.Primary}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="10"
+                                                       Foreground="{DynamicResource Gold.Brush}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ProgressBar x:Name="SidebarScoreBar" Grid.Row="1" Value="0" Maximum="1000" Height="3"
+                                                     Margin="0,8,0,0" Background="{DynamicResource Track.Background}"
+                                                     Foreground="{DynamicResource Gold.Gradient}" BorderThickness="0"/>
+                                    </Grid>
+                                </Button>
+
+                                <Button Margin="11,0,11,12"
+                                        Style="{StaticResource SidebarCardButton}"
+                                        ToolTip="Open Settings" Click="UserCard_Click"
+                                        AutomationProperties.Name="Open settings"
+                                        ctl:InteractiveMotion.Enabled="True" ctl:InteractiveMotion.HoverLift="1">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Grid Width="28" Height="28">
-                                            <Ellipse Fill="{DynamicResource Gold.Halo}"/>
-                                            <Border Width="26" Height="26" CornerRadius="13"
-                                                    Background="{DynamicResource Gold.Gradient}">
-                                                <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="10"
-                                                           Foreground="{DynamicResource Gold.OnColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Grid Width="32" Height="32">
+                                            <Border Width="32" Height="32" CornerRadius="16">
+                                                <Border Background="{DynamicResource Avatar.Gradient}"/>
                                             </Border>
+                                            <Border Width="32" Height="32" CornerRadius="16" BorderBrush="#35FFFFFF" BorderThickness="1"/>
+                                            <TextBlock x:Name="UserInitialText" Text="N" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="NEXUS SCORE" Style="{StaticResource Eyebrow}" FontSize="7.5"
-                                                           Foreground="{DynamicResource Gold.Brush}"/>
-                                                <TextBlock x:Name="SidebarScoreGrade" Text="" FontSize="7.5"
-                                                           FontWeight="SemiBold" Foreground="{DynamicResource Gold.Brush}" Margin="6,0,0,0"/>
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="UserNameText" Text="…" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Text.Primary}" TextTrimming="CharacterEllipsis"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                <Ellipse Width="4" Height="4" Fill="{DynamicResource Green.Brush}"
+                                                         VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="UserRoleText" Text="…" FontSize="9"
+                                                           Foreground="{DynamicResource Text.Muted}" Margin="5,0,0,0"
+                                                           TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <TextBlock x:Name="SidebarScoreText" Text="—" FontSize="11.5" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Text.Primary}" Margin="0,1,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="2" Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="10"
-                                                   Foreground="{DynamicResource Gold.Brush}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="9"
+                                                   Foreground="#827C75" VerticalAlignment="Center"/>
                                     </Grid>
-                                    <ProgressBar x:Name="SidebarScoreBar" Grid.Row="1" Value="0" Maximum="1000" Height="3"
-                                                 Margin="0,8,0,0" Background="{DynamicResource Track.Background}"
-                                                 Foreground="{DynamicResource Gold.Gradient}" BorderThickness="0"/>
-                                </Grid>
-                            </Button>
-
-                            <Button Margin="11,0,11,12"
-                                    Style="{StaticResource SidebarCardButton}"
-                                    ToolTip="Open Settings" Click="UserCard_Click"
-                                    AutomationProperties.Name="Open settings"
-                                    ctl:InteractiveMotion.Enabled="True" ctl:InteractiveMotion.HoverLift="1">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="32" Height="32">
-                                        <Border Width="32" Height="32" CornerRadius="16">
-                                            <Border Background="{DynamicResource Avatar.Gradient}"/>
-                                        </Border>
-                                        <Border Width="32" Height="32" CornerRadius="16" BorderBrush="#35FFFFFF" BorderThickness="1"/>
-                                        <TextBlock x:Name="UserInitialText" Text="N" FontSize="12" FontWeight="SemiBold"
-                                                   Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="UserNameText" Text="…" FontSize="11.5" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Text.Primary}" TextTrimming="CharacterEllipsis"/>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                            <Ellipse Width="4" Height="4" Fill="{DynamicResource Green.Brush}"
-                                                     VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="UserRoleText" Text="…" FontSize="9"
-                                                       Foreground="{DynamicResource Text.Muted}" Margin="5,0,0,0"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="9"
-                                               Foreground="#827C75" VerticalAlignment="Center"/>
-                                </Grid>
-                            </Button>
+                                </Button>
                             </StackPanel>
                         </ScrollViewer>
 
