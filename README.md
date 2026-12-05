@@ -44,8 +44,9 @@ The banner looks like this:
 Close any running Nexus window first. If the build fails, the launcher stops and
 shows the errors — it never silently starts an older executable.
 
-Local edits are never discarded: if `git status` is dirty, the launcher keeps
-your working copy and says so instead of pulling.
+Local edits are never discarded: untracked files (backups, notes) are ignored,
+and if tracked files have edits, git refuses the fast-forward rather than
+overwrite them — the launcher reports that and builds what is on disk.
 
 ## Updates from inside the app
 

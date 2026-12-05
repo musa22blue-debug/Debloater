@@ -180,11 +180,13 @@ function Invoke-GitUpdate {
         if ($LASTEXITCODE -ne 0) { return $null }
         $branch = ([string]$branch).Trim()
 
-        $dirty = @(& git -C $Root status --porcelain 2>$null)
-        if ($dirty.Count -gt 0) {
-            Write-Warn 'This folder has uncommitted changes. Nexus will build what is here.'
-            Write-Warn 'Commit or stash them if you wanted the GitHub update instead.'
-            return 'dirty'
+        # Untracked files (backups, notes, screenshots) must never block an
+        # update. Only edits to tracked files can, and git itself refuses a
+        # fast-forward it would have to overwrite, so the merge is the guard.
+        $tracked = @(& git -C $Root status --porcelain --untracked-files=no 2>$null)
+        if ($tracked.Count -gt 0) {
+            Write-Warn 'Tracked files have local edits. Trying the fast-forward anyway;'
+            Write-Warn 'git refuses rather than overwrite them.'
         }
 
         & git -C $Root fetch --quiet origin $GitBranch 2>$null
@@ -204,10 +206,19 @@ function Invoke-GitUpdate {
             }
         }
 
-        & git -C $Root merge --ff-only --quiet ('origin/' + $GitBranch) 2>$null
+        $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $GitBranch) 2>&1)
         if ($LASTEXITCODE -ne 0) {
-            Write-Warn 'Local commits and GitHub have diverged; fast-forward is not possible.'
-            Write-Warn 'Nexus will build your local source. Push or reset when you are ready.'
+            if ($tracked.Count -gt 0) {
+                Write-Warn 'Your local edits block the update. Commit or stash them, then run this again.'
+                return 'dirty'
+            }
+
+            $detail = ''
+            if ($mergeOutput.Count -gt 0) { $detail = ([string]$mergeOutput[0]).Trim() }
+            if ($detail) { Write-Warn $detail }
+
+            Write-Warn 'Git could not fast-forward this folder, so Nexus builds the source that is here.'
+            Write-Warn 'A local commit, a colliding file or a lock can cause this; keep untracked files out of src\ and tools\.'
             return 'diverged'
         }
 
@@ -388,9 +399,14 @@ try {
 
     $number++
 
-    # ---- 4. verify + launch ------------------------------------------------
+    # ---- 3. verify + launch ------------------------------------------------
     if (-not (Test-Path -LiteralPath $ExePath)) {
-        Write-Fail 'The build finished but NexusDebloater.exe is missing from bin\Release.'
+        if ($NoBuild) {
+            Write-Fail 'No build was produced (-NoBuild) and bin\Release has no executable.'
+        }
+        else {
+            Write-Fail 'The build finished but NexusDebloater.exe is missing from bin\Release.'
+        }
         exit $script:ExitError
     }
 
