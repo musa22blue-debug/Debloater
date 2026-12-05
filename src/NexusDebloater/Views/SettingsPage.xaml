@@ -523,7 +523,7 @@
                         </StackPanel>
                         <TextBlock x:Name="SettingsUpdateNote" Style="{StaticResource Micro}" TextWrapping="Wrap"
                                    Margin="0,9,0,0"
-                                   Text="Checks the published GitHub release, replaces this build and reopens Nexus."/>
+                                   Text="Checks GitHub for a published release. Automatic updates stay off while Nexus is being polished."/>
                     </StackPanel>
                 </Border>
 

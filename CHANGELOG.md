@@ -12,7 +12,8 @@ Not published. The preview releases from 0.9.0–0.9.2 were withdrawn so nobody 
 - Removed the remaining status decoration (“SYSTEM ONLINE”, “LOCAL TELEMETRY”, “LOCAL ONLY”, the sidebar READY dot and the four-line workspace header), so each screen leads with data instead of labels.
 
 ### Publishing
-- `.github/workflows/release.yml` now builds the Windows package and keeps it as a workflow artifact on every push; a GitHub Release is created only from a manual run with **publish** checked. The in-app updater reports that nothing is published instead of offering a download.
+- `.github/workflows/release.yml` now builds the Windows package and keeps it as a workflow artifact on every push; a GitHub Release is created only from a manual run with **publish** checked.
+- **Settings → Updates** treats a missing release as a normal state: it reads “v0.9.3 · not published yet” with a neutral note instead of reporting a failed check, and never offers a download.
 
 ## v0.9.2 — 5 December 2026
 

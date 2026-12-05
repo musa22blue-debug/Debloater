@@ -21,7 +21,8 @@ namespace NexusDebloater.Services.Updates;
 public sealed class UpdateCheck
 {
     public UpdateCheck(Version current, Version? latest, string? tag, string? notes,
-        string? downloadUrl, string? checksumUrl, string? pageUrl, string? error)
+        string? downloadUrl, string? checksumUrl, string? pageUrl, string? error,
+        bool unpublished = false)
     {
         Current = current;
         Latest = latest;
@@ -31,6 +32,7 @@ public sealed class UpdateCheck
         ChecksumUrl = checksumUrl;
         PageUrl = pageUrl;
         Error = error;
+        Unpublished = unpublished;
     }
 
     public Version Current { get; }
@@ -41,6 +43,10 @@ public sealed class UpdateCheck
     public string? ChecksumUrl { get; }
     public string? PageUrl { get; }
     public string? Error { get; }
+
+    /// <summary>GitHub answered 404: Nexus has no published release at all.
+    /// That is a normal state while the app is being polished, not a failure.</summary>
+    public bool Unpublished { get; }
 
     public bool HasUpdate => Latest is not null && Latest > Current;
     public bool CanInstall => HasUpdate && !string.IsNullOrWhiteSpace(DownloadUrl);
@@ -96,8 +102,7 @@ public static class UpdateService
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
-                    "Nexus is not published yet, so there is nothing to install. Run-Nexus.cmd builds the latest source from main.");
+                return new UpdateCheck(Current, null, null, null, null, null, null, null, true);
             }
 
             if (!response.IsSuccessStatusCode)

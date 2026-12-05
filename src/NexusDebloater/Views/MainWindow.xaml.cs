@@ -2131,6 +2131,15 @@ public partial class MainWindow : Window
         _update = check;
         _settingsPage?.SetReleaseNotes(check.Error is null && !string.IsNullOrWhiteSpace(check.PageUrl));
 
+        if (check.Unpublished)
+        {
+            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · not published yet", false, false);
+            _settingsPage?.SetUpdateNote(
+                "Nexus is not published yet, so there is nothing to install. Builds come from main while it is being polished.");
+            SetUpdateChip(false, "UPDATE");
+            return;
+        }
+
         if (check.Error is not null)
         {
             _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, false);
