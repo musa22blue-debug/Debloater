@@ -122,14 +122,6 @@
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>
             </StackPanel>
-            <Border Grid.Column="1" Style="{StaticResource StatPill}" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Green.Brush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="LOCAL ONLY" Style="{StaticResource Eyebrow}" FontSize="9"
-                               Foreground="{DynamicResource Green.Brush}" Margin="7,0,0,0"
-                               VerticalAlignment="Center"/>
-                </StackPanel>
-            </Border>
         </Grid>
 
         <Grid>
