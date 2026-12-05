@@ -4,8 +4,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -19,13 +21,14 @@ namespace NexusDebloater.Services.Updates;
 public sealed class UpdateCheck
 {
     public UpdateCheck(Version current, Version? latest, string? tag, string? notes,
-        string? downloadUrl, string? pageUrl, string? error)
+        string? downloadUrl, string? checksumUrl, string? pageUrl, string? error)
     {
         Current = current;
         Latest = latest;
         Tag = tag;
         Notes = notes;
         DownloadUrl = downloadUrl;
+        ChecksumUrl = checksumUrl;
         PageUrl = pageUrl;
         Error = error;
     }
@@ -35,6 +38,7 @@ public sealed class UpdateCheck
     public string? Tag { get; }
     public string? Notes { get; }
     public string? DownloadUrl { get; }
+    public string? ChecksumUrl { get; }
     public string? PageUrl { get; }
     public string? Error { get; }
 
@@ -57,12 +61,9 @@ public static class UpdateService
     private static readonly Lazy<HttpClient> Client = new(BuildClient);
 
     /// <summary>Version of the build that is running right now.</summary>
-    public static Version Current =>
-        typeof(UpdateService).Assembly.GetName().Version ?? new Version(0, 0, 0);
+    public static Version Current => AppInfo.Version;
 
-    public static string CurrentText => Current.ToString(3);
-
-    public static string PublishedPage => ReleasesPage;
+    public static string CurrentText => AppInfo.VersionText;
 
     private static HttpClient BuildClient()
     {
@@ -95,13 +96,13 @@ public static class UpdateService
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                return new UpdateCheck(Current, null, null, null, null, ReleasesPage,
+                return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
                     "No release has been published yet. Run Run-Nexus.cmd to pull and build the latest source.");
             }
 
             if (!response.IsSuccessStatusCode)
             {
-                return new UpdateCheck(Current, null, null, null, null, ReleasesPage,
+                return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
                     $"GitHub answered {(int)response.StatusCode}. Try again in a moment.");
             }
 
@@ -115,37 +116,38 @@ public static class UpdateService
             var latest = ParseVersion(tag);
 
             string? download = null;
+            string? checksum = null;
             if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
             {
                 foreach (var asset in assets.EnumerateArray())
                 {
                     var name = asset.TryGetProperty("name", out var nameElement) ? nameElement.GetString() : null;
-                    if (name is null || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (name is null) continue;
+                    if (!asset.TryGetProperty("browser_download_url", out var urlElement)) continue;
 
-                    if (asset.TryGetProperty("browser_download_url", out var urlElement))
-                    {
+                    if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && download is null)
                         download = urlElement.GetString();
-                        break;
-                    }
+                    else if (string.Equals(name, "checksum.txt", StringComparison.OrdinalIgnoreCase))
+                        checksum = urlElement.GetString();
                 }
             }
 
             if (latest is null)
             {
-                return new UpdateCheck(Current, null, tag, notes, download, page,
+                return new UpdateCheck(Current, null, tag, notes, download, checksum, page,
                     "The newest release tag could not be read.");
             }
 
-            return new UpdateCheck(Current, latest, tag, notes, download, page, null);
+            return new UpdateCheck(Current, latest, tag, notes, download, checksum, page, null);
         }
         catch (OperationCanceledException)
         {
-            return new UpdateCheck(Current, null, null, null, null, ReleasesPage,
+            return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
                 "The update check timed out. Check your connection and try again.");
         }
         catch (Exception ex)
         {
-            return new UpdateCheck(Current, null, null, null, null, ReleasesPage,
+            return new UpdateCheck(Current, null, null, null, null, null, ReleasesPage,
                 "Could not reach GitHub: " + ex.Message);
         }
     }
@@ -165,22 +167,62 @@ public static class UpdateService
             .ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
 
-        var total = response.Content.Headers.ContentLength ?? -1L;
+                var total = response.Content.Headers.ContentLength ?? -1L;
         await using var input = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
-        await using var output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
 
-        var buffer = new byte[81920];
-        long written = 0;
-        int read;
-
-        while ((read = await input.ReadAsync(buffer.AsMemory(), token).ConfigureAwait(false)) > 0)
+        await using (var output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
         {
-            await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
-            written += read;
-            if (total > 0) progress?.Report(Math.Min(1d, (double)written / total));
+            var buffer = new byte[81920];
+            long written = 0;
+            int read;
+
+            while ((read = await input.ReadAsync(buffer.AsMemory(), token).ConfigureAwait(false)) > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+                written += read;
+                if (total > 0) progress?.Report(Math.Min(1d, (double)written / total));
+            }
         }
 
+        await VerifyChecksumAsync(check, target, token).ConfigureAwait(false);
         return target;
+    }
+
+    /// <summary>
+    /// The release workflow publishes the SHA-256 of the package next to it.
+    /// A mismatch stops the install; a release without a readable .zip checksum
+    /// (older releases) is allowed through, because TLS already carried it.
+    /// </summary>
+    private static async Task VerifyChecksumAsync(UpdateCheck check, string file, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(check.ChecksumUrl)) return;
+
+        string text;
+        try
+        {
+            text = await Client.Value.GetStringAsync(check.ChecksumUrl, token).ConfigureAwait(false);
+        }
+        catch
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(text) || text.IndexOf(".zip", StringComparison.OrdinalIgnoreCase) < 0) return;
+
+        var match = Regex.Match(text, "\\b[0-9a-fA-F]{64}\\b");
+        if (!match.Success) return;
+
+        string actual;
+        await using (var stream = File.OpenRead(file))
+        {
+            using var sha = SHA256.Create();
+            var hash = await sha.ComputeHashAsync(stream, token).ConfigureAwait(false);
+            actual = Convert.ToHexString(hash);
+        }
+
+        if (!string.Equals(actual, match.Value, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "The downloaded package failed its SHA-256 check, so nothing was installed. Try again.");
     }
 
     public static string Stage(string zipPath, UpdateCheck check)
@@ -207,7 +249,7 @@ public static class UpdateService
     /// staged build over the application folder and restarts Nexus. Returns
     /// false with a reason when the folder cannot be written.
     /// </summary>
-    public static bool TryStartApplier(string stagedDir, out string message)
+    public static bool TryStartApplier(string stagedDir, string? expectedVersion, out string message)
     {
         message = string.Empty;
 
@@ -234,17 +276,41 @@ public static class UpdateService
                 return false;
             }
 
+            var expected = expectedVersion ?? AppInfo.VersionText;
             var helper = Path.Combine(Path.GetTempPath(), "nexus-update-" + Guid.NewGuid().ToString("N") + ".ps1");
             var lines = new[]
             {
                 "$ErrorActionPreference = 'SilentlyContinue'",
                 "$src = '" + stagedDir.Replace("'", "''") + "'",
                 "$dst = '" + appDir.Replace("'", "''") + "'",
+                "$expected = '" + expected.Replace("'", "''") + "'",
                 "$targetPid = " + Environment.ProcessId,
                 "while (Get-Process -Id $targetPid -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 400 }",
                 "Start-Sleep -Milliseconds 500",
-                "robocopy $src $dst /E /NFL /NDL /NJH /NJS /NP | Out-Null",
-                "Start-Process -FilePath (Join-Path $dst 'NexusDebloater.exe') -WorkingDirectory $dst",
+                "$copied = $false",
+                "for ($i = 0; $i -lt 15; $i++) {",
+                "    robocopy $src $dst /E /NFL /NDL /NJH /NJS /NP | Out-Null",
+                "    $code = $LASTEXITCODE",
+                "    $exe = Join-Path $dst 'NexusDebloater.exe'",
+                "    if ($code -lt 8 -and (Test-Path -LiteralPath $exe)) {",
+                "        $stamp = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion",
+                "        if ($stamp -and $stamp.StartsWith($expected)) { $copied = $true; break }",
+                "    }",
+                "    Start-Sleep -Milliseconds 800",
+                "}",
+                "if ($copied) {",
+                "    Start-Process -FilePath (Join-Path $dst 'NexusDebloater.exe') -WorkingDirectory $dst",
+                "    Start-Sleep -Seconds 4",
+                "    if (-not (Get-Process -Name 'NexusDebloater' -ErrorAction SilentlyContinue)) {",
+                "        Add-Type -AssemblyName PresentationFramework",
+                "        [System.Windows.MessageBox]::Show('The update was installed but Nexus did not restart. Open NexusDebloater.exe in: ' + $dst, 'Nexus update', 'OK', 'Warning') | Out-Null",
+                "    }",
+                "}",
+                "else {",
+                "    Add-Type -AssemblyName PresentationFramework",
+                "    [System.Windows.MessageBox]::Show('Nexus could not replace its own files, so the previous build was left in place. Close every Nexus window and run Run-Nexus.cmd from the repository.', 'Nexus update', 'OK', 'Warning') | Out-Null",
+                "    Start-Process -FilePath (Join-Path $dst 'NexusDebloater.exe') -WorkingDirectory $dst",
+                "}",
                 "Remove-Item -LiteralPath $PSCommandPath -Force"
             };
 

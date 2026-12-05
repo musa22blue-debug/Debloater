@@ -2,7 +2,7 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
-## v0.9.0 — 5 December 2026
+## v0.9.1 — 5 December 2026
 
 ### Updates that arrive
 - `Run-Nexus.cmd` is now a launcher rather than a plain build: it reads the executable already sitting in `bin\Release`, fetches GitHub `main` (a fast-forward merge in a git checkout, or the source archive when the folder is not one), prints the old version in **red** with an arrow to the new version in **green**, rebuilds, then verifies that the fresh executable really reports the new version before it starts. A failed build no longer leaves an older binary running, which is what made an update look like it never happened.
@@ -10,6 +10,7 @@ All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog 
 - Added `.github/workflows/release.yml`: every push to `main` builds the Windows x64 package and publishes it as a versioned GitHub Release with a SHA-256 checksum, so the in-app updater always has a real, published target.
 - The published package now carries the Win11Debloat catalogue (`vendor\Win11Debloat`) beside the executable, so a build that lives outside the repository still resolves the full 162-entry list.
 - Settings → Build now shows the running version *and* the executable's build time, and What's New was rebuilt around the update path.
+- Hardened the install path in 0.9.1: the downloaded package is checked against the release's published SHA-256 before anything is replaced, the copy is retried until the new executable really reports the expected version, and a failed swap shows a warning and reopens the existing build instead of restarting into a half-copied folder. The title-bar UPDATE chip is explicitly clickable through the window chrome, and Settings → Updates can open the release notes.
 
 ### Preserved
 - Every Prism feature from 0.8 — six palettes, per-section identity colours, liquid glass, backdrops, ambience, the rebuilt splash, the smoothed chart and honest `n/a` / NO DATA readings — is unchanged.

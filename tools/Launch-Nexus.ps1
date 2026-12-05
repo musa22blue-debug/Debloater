@@ -281,7 +281,6 @@ function Invoke-ZipUpdate {
 # --------------------------------------------------------------------- main --
 
 $script:SourceWhere = 'local source'
-$exitCode = $script:ExitOk
 
 try {
     Show-Header
@@ -306,9 +305,7 @@ try {
         Write-Plain '  No previous Release build found - this run creates the first one.' 'DarkGray'
     }
 
-    $total = 4
-    if ($NoUpdate) { $total = 3 }
-
+    $total = 3
     $number = 1
 
     # ---- 1. update ---------------------------------------------------------
@@ -325,7 +322,14 @@ try {
         if ($null -eq $result) { $result = Invoke-ZipUpdate }
 
         switch ($result) {
-            'updated'  { Write-Ok ('Source updated: ' + $oldVersion + ' -> ' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')') }
+            'updated'  {
+                if ($oldVersion) {
+                    Write-Ok ('Source updated: v' + $oldVersion + ' -> v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')')
+                }
+                else {
+                    Write-Ok ('Source ready: v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')')
+                }
+            }
             'current'  { Write-Ok ('Source already current: v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')') }
             'dirty'    { Write-Info ('Building your working copy: v' + (Get-SourceVersion)) }
             'diverged' { Write-Info ('Building your local branch: v' + (Get-SourceVersion)) }
@@ -342,10 +346,9 @@ try {
 
     Show-VersionBanner $oldVersion $oldWhere $newVersion $script:SourceWhere
 
-    if ($sourceBefore -and $newVersion -and (Compare-AppVersion $sourceBefore $newVersion) -eq 0 -and $oldVersion) {
-        if ((Compare-AppVersion $oldVersion $newVersion) -eq 0) {
-            Write-Plain '  The source was already at this version. The build below refreshes the executable.' 'DarkGray'
-        }
+    if ($sourceBefore -and $newVersion -and (Compare-AppVersion $sourceBefore $newVersion) -eq 0 -and
+        $oldVersion -and (Compare-AppVersion $oldVersion $newVersion) -eq 0) {
+        Write-Plain '  Same version on disk and in the source; the build below refreshes the executable.' 'DarkGray'
     }
 
     # ---- 3. build ----------------------------------------------------------

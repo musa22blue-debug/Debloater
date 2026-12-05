@@ -35,6 +35,7 @@ public partial class SettingsPage : UserControl
     public event Action? WhatsNewRequested;
     public event Action? CheckUpdatesRequested;
     public event Action? InstallUpdateRequested;
+    public event Action? OpenReleaseNotesRequested;
     public event Action? ResetRequested;
 
     public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
@@ -189,7 +190,14 @@ public partial class SettingsPage : UserControl
         SettingsUpdateNote.Text = text;
     }
 
+    public void SetReleaseNotes(bool visible)
+    {
+        ReleaseNotesButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void CheckUpdates_Click(object sender, RoutedEventArgs e) => CheckUpdatesRequested?.Invoke();
+
+    private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => OpenReleaseNotesRequested?.Invoke();
 
     private void InstallUpdate_Click(object sender, RoutedEventArgs e)
     {

@@ -85,7 +85,7 @@ public partial class MainWindow : Window
 
         CacheNavRows();
         ApplyPreferences();
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0");
+        AppVersionText.Text = AppInfo.Display;
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -359,7 +359,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
+        var version = AppInfo.VersionText;
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -1303,6 +1303,21 @@ public partial class MainWindow : Window
     private void UpdateChip_Click(object sender, MouseButtonEventArgs e) =>
         ShowPage("Settings", FindNavButton("Settings"));
 
+    private void OpenReleaseNotes()
+    {
+        var url = _update?.PageUrl;
+        if (string.IsNullOrWhiteSpace(url)) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ShowToast("Could not open the release page: " + ex.Message, true);
+        }
+    }
+
     private void CopySession_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1490,6 +1505,7 @@ public partial class MainWindow : Window
         _settingsPage.AmbientMotionChanged += SetAmbientMotion;
         _settingsPage.CheckUpdatesRequested += () => _ = CheckForUpdatesAsync(silent: false);
         _settingsPage.InstallUpdateRequested += () => _ = InstallUpdateAsync();
+        _settingsPage.OpenReleaseNotesRequested += OpenReleaseNotes;
         if (_update is null)
         {
             _settingsPage.SetUpdateStatus(
@@ -1535,7 +1551,7 @@ public partial class MainWindow : Window
     private void ConfigureSettingsPage()
     {
         if (_settingsPage is null) return;
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
+        var version = AppInfo.VersionText;
         var chartReadout = FrameBudget();
         _settingsPage.Configure(
             _pauseWhenInactive,
@@ -2106,7 +2122,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
+            var version = AppInfo.VersionText;
             var lines = new[]
             {
                 $"Nexus Tweaking Utility v{version}",
@@ -2198,6 +2214,7 @@ public partial class MainWindow : Window
     private void ApplyUpdateResult(UpdateCheck check, bool announce)
     {
         _update = check;
+        _settingsPage?.SetReleaseNotes(!string.IsNullOrWhiteSpace(check.PageUrl));
 
         if (check.Error is not null)
         {
@@ -2269,7 +2286,7 @@ public partial class MainWindow : Window
             _settingsPage?.SetUpdateNote("Unpacking the new build...");
             var staged = UpdateService.Stage(zip, check);
 
-            if (!UpdateService.TryStartApplier(staged, out var reason))
+            if (!UpdateService.TryStartApplier(staged, check.Latest?.ToString(3), out var reason))
             {
                 _settingsPage?.SetUpdateStatus($"Could not install {check.Tag}.", true, false);
                 _settingsPage?.SetUpdateNote(reason + " Run Run-Nexus.cmd from the repository instead.");

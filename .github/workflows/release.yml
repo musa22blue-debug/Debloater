@@ -48,14 +48,9 @@ jobs:
         run: |
           $zip = "NexusDebloater-${{ steps.version.outputs.version }}-win-x64.zip"
           Compress-Archive -Path 'publish/*' -DestinationPath $zip -Force
-          Write-Host ("Packaged {0} ({1:N1} MB)" -f $zip, ((Get-Item $zip).Length / 1MB))
-
-      - name: Upload the executable checksum
-        shell: pwsh
-        run: |
-          $exe = 'publish/NexusDebloater.exe'
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
-          "SHA256 NexusDebloater.exe = $hash" | Out-File -FilePath checksum.txt -Encoding utf8
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          "$hash  $zip" | Out-File -FilePath checksum.txt -Encoding ascii
+          Write-Host ("Packaged {0} ({1:N1} MB, sha256 {2})" -f $zip, ((Get-Item $zip).Length / 1MB), $hash)
 
       - name: Publish release
         uses: softprops/action-gh-release@v2

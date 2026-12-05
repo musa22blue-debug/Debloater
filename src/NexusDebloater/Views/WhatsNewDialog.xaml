@@ -112,7 +112,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="v0.9.0 · PRISM ENGINE" Style="{StaticResource Eyebrow}"
+                                        <TextBlock Text="v0.9.1 · PRISM ENGINE" Style="{StaticResource Eyebrow}"
                                                    Foreground="{DynamicResource Gold.Brush}"/>
                                         <TextBlock Text="The update you never had to chase."
                                                    Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
