@@ -140,10 +140,13 @@
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a glowing brand mark, a glass search pill and breadcrumb, a sidebar with aurora blooms, icon-led nav pills in each page's own hue, and the score and profile cards pinned to the rail.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Home and the five other screens share one grammar now: a colour-coded kicker, a 54px identity tile and a display title, with tinted glyphs, hue-matched rings, sparklines and coloured health bars.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Review, Resources, Debloating, Startup and Settings were rebuilt, not recoloured: section cards with a glyph chip and one caption, glass signal tiles, rounded hover rows and a rail on every page. All six screens share one header grammar.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Every neutral surface — separators, chips, inputs, the splash and all dialogs — moved from grey to plum, so all six palettes read warm. The sampler and the honest n/a readings are untouched.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The Home hero is tighter: the coral blooms sit behind a deeper scrim and its secondary lines use full-strength text, so nothing washes out on the coral. Every neutral surface moved from grey to plum.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Nexus updates itself now. On launch it checks GitHub, verifies the SHA-256, copies a newer build over the app folder and reopens into it. Settings → Updates can switch that off.
                                             </TextBlock>
                                         </StackPanel>
                                     </StackPanel>

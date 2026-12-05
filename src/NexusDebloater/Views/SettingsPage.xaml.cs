@@ -28,6 +28,7 @@ public partial class SettingsPage : UserControl
     public event Action<string>? BackdropChanged;
     public event Action<bool>? AmbientGlowChanged;
     public event Action<bool>? AmbientMotionChanged;
+    public event Action<bool>? AutoUpdateChanged;
     public event Action? OpenDataRequested;
     public event Action? OpenLogRequested;
     public event Action? CopyDiagnosticsRequested;
@@ -41,7 +42,7 @@ public partial class SettingsPage : UserControl
     public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
         string version, string device, string session, string dataPath,
         string theme, int glass, string backdrop, bool ambientGlow, bool ambientMotion,
-        string frameBudget)
+        bool autoUpdate, string frameBudget)
     {
         _loading = true;
         try
@@ -63,6 +64,7 @@ public partial class SettingsPage : UserControl
             SelectBackdrop(backdrop);
             AmbientGlowToggle.IsChecked = ambientGlow;
             AmbientMotionToggle.IsChecked = ambientMotion;
+            AutoUpdateToggle.IsChecked = autoUpdate;
             AmbientMotionToggle.IsEnabled = ambientGlow;
         }
         finally
@@ -151,6 +153,12 @@ public partial class SettingsPage : UserControl
     {
         if (_loading) return;
         AmbientMotionChanged?.Invoke(AmbientMotionToggle.IsChecked == true);
+    }
+
+    private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AutoUpdateChanged?.Invoke(AutoUpdateToggle.IsChecked == true);
     }
 
     private void CpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(false);

@@ -72,9 +72,12 @@ overwrite them — the launcher reports that and builds what is on disk.
 
 ## Updates from inside the app
 
-**Settings → Updates** checks the repository's latest GitHub release. While
-Nexus is being polished nothing is published, so it reports that there is
-nothing to install and the app keeps running the build it has.
+Nexus checks the repository's latest GitHub release once on launch. When a
+newer build is published it downloads the package, verifies the release's
+SHA-256, copies it over the application folder and reopens into it, so a normal
+launch keeps the app current. **Settings → Updates** has an **Install updates
+automatically** switch (on by default) and a manual **Check for updates** /
+**Install update** path with a confirm step.
 
 Pushing to `main` runs `.github/workflows/release.yml`, which builds the Windows
 x64 package and keeps it as a workflow artifact. A GitHub Release is created

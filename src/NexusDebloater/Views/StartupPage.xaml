@@ -6,18 +6,8 @@
              mc:Ignorable="d"
              d:DesignWidth="980">
     <UserControl.Resources>
-<DataTemplate x:Key="StartupRow">
-            <Border Padding="0,7" BorderBrush="#2C2440" BorderThickness="0,0,0,1">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Setter Property="Background" Value="Transparent"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#0EFFFFFF"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
+        <DataTemplate x:Key="StartupRow">
+            <Border Style="{StaticResource DataRow}" Margin="0,1">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -27,15 +17,17 @@
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding Command}" FontSize="10.5" Foreground="{DynamicResource Text.Muted}"
-                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Command}" FontSize="10" Foreground="{DynamicResource Text.Muted}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                   FontFamily="Cascadia Mono, Consolas"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5" Foreground="{DynamicResource Text.Muted}"
+                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5"
+                               Foreground="{DynamicResource Text.Muted}"
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
-                        <Border CornerRadius="5" Padding="7,2" Margin="0,0,6,0" Background="#3A1D2A"
-                                BorderBrush="#6A3A44" BorderThickness="1">
+                        <Border CornerRadius="999" Padding="8,2,9,3" Margin="0,0,6,0" Background="#14FF6B54"
+                                BorderBrush="#40FF6B54" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -46,30 +38,33 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="MISSING TARGET" FontSize="8" FontWeight="SemiBold"
-                                       Foreground="#FFB39F" HorizontalAlignment="Center"/>
+                            <TextBlock Text="MISSING TARGET" FontSize="7.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Accent.Soft}" HorizontalAlignment="Center"/>
                         </Border>
-                        <Border CornerRadius="5" Padding="7,2" HorizontalAlignment="Right"
+                        <Border CornerRadius="999" Padding="8,2,9,3" HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#123027"/>
+                                    <Setter Property="Background" Value="#144CE3B4"/>
+                                    <Setter Property="BorderBrush" Value="#404CE3B4"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Enabled}" Value="False">
-                                            <Setter Property="Background" Value="#241C36"/>
+                                            <Setter Property="Background" Value="#10FFFFFF"/>
+                                            <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock FontSize="8.5" FontWeight="SemiBold" HorizontalAlignment="Center">
+                            <TextBlock FontSize="7.5" FontWeight="SemiBold" HorizontalAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="ENABLED"/>
-                                        <Setter Property="Foreground" Value="#4CE3B4"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Green.Brush}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Enabled}" Value="False">
                                                 <Setter Property="Text" Value="DISABLED"/>
-                                                <Setter Property="Foreground" Value="#9C92AA"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -82,23 +77,24 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <StackPanel>
+    <StackPanel Margin="0,0,0,8">
 
-                            <Grid Margin="0,0,0,18">
-                                <StackPanel Orientation="Horizontal">
-                                    <Grid Width="54" Height="54">
-                                        <Ellipse Fill="{DynamicResource Metric.GlowGreen}" Opacity="0.9"/>
-                                        <Border CornerRadius="16" BorderThickness="1"
-                                                BorderBrush="{DynamicResource Page.Startup}" Background="#0F332A">
-                                            <Border CornerRadius="16" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
-                                                <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="20"
-                                                           Foreground="{DynamicResource Page.Startup}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </Border>
-                                    </Grid>
-                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                        <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Grid Width="54" Height="54">
+                    <Border CornerRadius="15" Background="{DynamicResource Page.Startup}" Opacity="0.14"/>
+                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Startup}"
+                            Opacity="0.55"/>
+                    <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="20"
+                               Foreground="{DynamicResource Page.Startup}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
                             Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Startup}" VerticalAlignment="Center"/>
@@ -106,171 +102,216 @@
                                        Foreground="{DynamicResource Page.Startup}" Margin="6,0,0,0"/>
                         </StackPanel>
                     </Border>
-                                        <TextBlock Text="Startup" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
-                                        <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..."
-                                                   Style="{StaticResource Caption}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </StackPanel>
-                                <Button Content="Refresh inventory" Style="{StaticResource GhostButton}"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center" Click="RefreshStartup_Click"/>
-                            </Grid>
+                    <TextBlock Text="Startup" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..."
+                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Refresh inventory" Style="{StaticResource GhostButton}"
+                    VerticalAlignment="Center" Click="RefreshStartup_Click"/>
+        </Grid>
 
-                            <Border x:Name="StartupLoadingCard" Style="{StaticResource CardBorder}"
-                                    Padding="18,16,18,18" ClipToBounds="True" Margin="0,0,0,12">
-                                <Grid>
-                                    <StackPanel>
-                                        <TextBlock Text="READING STARTUP ENTRIES" Style="{StaticResource Eyebrow}"
-                                                   Margin="0,0,0,6"/>
-                                        <TextBlock Text="Run keys and startup folders are read directly. No boot trace is invented."
-                                                   Style="{StaticResource Caption}" Margin="0,0,0,16" TextWrapping="Wrap"/>
-                                        <Grid Margin="0,0,0,17">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="228"/>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="146" Height="8"
-                                                        Margin="0,8,0,0"/>
-                                            </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="76" Height="18"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,17">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="186"/>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="118" Height="8"
-                                                        Margin="0,8,0,0"/>
-                                            </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="64" Height="18"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid Margin="0,0,0,17">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="254"/>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="132" Height="8"
-                                                        Margin="0,8,0,0"/>
-                                            </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="70" Height="18"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="164"/>
-                                                <Border Style="{StaticResource SkeletonBar}" Width="104" Height="8"
-                                                        Margin="0,8,0,0"/>
-                                            </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="58" Height="18"
-                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                        </Grid>
-                                    </StackPanel>
-                                    <Border x:Name="StartupShimmerBand" Width="260" HorizontalAlignment="Left"
-                                            Opacity="0.7" IsHitTestVisible="False">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#00FFFFFF" Offset="0"/>
-                                                <GradientStop Color="#11FFFFFF" Offset="0.5"/>
-                                                <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.RenderTransform>
-                                            <TranslateTransform x:Name="StartupShimmer"/>
-                                        </Border.RenderTransform>
-                                    </Border>
-                                </Grid>
-                            </Border>
+        <Border x:Name="StartupLoadingCard" Style="{StaticResource SectionCard}" Padding="20,18"
+                ClipToBounds="True">
+            <Grid>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconChip}" Background="#224CE3B4" BorderBrush="#4D4CE3B4">
+                            <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="12"
+                                       Foreground="{DynamicResource Page.Startup}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Reading startup entries" Style="{StaticResource SectionHead}"/>
+                            <TextBlock Text="Run keys and startup folders are read directly. No boot trace is invented."
+                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Style="{StaticResource Hairline}"/>
+                    <Grid Margin="0,0,0,17">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource SkeletonBar}" Width="228"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="146" Height="8" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="76" Height="18"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,17">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource SkeletonBar}" Width="186"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="118" Height="8" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="64" Height="18"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,17">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource SkeletonBar}" Width="254"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="132" Height="8" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="70" Height="18"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource SkeletonBar}" Width="164"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="104" Height="8" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource SkeletonBar}" Width="58" Height="18"
+                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+                <Border x:Name="StartupShimmerBand" Width="260" HorizontalAlignment="Left"
+                        Opacity="0.7" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#00FFFFFF" Offset="0"/>
+                            <GradientStop Color="#11FFFFFF" Offset="0.5"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="StartupShimmer"/>
+                    </Border.RenderTransform>
+                </Border>
+            </Grid>
+        </Border>
 
-                            <Border x:Name="StartupListCard" Style="{StaticResource CardBorder}" Padding="18,4,18,12"
-                                    Visibility="Collapsed">
-                                <StackPanel>
-                                    <UniformGrid Columns="4" Margin="0,13,0,10">
-                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
-                                                CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="#9C92AA" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="TOTAL ENTRIES" Style="{StaticResource Eyebrow}"
-                                                               FontSize="7.5" Margin="6,0,0,0"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="StartupTotalStat" Text="—" Style="{StaticResource Metric}"
-                                                           FontSize="20" Margin="0,5,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
-                                                CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="{DynamicResource Green.Brush}" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="ENABLED" Style="{StaticResource Eyebrow}"
-                                                               FontSize="7.5" Margin="6,0,0,0"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="StartupEnabledStat" Text="—" Style="{StaticResource Metric}"
-                                                           FontSize="20" Margin="0,5,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
-                                                CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="#9C92AA" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="DISABLED" Style="{StaticResource Eyebrow}"
-                                                               FontSize="7.5" Margin="6,0,0,0"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="StartupDisabledStat" Text="—" Style="{StaticResource Metric}"
-                                                           FontSize="20" Margin="0,5,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#141020" BorderBrush="#5A3440" BorderThickness="1"
-                                                CornerRadius="8" Padding="11,8">
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="{DynamicResource Accent.Brush}" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="MISSING TARGET" Style="{StaticResource Eyebrow}"
-                                                               FontSize="7.5" Margin="6,0,0,0"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="StartupBrokenStat" Text="—" Style="{StaticResource Metric}"
-                                                           FontSize="20" Margin="0,5,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </UniformGrid>
-                                    <Border Height="1" Background="#2C2440" Margin="0,0,0,8"/>
-                                    <Grid Margin="0,10,0,2">
-                                        <TextBlock Text="ENTRY" Style="{StaticResource Eyebrow}"/>
-                                        <TextBlock Text="LOCATION" Style="{StaticResource Eyebrow}" HorizontalAlignment="Right"
-                                                   Margin="0,0,150,0"/>
-                                    </Grid>
-                                    <ItemsControl x:Name="StartupList" ItemTemplate="{StaticResource StartupRow}"/>
-                                    <Border x:Name="StartupEmptyHost" Style="{StaticResource EmptyNotice}"
-                                            Margin="0,14,0,4" Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
-                                                       Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="StartupEmpty" Grid.Column="1"
-                                                       Text="No startup entries found." Style="{StaticResource Caption}"
-                                                       Margin="9,0,0,0" TextWrapping="Wrap"/>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
+        <Border x:Name="StartupListCard" Style="{StaticResource SectionCard}" Padding="20,18"
+                Visibility="Collapsed">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconChip}" Background="#224CE3B4" BorderBrush="#4D4CE3B4">
+                            <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="12"
+                                       Foreground="{DynamicResource Page.Startup}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Startup inventory" Style="{StaticResource SectionHead}"/>
+                            <TextBlock Text="Broken entries surface first, then the rest of the list"
+                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right">
+                        <TextBlock Text="REGISTRY + SHELL" Style="{StaticResource PillText}"/>
+                    </Border>
+                </Grid>
 
-                            <TextBlock Style="{StaticResource Micro}" FontSize="10.5" Margin="2,12,0,0" TextWrapping="Wrap"
-                                       Text="Broken entries are listed first. Windows exposes no per-entry boot cost without a boot trace, so this page ranks what it can prove instead of inventing an impact score."/>
+                <Border Style="{StaticResource Hairline}"/>
 
+                <UniformGrid Columns="4" Margin="0,0,0,16">
+                    <Border Style="{StaticResource Tile}" Margin="0,0,5,0" Padding="13,11">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="4" Height="4" Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
+                                <TextBlock Text="TOTAL ENTRIES" Style="{StaticResource TileLabel}" FontSize="8"
+                                           Margin="6,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StartupTotalStat" Text="—" Style="{StaticResource Metric}"
+                                       FontSize="20" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="5,0" Padding="13,11">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="4" Height="4" Fill="{DynamicResource Green.Brush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="ENABLED" Style="{StaticResource TileLabel}" FontSize="8"
+                                           Margin="6,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StartupEnabledStat" Text="—" Style="{StaticResource Metric}"
+                                       FontSize="20" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="5,0" Padding="13,11">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="4" Height="4" Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
+                                <TextBlock Text="DISABLED" Style="{StaticResource TileLabel}" FontSize="8"
+                                           Margin="6,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StartupDisabledStat" Text="—" Style="{StaticResource Metric}"
+                                       FontSize="20" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="5,0,0,0" Padding="13,11"
+                            Background="#14FF6B54" BorderBrush="#40FF6B54">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="4" Height="4" Fill="{DynamicResource Accent.Brush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="MISSING TARGET" Style="{StaticResource TileLabel}" FontSize="8"
+                                           Margin="6,0,0,0" Foreground="{DynamicResource Accent.Soft}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="StartupBrokenStat" Text="—" Style="{StaticResource Metric}"
+                                       FontSize="20" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Border CornerRadius="10" Background="#08FFFFFF" Padding="12,6" Margin="0,0,0,4">
+                    <Grid>
+                        <TextBlock Text="ENTRY" Style="{StaticResource Micro}" FontSize="9"/>
+                        <TextBlock Text="LOCATION" Style="{StaticResource Micro}" FontSize="9"
+                                   HorizontalAlignment="Right" Margin="0,0,150,0"/>
+                    </Grid>
+                </Border>
+                <ItemsControl x:Name="StartupList" ItemTemplate="{StaticResource StartupRow}"/>
+                <Border x:Name="StartupEmptyHost" Style="{StaticResource EmptyNotice}"
+                        Margin="0,14,0,4" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
+                                   Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StartupEmpty" Grid.Column="1"
+                                   Text="No startup entries found." Style="{StaticResource Caption}"
+                                   Margin="9,0,0,0" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Hairline}" Margin="0,16,0,12"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
+                               Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                    <TextBlock Style="{StaticResource SectionNote}" FontSize="10.5"
+                               Text="Windows exposes no per-entry boot cost without a boot trace, so this page ranks what it can prove instead of inventing an impact score."/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Tile}" Padding="15,13">
+            <WrapPanel>
+                <Border Style="{StaticResource Pill}" Margin="0,0,6,0">
+                    <TextBlock Text="HKCU + HKLM RUN" Style="{StaticResource PillText}"/>
+                </Border>
+                <Border Style="{StaticResource Pill}" Margin="0,0,6,0">
+                    <TextBlock Text="STARTUP FOLDERS" Style="{StaticResource PillText}"/>
+                </Border>
+                <Border Style="{StaticResource Pill}" Margin="0,0,6,0">
+                    <TextBlock Text="LOCAL READ" Style="{StaticResource PillText}"/>
+                </Border>
+                <Border Style="{StaticResource Pill}">
+                    <TextBlock Text="NO BOOT TRACE" Style="{StaticResource PillText}"/>
+                </Border>
+            </WrapPanel>
+        </Border>
     </StackPanel>
 </UserControl>

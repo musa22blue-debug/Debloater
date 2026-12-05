@@ -118,16 +118,16 @@
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Hero.Gradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF4B1C29" Offset="0"/>
+        <GradientStop Color="#FF451826" Offset="0"/>
         <GradientStop Color="#FF2C1526" Offset="0.36"/>
         <GradientStop Color="#FF1B1020" Offset="0.7"/>
         <GradientStop Color="#FF110C18" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Hero.Scrim" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#A80C0812" Offset="0"/>
-        <GradientStop Color="#700E0A16" Offset="0.44"/>
-        <GradientStop Color="#140C0814" Offset="0.76"/>
-        <GradientStop Color="#4C0C0812" Offset="1"/>
+        <GradientStop Color="#B80C0812" Offset="0"/>
+        <GradientStop Color="#7A0E0A16" Offset="0.44"/>
+        <GradientStop Color="#3D0C0814" Offset="0.76"/>
+        <GradientStop Color="#5C0C0812" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Sidebar.Gradient" StartPoint="0,0" EndPoint="0.35,1">
         <GradientStop Color="#FF191222" Offset="0"/>
@@ -353,6 +353,92 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <Style x:Key="SectionCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Card.Gradient}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+    </Style>
+
+    <Style x:Key="SectionHead" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="SectionNote" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="17"/>
+    </Style>
+
+    <Style x:Key="Hairline" TargetType="Border">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background" Value="#1FFFFFFF"/>
+        <Setter Property="Margin" Value="0,14,0,14"/>
+    </Style>
+
+    <Style x:Key="IconChip" TargetType="Border">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Background" Value="#12FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#22FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <Style x:Key="DataRow" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#0BFFFFFF"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Tile" TargetType="Border">
+        <Setter Property="CornerRadius" Value="15"/>
+        <Setter Property="Background" Value="#0CFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="15"/>
+    </Style>
+
+    <Style x:Key="TileLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="9.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+    </Style>
+
+    <Style x:Key="TileValue" TargetType="TextBlock" BasedOn="{StaticResource Metric}">
+        <Setter Property="FontSize" Value="23"/>
+        <Setter Property="Margin" Value="0,7,0,0"/>
+    </Style>
+
+    <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Background" Value="#10FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,2,9,3"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="PillText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="8.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+    </Style>
+
 
     <!-- A lighter film for floating surfaces: command palette, dialogs, chips. -->
     <Style x:Key="GlassPanel" TargetType="Border">

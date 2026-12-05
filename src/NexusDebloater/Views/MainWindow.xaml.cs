@@ -76,6 +76,9 @@ public partial class MainWindow : Window
     private double _lastChartMs;
     private int _chartDraws;
     private bool _checkingUpdate;
+    private bool _installingUpdate;
+    private bool _autoUpdate = true;
+    private string? _autoUpdateTried;
     private UpdateCheck? _update;
 
     public MainWindow()
@@ -261,7 +264,7 @@ public partial class MainWindow : Window
 
         ApplyCachedProfile();
         AnnounceUpdate();
-        _ = CheckForUpdatesAsync(silent: true);
+        _ = AutoUpdateOnLaunchAsync();
 
         IsVisibleChanged += (_, _) => UpdateSamplingState();
         StateChanged += (_, _) => UpdateSamplingState();
@@ -1419,6 +1422,11 @@ public partial class MainWindow : Window
         _settingsPage.AmbientMotionChanged += SetAmbientMotion;
         _settingsPage.CheckUpdatesRequested += () => _ = CheckForUpdatesAsync(silent: false);
         _settingsPage.InstallUpdateRequested += () => _ = InstallUpdateAsync();
+        _settingsPage.AutoUpdateChanged += value =>
+        {
+            _autoUpdate = value;
+            AppState.Write("autoUpdate", value ? "1" : "0");
+        };
         _settingsPage.OpenReleaseNotesRequested += OpenReleaseNotes;
         if (_update is null)
         {
@@ -1469,6 +1477,7 @@ public partial class MainWindow : Window
             _backdrop,
             _ambientGlow,
             _ambientMotion,
+            _autoUpdate,
             chartReadout);
 
         _settingsPage.SetFrameBudget(chartReadout);
@@ -1756,6 +1765,9 @@ public partial class MainWindow : Window
         };
         _ambientGlow = AppState.Read("ambientGlow") is not "0";
         _ambientMotion = AppState.Read("ambientMotion") is not "0";
+        _autoUpdate = AppState.Read("autoUpdate") is not "0";
+        var tried = AppState.Read("autoUpdateTried");
+        _autoUpdateTried = string.IsNullOrWhiteSpace(tried) ? null : tried;
 
         ApplyBackdrop(_backdrop, false);
         ApplyAmbience();
@@ -1780,7 +1792,7 @@ public partial class MainWindow : Window
         var warm = ThemeService.Current.Key is "signal" or "paragon";
         var dim = ThemeService.Glass == GlassMode.Liquid ? 0.72 : 1.0;
 
-        HeroTexture.Opacity = (warm ? 0.42 : 0.10) * dim;
+        HeroTexture.Opacity = (warm ? 0.32 : 0.08) * dim;
         SidebarTexture.Opacity = (warm ? 0.22 : 0.08) * dim;
     }
 
@@ -2099,11 +2111,18 @@ public partial class MainWindow : Window
     private void ApplyUpdateResult(UpdateCheck check, bool announce)
     {
         _update = check;
+        var busy = _checkingUpdate || _installingUpdate;
         _settingsPage?.SetReleaseNotes(check.Error is null && !string.IsNullOrWhiteSpace(check.PageUrl));
+
+        if (_autoUpdateTried is not null && check.Error is null && !check.Unpublished && !check.HasUpdate)
+        {
+            _autoUpdateTried = null;
+            AppState.Write("autoUpdateTried", string.Empty);
+        }
 
         if (check.Unpublished)
         {
-            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · not published yet", false, false);
+            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · not published yet", false, busy);
             _settingsPage?.SetUpdateNote(
                 "Nexus is not published yet, so there is nothing to install. Builds come from main while it is being polished.");
             SetUpdateChip(false, "UPDATE");
@@ -2112,7 +2131,7 @@ public partial class MainWindow : Window
 
         if (check.Error is not null)
         {
-            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, false);
+            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, busy);
             _settingsPage?.SetUpdateNote(check.Error);
             SetUpdateChip(false, "UPDATE");
             if (announce) ShowToast(check.Error, true);
@@ -2122,7 +2141,7 @@ public partial class MainWindow : Window
         if (check.HasUpdate)
         {
             _settingsPage?.SetUpdateStatus(
-                $"{check.Tag} is available · you are running v{UpdateService.CurrentText}", true, false);
+                $"{check.Tag} is available · you are running v{UpdateService.CurrentText}", true, busy);
             _settingsPage?.SetUpdateNote(string.IsNullOrWhiteSpace(check.Notes)
                 ? "Click Install update to download the new build and restart into it."
                 : FirstLine(check.Notes!));
@@ -2132,15 +2151,75 @@ public partial class MainWindow : Window
         }
 
         _settingsPage?.SetUpdateStatus(
-            $"v{UpdateService.CurrentText} is the latest published build.", false, false);
+            $"v{UpdateService.CurrentText} is the latest published build.", false, busy);
         _settingsPage?.SetUpdateNote("You are up to date. Nexus checks again on the next launch.");
         SetUpdateChip(false, "UPDATE");
     }
 
+    private static bool DialogOpen()
+    {
+        var main = Application.Current?.MainWindow;
+        return Application.Current?.Windows.OfType<Window>()
+            .Any(w => w.IsVisible && !ReferenceEquals(w, main) &&
+                      (ReferenceEquals(w.Owner, main) || w.ShowInTaskbar)) == true;
+    }
+
+    /// <summary>
+    /// One silent check per launch. When automatic installs are enabled and a newer
+    /// published build exists, it is applied and Nexus reopens into it.
+    /// </summary>
+    private async Task AutoUpdateOnLaunchAsync()
+    {
+        try
+        {
+            await Task.Delay(1600);
+            if (!IsVisible) return;
+
+            await CheckForUpdatesAsync(silent: true);
+
+            if (!_autoUpdate || _update?.CanInstall != true) return;
+
+            // A release that failed its version check is never retried automatically:
+            // that would reopen the old build straight into the same broken package.
+            var tag = _update.Tag;
+            if (!string.IsNullOrWhiteSpace(tag) &&
+                string.Equals(tag, _autoUpdateTried, StringComparison.OrdinalIgnoreCase))
+            {
+                _settingsPage?.SetUpdateNote(
+                    $"Automatic install already tried {tag}. Open Settings > Updates to retry it by hand.");
+                return;
+            }
+
+            // Never close Nexus in the middle of a scan, an export or an open dialog.
+            for (var i = 0; i < 240 && (_scanning || _exporting || DialogOpen()); i++)
+                await Task.Delay(500);
+
+            if (!_autoUpdate || _scanning || _exporting || DialogOpen())
+            {
+                _settingsPage?.SetUpdateNote(
+                    "Nexus was busy, so the update will be applied on the next launch.");
+                ShowToast("Update deferred until the next launch");
+                return;
+            }
+
+            await InstallUpdateAsync(automatic: true);
+        }
+        catch
+        {
+            // A failed launch check must never interrupt startup.
+        }
+    }
+
     private async Task CheckForUpdatesAsync(bool silent)
     {
-        if (_checkingUpdate) return;
+        if (_checkingUpdate)
+        {
+            if (!silent) _settingsPage?.SetUpdateNote("An update check is already running.");
+            return;
+        }
+
         _checkingUpdate = true;
+        var failed = false;
 
         try
         {
@@ -2151,26 +2230,33 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            failed = true;
+            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, false);
             _settingsPage?.SetUpdateNote("Update check failed: " + ex.Message);
             if (!silent) ShowToast("Update check failed", true);
         }
         finally
         {
             _checkingUpdate = false;
+            if (!failed && _update is not null) ApplyUpdateResult(_update, announce: false);
         }
     }
 
-    private async Task InstallUpdateAsync()
+    private async Task InstallUpdateAsync(bool automatic = false)
     {
+        if (_installingUpdate) return;
+
         var check = _update;
         if (check is null || !check.CanInstall)
         {
-            ShowToast("No downloadable update is available", true);
+            if (!automatic) ShowToast("No downloadable update is available", true);
             return;
         }
 
+        _installingUpdate = true;
         try
         {
+            if (automatic) ShowToast($"{check.Tag} is available - updating Nexus");
             _settingsPage?.SetUpdateStatus($"Downloading {check.Tag}...", false, true);
             var progress = new Progress<double>(value =>
                 _settingsPage?.SetUpdateNote($"Downloading... {value * 100:0}%"));
@@ -2180,16 +2266,41 @@ public partial class MainWindow : Window
             _settingsPage?.SetUpdateNote("Unpacking the new build...");
             var staged = UpdateService.Stage(zip, check);
 
+            if (automatic && !_autoUpdate)
+            {
+                _settingsPage?.SetUpdateNote(
+                    "Installing automatically was turned off, so Nexus kept the current build.");
+                return;
+            }
+
+            if (automatic && (_scanning || _exporting || DialogOpen()))
+            {
+                _settingsPage?.SetUpdateNote(
+                    "The update is downloaded, but Nexus is busy. It will finish on the next launch.");
+                return;
+            }
+
+            if (automatic)
+            {
+                _autoUpdateTried = check.Tag;
+                AppState.Write("autoUpdateTried", check.Tag ?? string.Empty);
+                AppState.Flush();
+            }
+
             if (!UpdateService.TryStartApplier(staged, check.Latest?.ToString(3), out var reason))
             {
                 _settingsPage?.SetUpdateStatus($"Could not install {check.Tag}.", true, false);
                 _settingsPage?.SetUpdateNote(reason + " Run Run-Nexus.cmd from the repository instead.");
-                ShowToast("Update could not be applied", true);
+                ShowToast(automatic
+                    ? "Could not install the update - Settings > Updates has details"
+                    : "Update could not be applied", !automatic);
                 return;
             }
 
             _settingsPage?.SetUpdateStatus("Update ready - restarting...", false, true);
-            ShowToast("Nexus is restarting into the new build");
+            ShowToast(automatic
+                ? $"Updating to {check.Tag} - Nexus will reopen"
+                : "Nexus is restarting into the new build");
             await Task.Delay(900);
             Application.Current.Shutdown();
         }
@@ -2197,7 +2308,14 @@ public partial class MainWindow : Window
         {
             _settingsPage?.SetUpdateStatus("Update failed.", true, false);
             _settingsPage?.SetUpdateNote(ex.Message);
-            ShowToast("Update failed: " + ex.Message, true);
+            ShowToast(automatic
+                ? "Update failed - Settings > Updates has details"
+                : "Update failed: " + ex.Message, !automatic);
+        }
+        finally
+        {
+            _installingUpdate = false;
+            if (_update is not null) ApplyUpdateResult(_update, announce: false);
         }
     }
 
