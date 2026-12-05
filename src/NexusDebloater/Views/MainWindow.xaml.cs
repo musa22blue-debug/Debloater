@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Line = System.Windows.Shapes.Line;
 using System.Windows.Threading;
 using NexusDebloater.Controls;
 using NexusDebloater.Models;
@@ -19,6 +20,7 @@ using NexusDebloater.Services.Detection;
 using NexusDebloater.Services.Licensing;
 using NexusDebloater.Services.Planning;
 using NexusDebloater.Services.Reporting;
+using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Views;
 
@@ -28,6 +30,8 @@ public partial class MainWindow : Window
 
     private readonly double[] _cpuHistory = new double[HistoryLength];
     private readonly double[] _gpuHistory = new double[HistoryLength];
+    private readonly double[] _memHistory = new double[HistoryLength];
+    private readonly double[] _diskHistory = new double[HistoryLength];
     private readonly DispatcherTimer _timer;
     private readonly LiveMetrics _metrics = new();
     private readonly HardwareSampler _sampler = new();
@@ -62,6 +66,14 @@ public partial class MainWindow : Window
     private bool _isWindowActive = true;
     private bool _hasScannedOnce;
     private int _metricTicks;
+    private string _backdrop = "nebula";
+    private bool _ambientGlow = true;
+    private bool _ambientMotion = true;
+    private double _nebulaShown = 0.42;
+    private double _emberShown;
+    private const double AmbientOpacity = 0.54;
+    private double _lastChartMs;
+    private int _chartDraws;
 
     public MainWindow()
     {
@@ -69,17 +81,22 @@ public partial class MainWindow : Window
 
         CacheNavRows();
         ApplyPreferences();
-        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0");
+        AppVersionText.Text = "v" + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0");
 
         for (var i = 0; i < HistoryLength; i++)
         {
             _cpuHistory[i] = double.NaN;
             _gpuHistory[i] = double.NaN;
+            _memHistory[i] = double.NaN;
+            _diskHistory[i] = double.NaN;
         }
+
+        ThemeNameText.Text = ThemeService.Current.Name;
+        ThemeService.Changed += OnThemeChanged;
 
         SourceInitialized += (_, _) =>
         {
-            try { NativeBlur.Apply(this); } catch { }
+            try { NativeBlur.Apply(this, ThemeService.Glass); } catch { }
         };
 
         try { Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/nexus.ico")); }
@@ -140,6 +157,22 @@ public partial class MainWindow : Window
                 return;
             }
 
+            if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+            {
+                if (e.Key == Key.T)
+                {
+                    CycleTheme();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.G)
+                {
+                    ApplyGlass(((int)ThemeService.Glass + 1) % 3);
+                    e.Handled = true;
+                }
+
+                return;
+            }
+
             if (Keyboard.Modifiers == ModifierKeys.Control)
             {
                 if (e.Key == Key.R) { Rescan_Click(this, new RoutedEventArgs()); e.Handled = true; }
@@ -176,6 +209,7 @@ public partial class MainWindow : Window
         SizeChanged += (_, _) => QueueChartDraw();
         Closed += (_, _) =>
         {
+            ThemeService.Changed -= OnThemeChanged;
             _timer.Stop();
             _scoreTimer?.Stop();
             _toastTimer?.Stop();
@@ -320,7 +354,7 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
         if (AppState.Read("seenVersion") == version) return;
 
         AppState.Write("seenVersion", version);
@@ -388,6 +422,20 @@ public partial class MainWindow : Window
         LiveLabel.Text = active ? "LIVE" : "PAUSED";
         LiveLabel.Foreground = (Brush?)TryFindResource(active ? "Text.Secondary" : "Text.Muted") ?? Brushes.Gray;
         LiveDot.Fill = (Brush?)TryFindResource(active ? "Green.Brush" : "Text.Muted") ?? Brushes.Gray;
+
+        LiveDot.BeginAnimation(OpacityProperty, null);
+        if (active && MotionPolicy.Enabled)
+        {
+            LiveDot.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.28, TimeSpan.FromMilliseconds(1100))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            });
+        }
+        else
+        {
+            LiveDot.Opacity = active ? 1 : 0.72;
+        }
         LivePill.ToolTip = active
             ? "Live readings refresh every second; monitoring pauses when Nexus is minimized or in the background"
             : "Monitoring is paused while another window is active. Focus Nexus to resume; change this in Settings.";
@@ -428,9 +476,12 @@ public partial class MainWindow : Window
         {
             _cpuHistory[i] = double.NaN;
             _gpuHistory[i] = double.NaN;
+            _memHistory[i] = double.NaN;
+            _diskHistory[i] = double.NaN;
         }
 
         UpdateChartWindowLabel();
+        QueueChartDraw();
     }
 
     // --------------------------------------------------------------- identity --
@@ -794,6 +845,17 @@ public partial class MainWindow : Window
         }
 
         PushGpu(hardware.GpuUtilization);
+        PushMem(_metrics.RamUsedPercent);
+        PushDisk(_metrics.DiskUsedPercent);
+
+        if (Page_Home.Visibility == Visibility.Visible)
+        {
+            CpuSpark.Values = Snapshot(_cpuHistory);
+            GpuSpark.Values = Snapshot(_gpuHistory);
+            MemSpark.Values = Snapshot(_memHistory);
+            DiskSpark.Values = Snapshot(_diskHistory);
+        }
+
         SessionUptime.Text = FormatUptime(TimeSpan.FromMilliseconds(Environment.TickCount64));
 
         UpdateChartReadout();
@@ -836,6 +898,25 @@ public partial class MainWindow : Window
     {
         Array.Copy(_cpuHistory, 1, _cpuHistory, 0, HistoryLength - 1);
         _cpuHistory[^1] = value;
+    }
+
+    private void PushMem(double value)
+    {
+        Array.Copy(_memHistory, 1, _memHistory, 0, HistoryLength - 1);
+        _memHistory[^1] = value;
+    }
+
+    private void PushDisk(double value)
+    {
+        Array.Copy(_diskHistory, 1, _diskHistory, 0, HistoryLength - 1);
+        _diskHistory[^1] = value;
+    }
+
+    private static double[] Snapshot(double[] source)
+    {
+        var copy = new double[source.Length];
+        Array.Copy(source, copy, source.Length);
+        return copy;
     }
 
     private void UpdateChartWindowLabel()
@@ -956,9 +1037,11 @@ public partial class MainWindow : Window
 
         var data = _showGpu ? _gpuHistory : _cpuHistory;
 
+        var started = Stopwatch.GetTimestamp();
+
         var lineGeometry = new PathGeometry();
         var fillGeometry = new PathGeometry();
-        var run = new List<Point>();
+        var run = new List<Point>(HistoryLength);
         Point? last = null;
 
         void FinishRun()
@@ -968,17 +1051,16 @@ public partial class MainWindow : Window
             if (run.Count > 1)
             {
                 var lineFigure = new PathFigure { StartPoint = run[0], IsClosed = false };
-                var lineSegment = new PolyLineSegment();
-                for (var i = 1; i < run.Count; i++) lineSegment.Points.Add(run[i]);
-                lineFigure.Segments.Add(lineSegment);
+                AppendSmooth(lineFigure, run);
                 lineGeometry.Figures.Add(lineFigure);
             }
 
+            // The fill closes the same smoothed curve down to the baseline, so the
+            // gradient hugs the line instead of cutting corners under it.
             var fillFigure = new PathFigure { StartPoint = new Point(run[0].X, h), IsClosed = true };
-            var fillSegment = new PolyLineSegment();
-            foreach (var point in run) fillSegment.Points.Add(point);
-            fillSegment.Points.Add(new Point(run[^1].X, h));
-            fillFigure.Segments.Add(fillSegment);
+            fillFigure.Segments.Add(new LineSegment(run[0], false));
+            AppendSmooth(fillFigure, run);
+            fillFigure.Segments.Add(new LineSegment(new Point(run[^1].X, h), false));
             fillGeometry.Figures.Add(fillFigure);
 
             run.Clear();
@@ -1000,6 +1082,9 @@ public partial class MainWindow : Window
 
         FinishRun();
 
+        lineGeometry.Freeze();
+        fillGeometry.Freeze();
+
         ChartLine.Data = lineGeometry;
         ChartFill.Data = fillGeometry;
         if (ChartGlow is not null) ChartGlow.Data = lineGeometry;
@@ -1016,7 +1101,87 @@ public partial class MainWindow : Window
         else
         {
             ChartDot.Visibility = Visibility.Collapsed;
+            HideChartHover();
         }
+
+        var summary = SummariseChart();
+        if (ChartAverageLine is not null)
+        {
+            if (summary.Count > 1)
+            {
+                var y = h - Math.Clamp(summary.Average, 0, 100) / 100.0 * h;
+                ChartAverageLine.X1 = 0;
+                ChartAverageLine.X2 = w;
+                ChartAverageLine.Y1 = y;
+                ChartAverageLine.Y2 = y;
+                ChartAverageLine.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                ChartAverageLine.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        _lastChartMs = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+        _chartDraws++;
+        if (SettingsHost.Visibility == Visibility.Visible) _settingsPage?.SetFrameBudget(FrameBudget());
+    }
+
+    private static void AppendSmooth(PathFigure figure, List<Point> points) =>
+        Curves.AppendSmooth(figure, points);
+
+    private void ChartOverlay_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (ChartOverlay is null || ChartCrosshair is null) return;
+
+        var w = ChartOverlay.ActualWidth;
+        var h = ChartOverlay.ActualHeight;
+        if (w < 20 || h < 20) return;
+
+        var data = _showGpu ? _gpuHistory : _cpuHistory;
+        var x = Math.Clamp(e.GetPosition(ChartOverlay).X, 0, w);
+        var index = (int)Math.Round(x / w * (HistoryLength - 1));
+        var value = data[index];
+        if (double.IsNaN(value))
+        {
+            HideChartHover();
+            return;
+        }
+
+        var pointX = index / (double)(HistoryLength - 1) * w;
+        var pointY = h - Math.Clamp(value, 0, 100) / 100.0 * h;
+
+        ChartCrosshair.X1 = pointX;
+        ChartCrosshair.X2 = pointX;
+        ChartCrosshair.Y1 = 0;
+        ChartCrosshair.Y2 = h;
+        ChartCrosshair.Visibility = Visibility.Visible;
+
+        Canvas.SetLeft(ChartHoverDot, pointX - 4.5);
+        Canvas.SetTop(ChartHoverDot, pointY - 4.5);
+        ChartHoverDot.Visibility = Visibility.Visible;
+
+        ChartHoverValue.Text = $"{value:F0}%";
+        ChartHoverTime.Text = index == HistoryLength - 1
+            ? ShouldSample ? "now" : "last sample"
+            : $"-{HistoryLength - 1 - index}s";
+        ChartHoverCard.Visibility = Visibility.Visible;
+        ChartHoverCard.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        var cardWidth = ChartHoverCard.DesiredSize.Width;
+        var cardHeight = ChartHoverCard.DesiredSize.Height;
+        Canvas.SetLeft(ChartHoverCard, Math.Clamp(pointX + 14, 0, Math.Max(0, w - cardWidth)));
+        Canvas.SetTop(ChartHoverCard, Math.Clamp(pointY - cardHeight - 12, 0, Math.Max(0, h - cardHeight)));
+    }
+
+    private void ChartOverlay_MouseLeave(object sender, MouseEventArgs e) => HideChartHover();
+
+    private void HideChartHover()
+    {
+        if (ChartCrosshair is null) return;
+        ChartCrosshair.Visibility = Visibility.Collapsed;
+        ChartHoverDot.Visibility = Visibility.Collapsed;
+        ChartHoverCard.Visibility = Visibility.Collapsed;
     }
 
     // ----------------------------------------------------------------- chips --
@@ -1180,6 +1345,8 @@ public partial class MainWindow : Window
         }
 
         CrumbText.Text = title;
+        PlayPageBeam();
+        ApplyCrumbColor();
         if (MotionPolicy.Enabled)
         {
             CrumbText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(190))
@@ -1254,7 +1421,14 @@ public partial class MainWindow : Window
             page.RenderTransform = null;
         }
 
-        if (isHome) QueueChartDraw();
+        if (isHome)
+        {
+            CpuSpark.Values = Snapshot(_cpuHistory);
+            GpuSpark.Values = Snapshot(_gpuHistory);
+            MemSpark.Values = Snapshot(_memHistory);
+            DiskSpark.Values = Snapshot(_diskHistory);
+            QueueChartDraw();
+        }
     }
 
     private void EnsureReviewPage()
@@ -1297,6 +1471,15 @@ public partial class MainWindow : Window
         _settingsPage.ClearCacheRequested += ClearScanCache;
         _settingsPage.WhatsNewRequested += () => WhatsNew_Click(this, new RoutedEventArgs());
         _settingsPage.ResetRequested += ResetInterfaceSettings;
+        _settingsPage.ThemeChanged += ApplyTheme;
+        _settingsPage.GlassChanged += ApplyGlass;
+        _settingsPage.BackdropChanged += key =>
+        {
+            ApplyBackdrop(key);
+            ConfigureSettingsPage();
+        };
+        _settingsPage.AmbientGlowChanged += SetAmbientGlow;
+        _settingsPage.AmbientMotionChanged += SetAmbientMotion;
         SettingsHost.Content = _settingsPage;
     }
 
@@ -1332,7 +1515,8 @@ public partial class MainWindow : Window
     private void ConfigureSettingsPage()
     {
         if (_settingsPage is null) return;
-        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
+        var chartReadout = FrameBudget();
         _settingsPage.Configure(
             _pauseWhenInactive,
             _reduceMotion,
@@ -1341,7 +1525,23 @@ public partial class MainWindow : Window
             $"v{version} · Windows {Environment.OSVersion.Version}",
             $"{Environment.MachineName} · {Environment.UserName}",
             IsElevated() ? "Administrator / elevated" : "Standard user / not elevated",
-            DataFolder);
+            DataFolder,
+            ThemeService.Current.Key,
+            (int)ThemeService.Glass,
+            _backdrop,
+            _ambientGlow,
+            _ambientMotion,
+            chartReadout);
+
+        _settingsPage.SetFrameBudget(chartReadout);
+    }
+
+    private string FrameBudget()
+    {
+        // Deliberately not called a "frame budget": this times how long Nexus
+        // spends building the chart geometry, one redraw at a time.
+        if (_chartDraws == 0) return "No redraw yet · sampler 1 Hz · 60 s window";
+        return $"{_lastChartMs:F2} ms last build · {_chartDraws} redraws this session · sampler 1 Hz";
     }
 
     public void PlayIntro()
@@ -1350,6 +1550,60 @@ public partial class MainWindow : Window
 
         AnimateEntrance();
         AnimateSidebar();
+
+        // No perpetual loop on the hero image: the ambient field carries the
+        // motion and this keeps a large bitmap off the compositor.
+        AmbientLayer.BeginAnimation(OpacityProperty, null);
+        AmbientLayer.Opacity = _ambientGlow ? AmbientOpacity : 0;
+        if (_ambientGlow)
+        {
+            AmbientLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, AmbientOpacity,
+                TimeSpan.FromMilliseconds(900))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(120),
+                EasingFunction = EaseOut,
+                FillBehavior = FillBehavior.Stop
+            });
+        }
+
+        AppearanceChipButton.RenderTransformOrigin = new Point(0.5, 0.5);
+        var chipScale = new ScaleTransform(0.92, 0.92);
+        AppearanceChipButton.RenderTransform = chipScale;
+        chipScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(520))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(260), EasingFunction = SpringEase
+            });
+        chipScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(520))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(260), EasingFunction = SpringEase
+            });
+    }
+
+    /// <summary>A hairline of the destination's colour sweeps across the top edge.</summary>
+    private void PlayPageBeam()
+    {
+        if (PageBeam is null || PageBeamScale is null) return;
+
+        PageBeamScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        PageBeam.BeginAnimation(OpacityProperty, null);
+
+        if (!MotionPolicy.Enabled)
+        {
+            PageBeam.Opacity = 0;
+            return;
+        }
+
+        PageBeamScale.ScaleX = 0;
+        PageBeamScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(560)) { EasingFunction = EaseOut });
+        PageBeam.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0.95, 0, TimeSpan.FromMilliseconds(950))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(240),
+                EasingFunction = EaseOut
+            });
     }
 
     private void AnimateSidebar()
@@ -1511,6 +1765,17 @@ public partial class MainWindow : Window
         });
     }
 
+    private static string PageAccentKey(string title) => title switch
+    {
+        "Home" => "Page.Home",
+        "Review" => "Page.Review",
+        "Resources" => "Page.Resources",
+        "Debloating" => "Page.Debloat",
+        "Startup" => "Page.Startup",
+        "Settings" => "Page.Settings",
+        _ => "Page.Preview"
+    };
+
     private static string Describe(string title) => title switch
     {
         "General" => "A single guided surface for the everyday Windows choices — plain-language labels, current state and a visible way back. Read-only in this release.",
@@ -1541,7 +1806,168 @@ public partial class MainWindow : Window
             ? savedMotion == "1"
             : !System.Windows.SystemParameters.ClientAreaAnimation;
         MotionPolicy.SetReduced(_reduceMotion);
+
+        _backdrop = AppState.Read("backdrop") switch
+        {
+            "ember" => "ember",
+            "plain" => "plain",
+            _ => "nebula"
+        };
+        _ambientGlow = AppState.Read("ambientGlow") is not "0";
+        _ambientMotion = AppState.Read("ambientMotion") is not "0";
+
+        ApplyBackdrop(_backdrop, false);
+        ApplyAmbience();
+        ApplyTextureTint();
     }
+
+    // ------------------------------------------------------------- appearance --
+
+    private void ApplyCrumbColor()
+    {
+        CrumbText.Foreground = (Brush?)TryFindResource(PageAccentKey(CrumbText.Text))
+                               ?? (Brush?)TryFindResource("Text.Secondary")
+                               ?? Brushes.Gray;
+    }
+
+    /// <summary>
+    /// The ember textures are baked crimson, so cool palettes only carry a
+    /// trace of them and let the accent wash own the surface.
+    /// </summary>
+    private void ApplyTextureTint()
+    {
+        var warm = ThemeService.Current.Key is "signal" or "paragon";
+        var dim = ThemeService.Glass == GlassMode.Liquid ? 0.72 : 1.0;
+
+        HeroTexture.Opacity = (warm ? 0.72 : 0.16) * dim;
+        SidebarTexture.Opacity = (warm ? 0.42 : 0.12) * dim;
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(() => OnThemeChanged(sender, e)));
+            return;
+        }
+
+        ThemeNameText.Text = ThemeService.Current.Name;
+        ApplyChartSeriesColor();
+        ApplyCrumbColor();
+        ApplyTextureTint();
+        DrawChart();
+
+        try { NativeBlur.Apply(this, ThemeService.Glass); } catch { }
+
+        if (MotionPolicy.Enabled)
+        {
+            ThemeDot.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.55, TimeSpan.FromMilliseconds(120))
+            {
+                AutoReverse = true
+            });
+        }
+    }
+
+    private void ApplyTheme(string key)
+    {
+        if (string.Equals(key, ThemeService.Current.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            ConfigureSettingsPage();
+            return;
+        }
+
+        ThemeService.Apply(key);
+        ConfigureSettingsPage();
+        ShowToast($"{ThemeService.Current.Name} applied across every section");
+    }
+
+    private void CycleTheme()
+    {
+        var all = ThemePreset.All;
+        var index = Array.FindIndex(all, preset => preset.Key == ThemeService.Current.Key);
+        ApplyTheme(all[(index + 1) % all.Length].Key);
+    }
+
+    private void ApplyGlass(int level)
+    {
+        var mode = (GlassMode)Math.Clamp(level, 0, 2);
+        // SetGlass raises Changed, which re-applies the DWM backdrop and texture
+        // tint through OnThemeChanged. Only the backdrop dimming is ours to do.
+        ThemeService.SetGlass(mode);
+        ApplyBackdrop(_backdrop, false);
+        ConfigureSettingsPage();
+        ShowToast(mode switch
+        {
+            GlassMode.Solid => "Glass off - surfaces are opaque",
+            GlassMode.Frosted => "Frosted glass - desktop softly blurred behind Nexus",
+            _ => "Liquid glass - acrylic refraction with a lighter card film"
+        });
+    }
+
+    private void ApplyBackdrop(string key, bool animate = true)
+    {
+        _backdrop = key is "ember" or "plain" ? key : "nebula";
+        AppState.Write("backdrop", _backdrop);
+
+        // Liquid glass needs a quieter atmosphere behind the film or the
+        // desktop stops reading through it.
+        var dim = ThemeService.Glass switch
+        {
+            GlassMode.Solid => 1.0,
+            GlassMode.Frosted => 0.86,
+            _ => 0.60
+        };
+        var nebula = _backdrop == "nebula" ? 0.42 * dim : 0.0;
+        var ember = _backdrop == "ember" ? 0.50 * dim : 0.0;
+
+        if (!animate || !MotionPolicy.Enabled)
+        {
+            BackdropNebula.BeginAnimation(OpacityProperty, null);
+            BackdropEmber.BeginAnimation(OpacityProperty, null);
+            BackdropNebula.Opacity = nebula;
+            BackdropEmber.Opacity = ember;
+            _nebulaShown = nebula;
+            _emberShown = ember;
+            ConfigureSettingsPage();
+            return;
+        }
+
+        // Explicit From values: WPF otherwise animates from the stored base
+        // value, which is not what is on screen mid-crossfade.
+        BackdropNebula.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(_nebulaShown, nebula, TimeSpan.FromMilliseconds(420)) { EasingFunction = EaseOut });
+        BackdropEmber.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(_emberShown, ember, TimeSpan.FromMilliseconds(480)) { EasingFunction = EaseOut });
+        _nebulaShown = nebula;
+        _emberShown = ember;
+        ConfigureSettingsPage();
+    }
+
+    private void ApplyAmbience()
+    {
+        AmbientLayer.BeginAnimation(OpacityProperty, null);
+        AmbientLayer.Opacity = _ambientGlow ? AmbientOpacity : 0;
+        AmbientLayer.Animate = _ambientMotion && _ambientGlow;
+    }
+
+    private void SetAmbientGlow(bool on)
+    {
+        _ambientGlow = on;
+        AppState.Write("ambientGlow", on ? "1" : "0");
+        ApplyAmbience();
+        ConfigureSettingsPage();
+    }
+
+    private void SetAmbientMotion(bool on)
+    {
+        _ambientMotion = on;
+        AppState.Write("ambientMotion", on ? "1" : "0");
+        ApplyAmbience();
+        ConfigureSettingsPage();
+    }
+
+    private void Appearance_Click(object sender, RoutedEventArgs e) =>
+        ShowPage("Settings", FindNavButton("Settings"));
 
     private void SetReduceMotion(bool reduce)
     {
@@ -1553,6 +1979,7 @@ public partial class MainWindow : Window
         ConfigureSettingsPage();
         if (reduce) StopPageMotion();
         _scoreTimer?.Stop();
+        ApplyAmbience();
 
         if (!reduce)
         {
@@ -1574,6 +2001,8 @@ public partial class MainWindow : Window
             foreach (var bar in new[] { HealthFreeBar, HealthStartupBar, HealthServicesBar, HealthAppsBar })
                 SetBarValue(bar, 0);
         }
+
+        ApplyTextureTint();
 
         ScoreValue.BeginAnimation(OpacityProperty, null);
         ScoreValue.Opacity = 1;
@@ -1638,7 +2067,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
+            var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "0.8.0";
             var lines = new[]
             {
                 $"Nexus Tweaking Utility v{version}",
@@ -1674,12 +2103,37 @@ public partial class MainWindow : Window
         AppState.Write("rememberPage", "1");
         SetChart(false);
         SetReduceMotion(!System.Windows.SystemParameters.ClientAreaAnimation);
+
+        ThemeService.Apply("signal");
+        ThemeService.SetGlass(GlassMode.Frosted);
+        try { NativeBlur.Apply(this, GlassMode.Frosted); } catch { }
+        _ambientGlow = true;
+        _ambientMotion = true;
+        AppState.Write("ambientGlow", "1");
+        AppState.Write("ambientMotion", "1");
+        ApplyBackdrop("nebula");
+        ApplyAmbience();
+        ConfigureSettingsPage();
+
         ShowPage("Home", FindNavButton("Home"));
         UpdateSamplingState();
         ShowToast("Interface preferences reset");
     }
 
     // ------------------------------------------------------------------- toast --
+
+    private void AnimateToastCountdown(bool error)
+    {
+        ToastCountdown.Background = error ? ErrorAccent : (Brush)FindResource("Accent.Brush");
+        ToastCountdownScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        ToastCountdownScale.ScaleX = 0;
+
+        if (!MotionPolicy.Enabled) return;
+
+        // Linear on purpose: the rail is a clock, not an ornament.
+        ToastCountdownScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(1, 0, TimeSpan.FromSeconds(2.8)));
+    }
 
     private void ShowToast(string message, bool error = false)
     {
@@ -1689,6 +2143,8 @@ public partial class MainWindow : Window
         ToastGlyph.Foreground = accent;
         ToastAccent.Background = accent;
         Toast.BorderBrush = error ? ErrorBorder : ToastBorder;
+        AnimateToastCountdown(error);
+
         if (MotionPolicy.Enabled)
         {
             Toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
@@ -1857,6 +2313,31 @@ public partial class MainWindow : Window
         AddAction("What's new", "Open the release log", "\uE946", string.Empty,
             () => WhatsNew_Click(this, new RoutedEventArgs()));
         AddAction("Clear cached profile", "Make the next profile scan start fresh", "\uE74D", string.Empty, ClearScanCache);
+
+        foreach (var preset in ThemePreset.All)
+        {
+            var key = preset.Key;
+            AddAction($"Theme · {preset.Name}", preset.Note, "\uE790",
+                key == ThemeService.Current.Key ? "ACTIVE" : string.Empty,
+                () => ApplyTheme(key));
+        }
+
+        AddAction("Cycle glass finish", "Solid, frosted or liquid surfaces", "\uE7B3", string.Empty,
+            () => ApplyGlass(((int)ThemeService.Glass + 1) % 3));
+        AddAction("Backdrop · Nebula", "Crimson atmosphere wash", "\uE81E",
+            _backdrop == "nebula" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("nebula"));
+        AddAction("Backdrop · Ember", "Warm ember haze", "\uE81E",
+            _backdrop == "ember" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("ember"));
+        AddAction("Backdrop · Bare", "No atmosphere layer", "\uE81E",
+            _backdrop == "plain" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("plain"));
+        AddAction(_ambientGlow ? "Turn ambient glow off" : "Turn ambient glow on",
+            "Tint the window with the palette's slow aurora", "\uE706", string.Empty,
+            () => SetAmbientGlow(!_ambientGlow));
+        AddAction(_ambientMotion ? "Freeze ambient drift" : "Animate ambient drift",
+            "Keep the aurora still while leaving the glow on", "\uE706", string.Empty,
+            () => SetAmbientMotion(!_ambientMotion));
+        AddAction("Appearance settings", "Theme, glass, backdrop and ambience", "\uE713", string.Empty,
+            () => ShowPage("Settings", FindNavButton("Settings")));
     }
 
     private void AddAction(string title, string hint, string glyph, string shortcut, Action action)

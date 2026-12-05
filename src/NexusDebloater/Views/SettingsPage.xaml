@@ -4,16 +4,16 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignWidth="980">
+             d:DesignWidth="1120">
     <UserControl.Resources>
         <Style x:Key="SettingTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
         </Style>
         <Style x:Key="SettingHint" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Muted}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="LineHeight" Value="17"/>
             <Setter Property="Margin" Value="0,4,18,0"/>
@@ -21,34 +21,112 @@
         <Style x:Key="SettingSeparator" TargetType="Border">
             <Setter Property="Height" Value="1"/>
             <Setter Property="Background" Value="#24262D"/>
-            <Setter Property="Margin" Value="0,15,0,15"/>
+            <Setter Property="Margin" Value="0,16,0,16"/>
+        </Style>
+
+        <Style x:Key="ThemeSwatch" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,7,7"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Root" CornerRadius="11" BorderThickness="1" Padding="10,9"
+                                Background="#121318" BorderBrush="#2A2D35">
+                            <Grid>
+                                <ContentPresenter/>
+                                <Border x:Name="Mark" Width="6" Height="6" CornerRadius="3" HorizontalAlignment="Right"
+                                        VerticalAlignment="Top" Background="{DynamicResource Accent.Brush}" Opacity="0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#4A3B41"/>
+                                <Setter TargetName="Root" Property="Background" Value="#17181E"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Soft}"/>
+                                <Setter TargetName="Root" Property="Background" Value="#1F171B"/>
+                                <Setter TargetName="Mark" Property="Opacity" Value="1"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Focus.Brush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Root" CornerRadius="7" Padding="11,5" Background="Transparent"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="Root" Property="Background" Value="#22FFFFFF"/>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#4AFFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentFrame" TargetType="Border">
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="#0E0F13"/>
+            <Setter Property="BorderBrush" Value="#2C2F37"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
     </UserControl.Resources>
 
     <StackPanel Margin="0,0,0,8">
-        <Grid Margin="0,0,0,20">
+        <Grid Margin="0,0,0,18">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource IconTile.Violet}" Width="46" Height="46" CornerRadius="13">
-                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="19"
-                               Foreground="{StaticResource Violet.Brush}"
+                <Grid Width="54" Height="54">
+                    <Border CornerRadius="15" Background="{DynamicResource Page.Settings}" Opacity="0.14"/>
+                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Settings}"
+                            Opacity="0.55"/>
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="21"
+                               Foreground="{DynamicResource Page.Settings}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="PREFERENCES" Style="{StaticResource Eyebrow}" Margin="1,0,0,0"/>
+                </Grid>
+                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="STUDIO CONFIGURATION" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Settings}" Margin="1,0,0,0"/>
                     <TextBlock Text="Settings" Style="{StaticResource H0}" Margin="0,2,0,0"/>
-                    <TextBlock Text="Local preferences, measured data and diagnostics"
+                    <TextBlock Text="Theme, glass, motion, telemetry and diagnostics — all local"
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>
             </StackPanel>
             <Border Grid.Column="1" Style="{StaticResource StatPill}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="5" Height="5" Fill="{StaticResource Green.Brush}" VerticalAlignment="Center"/>
+                    <Ellipse Width="5" Height="5" Fill="{DynamicResource Green.Brush}" VerticalAlignment="Center"/>
                     <TextBlock Text="LOCAL ONLY" Style="{StaticResource Eyebrow}" FontSize="9"
-                               Foreground="{StaticResource Green.Brush}" Margin="7,0,0,0"
+                               Foreground="{DynamicResource Green.Brush}" Margin="7,0,0,0"
                                VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>
@@ -56,17 +134,236 @@
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="1.9*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel>
+            <StackPanel Margin="0,0,2,0">
+                <!-- ============================ appearance ============================ -->
+                <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource IconTile.Accent}" Width="27" Height="27" CornerRadius="7">
+                                    <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}" FontSize="11"
+                                               Foreground="{DynamicResource Accent.Soft}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="APPEARANCE" Style="{StaticResource Eyebrow}"
+                                           Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="5"
+                                    Padding="7,2" Background="#1D2A24" BorderBrush="#2F4A3E" BorderThickness="1">
+                                <TextBlock Text="LIVE PREVIEW" Style="{StaticResource Eyebrow}" FontSize="7.5"
+                                           Foreground="{DynamicResource Green.Brush}"/>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="Theme" Style="{StaticResource SettingTitle}" Margin="0,16,0,0"/>
+                        <TextBlock Text="Every surface, card, glow and chart shifts together. The six primary destinations keep their own hue."
+                                   Style="{StaticResource SettingHint}" Margin="0,3,0,9"/>
+
+                        <UniformGrid Columns="3">
+                            <ToggleButton x:Name="ThemeSignal" Style="{StaticResource ThemeSwatch}" Tag="signal"
+                                          Click="Theme_Click" AutomationProperties.Name="Signal Red theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#FF9B8B" Offset="0"/>
+                                                    <GradientStop Color="#F05445" Offset="0.54"/>
+                                                    <GradientStop Color="#B72E2A" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Signal Red" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="ThemeParagon" Style="{StaticResource ThemeSwatch}" Tag="paragon"
+                                          Click="Theme_Click" AutomationProperties.Name="Paragon Gold theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#F8DFAE" Offset="0"/>
+                                                    <GradientStop Color="#E8C27D" Offset="0.54"/>
+                                                    <GradientStop Color="#A97C36" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Paragon" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="ThemeMint" Style="{StaticResource ThemeSwatch}" Tag="mint"
+                                          Click="Theme_Click" AutomationProperties.Name="Cyber Mint theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#9BF6D8" Offset="0"/>
+                                                    <GradientStop Color="#4FE0B0" Offset="0.54"/>
+                                                    <GradientStop Color="#178F72" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Cyber Mint" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="ThemeViolet" Style="{StaticResource ThemeSwatch}" Tag="violet"
+                                          Click="Theme_Click" AutomationProperties.Name="Violet Storm theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#D2BEFF" Offset="0"/>
+                                                    <GradientStop Color="#A98BF5" Offset="0.54"/>
+                                                    <GradientStop Color="#6B48C8" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Violet" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="ThemeIce" Style="{StaticResource ThemeSwatch}" Tag="ice"
+                                          Click="Theme_Click" AutomationProperties.Name="Ice Blue theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#B3DCFF" Offset="0"/>
+                                                    <GradientStop Color="#6FB7F0" Offset="0.54"/>
+                                                    <GradientStop Color="#2C6FA8" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Ice Blue" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton x:Name="ThemeMono" Style="{StaticResource ThemeSwatch}" Tag="mono"
+                                          Click="Theme_Click" AutomationProperties.Name="Selenite theme">
+                                <StackPanel>
+                                    <Grid Width="34" Height="20" HorizontalAlignment="Left">
+                                        <Border CornerRadius="6">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#F6F2EC" Offset="0"/>
+                                                    <GradientStop Color="#D8D4CE" Offset="0.54"/>
+                                                    <GradientStop Color="#8A8681" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
+                                    </Grid>
+                                    <TextBlock Text="Selenite" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </ToggleButton>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource SettingSeparator}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Glass finish" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock Text="Solid keeps surfaces opaque. Frosted blurs the desktop behind the window. Liquid adds the acrylic refraction and a lighter card film."
+                                           Style="{StaticResource SettingHint}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SegmentFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton x:Name="GlassSolidToggle" Content="Solid" Style="{StaticResource SegmentToggle}"
+                                                  Click="Glass_Click" Tag="0" AutomationProperties.Name="Solid surfaces"/>
+                                    <ToggleButton x:Name="GlassFrostedToggle" Content="Frosted" Style="{StaticResource SegmentToggle}"
+                                                  Click="Glass_Click" Tag="1" AutomationProperties.Name="Frosted glass"/>
+                                    <ToggleButton x:Name="GlassLiquidToggle" Content="Liquid" Style="{StaticResource SegmentToggle}"
+                                                  Click="Glass_Click" Tag="2" AutomationProperties.Name="Liquid glass"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource SettingSeparator}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Backdrop" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock Text="Graphite nebula, hot ember metal, or a bare surface that lets the ambient glow carry the room."
+                                           Style="{StaticResource SettingHint}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SegmentFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton x:Name="BackdropNebulaToggle" Content="Nebula" Style="{StaticResource SegmentToggle}"
+                                                  Click="Backdrop_Click" Tag="nebula" AutomationProperties.Name="Nebula backdrop"/>
+                                    <ToggleButton x:Name="BackdropEmberToggle" Content="Ember" Style="{StaticResource SegmentToggle}"
+                                                  Click="Backdrop_Click" Tag="ember" AutomationProperties.Name="Ember backdrop"/>
+                                    <ToggleButton x:Name="BackdropPlainToggle" Content="Bare" Style="{StaticResource SegmentToggle}"
+                                                  Click="Backdrop_Click" Tag="plain" AutomationProperties.Name="Bare backdrop"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource SettingSeparator}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Ambient glow" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock Text="The slow aurora wash behind the workspace. It is cached and only moves when motion is allowed."
+                                           Style="{StaticResource SettingHint}"/>
+                            </StackPanel>
+                            <ToggleButton x:Name="AmbientGlowToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center" AutomationProperties.Name="Ambient glow"
+                                          Checked="AmbientGlow_Changed" Unchecked="AmbientGlow_Changed"/>
+                        </Grid>
+
+                        <Border Style="{StaticResource SettingSeparator}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Animate ambience" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock Text="Drift the glow across the room. Turn this off for a still, low-power backdrop."
+                                           Style="{StaticResource SettingHint}"/>
+                            </StackPanel>
+                            <ToggleButton x:Name="AmbientMotionToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center" AutomationProperties.Name="Animate ambience"
+                                          Checked="AmbientMotion_Changed" Unchecked="AmbientMotion_Changed"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============================ experience ============================ -->
                 <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,0,0,12">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource IconTile.Blue}" Width="26" Height="26" CornerRadius="7">
                                 <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="11"
-                                           Foreground="{StaticResource Blue.Brush}"
+                                           Foreground="{DynamicResource Blue.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="EXPERIENCE" Style="{StaticResource Eyebrow}"
@@ -91,7 +388,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Reduce motion" Style="{StaticResource SettingTitle}"/>
-                            <TextBlock Text="Stops page, hover, gauge, toast and dialog motion. Static styling and focus cues remain, so the interface never feels disabled."
+                                <TextBlock Text="Stops page, hover, gauge, toast and ambience motion. Static styling and focus cues remain, so the interface never feels disabled."
                                            Style="{StaticResource SettingHint}"/>
                             </StackPanel>
                             <ToggleButton x:Name="ReduceMotionToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
@@ -122,12 +419,11 @@
                                 <TextBlock x:Name="ChartHint" Text="Choose the series the dashboard opens with. The chart header can still switch it at any time."
                                            Style="{StaticResource SettingHint}"/>
                             </StackPanel>
-                            <Border Grid.Column="1" CornerRadius="7" Background="#14151A" BorderBrush="#2C2F36"
-                                    BorderThickness="1" Padding="2" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Style="{StaticResource SegmentFrame}">
                                 <StackPanel Orientation="Horizontal">
-                                    <ToggleButton x:Name="CpuChartToggle" Style="{StaticResource ChipToggle}"
+                                    <ToggleButton x:Name="CpuChartToggle" Style="{StaticResource SegmentToggle}"
                                                   Content="CPU" Click="CpuChart_Click" AutomationProperties.Name="Open chart on CPU"/>
-                                    <ToggleButton x:Name="GpuChartToggle" Style="{StaticResource ChipToggle}"
+                                    <ToggleButton x:Name="GpuChartToggle" Style="{StaticResource SegmentToggle}"
                                                   Content="GPU" Click="GpuChart_Click" AutomationProperties.Name="Open chart on GPU"/>
                                 </StackPanel>
                             </Border>
@@ -135,12 +431,13 @@
                     </StackPanel>
                 </Border>
 
+                <!-- ============================ data ============================ -->
                 <Border Style="{StaticResource CardBorder}" Padding="20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource IconTile.Green}" Width="26" Height="26" CornerRadius="7">
                                 <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="11"
-                                           Foreground="{StaticResource Green.Brush}"
+                                           Foreground="{DynamicResource Green.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="DATA &amp; DIAGNOSTICS" Style="{StaticResource Eyebrow}"
@@ -151,6 +448,13 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Local data" Style="{StaticResource Micro}"/>
                             <TextBlock x:Name="SettingsDataPath" Grid.Column="1" Style="{StaticResource Body}"
+                                       FontSize="11.5" TextWrapping="Wrap"/>
+                        </Grid>
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Geometry build" Style="{StaticResource Micro}"/>
+                            <TextBlock x:Name="SettingsChartBudget" Grid.Column="1" Style="{StaticResource Body}"
                                        FontSize="11.5" TextWrapping="Wrap"/>
                         </Grid>
 
@@ -174,7 +478,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource IconTile.Gold}" Width="26" Height="26" CornerRadius="7">
                                 <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="11"
-                                           Foreground="{StaticResource Gold.Brush}"
+                                           Foreground="{DynamicResource Gold.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="THIS PC" Style="{StaticResource Eyebrow}"
@@ -201,8 +505,10 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,0,0,12" ClipToBounds="True">
                     <StackPanel>
+                        <Border Height="2" Margin="-20,-20,-20,14" Opacity="0.8"
+                                Background="{DynamicResource Accent.Gradient}"/>
                         <TextBlock Text="ABOUT NEXUS" Style="{StaticResource Eyebrow}"/>
                         <TextBlock Text="A local window into the machine you are actually using."
                                    Style="{StaticResource H2}" FontSize="16" TextWrapping="Wrap"

@@ -13,8 +13,8 @@ namespace NexusDebloater.Controls;
 /// </summary>
 public static class SmoothScroll
 {
-    private const double PixelsPerNotch = 108;
-    private const double DurationMs = 240;
+    private const double PixelsPerNotch = 118;
+    private const double DurationMs = 280;
 
     private sealed class State
     {
@@ -137,7 +137,7 @@ public static class SmoothScroll
         {
             var state = Active[i];
             var progress = Math.Clamp((now - state.Started).TotalMilliseconds / state.Length, 0, 1);
-            var eased = 1 - Math.Pow(1 - progress, 3);
+            var eased = 1 - Math.Pow(1 - progress, 4);
             var target = Clamp(state.Target, state.View);
             state.View.ScrollToVerticalOffset(state.From + (target - state.From) * eased);
 

@@ -2,9 +2,15 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Controls;
 
+/// <summary>
+/// Native window backdrop. Solid keeps the compositor out of the way, Frosted
+/// asks for a blur behind the window and Liquid asks for acrylic; the tint is
+/// matched to the current theme so the glass edge never looks grey.
+/// </summary>
 public static class NativeBlur
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -18,16 +24,40 @@ public static class NativeBlur
     [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr h, IntPtr r, bool redraw);
 
     private static int _lastW, _lastH;
+    private static Window? _window;
 
-    public static void Apply(Window w)
+    public static void Apply(Window w, GlassMode mode = GlassMode.Frosted)
     {
         var hwnd = new WindowInteropHelper(w).Handle;
         if (hwnd == IntPtr.Zero) return;
-        int t = 1;
-        DwmSetWindowAttribute(hwnd, 33, ref t, sizeof(int));
-        int backdrop = 3;
+
+        if (!ReferenceEquals(_window, w))
+        {
+            _window = w;
+            w.SizeChanged += (_, _) => Round(w, hwnd);
+            w.Loaded += (_, _) => Round(w, hwnd);
+        }
+
+        // Rounded corners + dark title bar stay constant across modes.
+        int rounded = 1;
+        DwmSetWindowAttribute(hwnd, 33, ref rounded, sizeof(int));
+        // Solid switches the system backdrop off entirely, otherwise Mica would
+        // still show through the small alpha seam of an "opaque" window.
+        int backdrop = mode == GlassMode.Solid ? 1 : 3;
         DwmSetWindowAttribute(hwnd, 38, ref backdrop, sizeof(int));
-        var accent = new AccentPolicy { AccentState = 4, GradientColor = unchecked((int)0x99100C0B) };
+
+        var accent = new AccentPolicy
+        {
+            AccentState = mode switch
+            {
+                GlassMode.Solid => 0,
+                GlassMode.Frosted => 3,
+                _ => 4
+            },
+            AccentFlags = 2,
+            GradientColor = Tint(mode)
+        };
+
         int size = Marshal.SizeOf(accent);
         IntPtr ptr = Marshal.AllocHGlobal(size);
         try
@@ -37,8 +67,22 @@ public static class NativeBlur
             SetWindowCompositionAttribute(hwnd, ref attr);
         }
         finally { Marshal.FreeHGlobal(ptr); }
-        w.SizeChanged += (_, _) => Round(w, hwnd);
-        w.Loaded += (_, _) => Round(w, hwnd);
+
+        Round(w, hwnd);
+    }
+
+    private static int Tint(GlassMode mode)
+    {
+        var hero = ThemeService.Current.Hero;
+        var alpha = mode switch
+        {
+            GlassMode.Solid => 0x00,
+            GlassMode.Frosted => 0x8C,
+            _ => 0xB4
+        };
+
+        // SetWindowCompositionAttribute expects 0xAABBGGRR.
+        return (alpha << 24) | (hero.B << 16) | (hero.G << 8) | hero.R;
     }
 
     private static void Round(Window w, IntPtr hwnd)

@@ -8,8 +8,8 @@
         SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <Style x:Key="Field" TargetType="TextBox">
-            <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
-            <Setter Property="CaretBrush" Value="#F05445"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Accent.Brush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -27,7 +27,7 @@
 
         <Style x:Key="Quiet" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -40,7 +40,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#1F2229"/>
                                 <Setter TargetName="B" Property="BorderBrush" Value="#4A2A2C"/>
-                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -70,7 +70,7 @@
 
                 <Border Width="22" Height="22" CornerRadius="7" Background="#2B201A" Margin="16,0,10,0"
                         VerticalAlignment="Center">
-                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{StaticResource Accent.Soft}"
+                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{DynamicResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
@@ -82,7 +82,7 @@
             </Grid>
 
             <StackPanel Grid.Row="1" Margin="26,6,26,0">
-                <TextBlock Text="Save your report" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                <TextBlock Text="Save your report" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}"/>
                 <TextBlock Text="HTML opens in your browser. Markdown pastes into notes or docs."
                            Style="{StaticResource Micro}" Margin="0,5,0,0" TextWrapping="Wrap"/>
 
@@ -96,7 +96,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="NameBox" Style="{StaticResource Field}" TextChanged="NameBox_TextChanged"/>
                         <TextBlock x:Name="ExtensionLabel" Grid.Column="1" Text=".html" FontSize="12"
-                                   Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                   Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                     </Grid>
                 </Border>
 
@@ -129,7 +129,7 @@
                 </StackPanel>
 
                 <TextBlock x:Name="Hint" Style="{StaticResource Micro}" Margin="0,14,0,0" TextWrapping="Wrap"
-                           Foreground="{StaticResource Text.Secondary}"/>
+                           Foreground="{DynamicResource Text.Secondary}"/>
             </StackPanel>
 
             <Grid Grid.Row="2" Margin="26,0">

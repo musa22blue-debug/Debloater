@@ -10,7 +10,7 @@
     <Window.Resources>
         <Style x:Key="PlaceRow" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
@@ -23,7 +23,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Glyph}" FontSize="12"
-                                           Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" Margin="0,0,4,0"/>
                             </Grid>
@@ -31,7 +31,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#1B1D24"/>
-                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#12141A"/>
@@ -44,7 +44,7 @@
 
         <Style x:Key="FolderItem" TargetType="ListBoxItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -55,7 +55,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#1B1D24"/>
-                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="B" Property="Background" Value="#2C1719"/>
@@ -71,7 +71,7 @@
         <Style x:Key="FolderList" TargetType="ListBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource FolderItem}"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
@@ -85,7 +85,7 @@
                     <ColumnDefinition Width="26"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="{StaticResource Accent.Soft}"
+                <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource Accent.Soft}"
                            VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -114,7 +114,7 @@
 
                 <Border Width="22" Height="22" CornerRadius="7" Background="#2B201A" Margin="16,0,10,0"
                         VerticalAlignment="Center">
-                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{StaticResource Accent.Soft}"
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{DynamicResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
@@ -187,11 +187,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11"
-                                           Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
                                 <TextBox x:Name="PathBox" Grid.Column="1" BorderThickness="0"
-                                         Background="Transparent" Foreground="{StaticResource Text.Secondary}"
+                                         Background="Transparent" Foreground="{DynamicResource Text.Secondary}"
                                          FontSize="11.5" Margin="9,0,0,0" VerticalContentAlignment="Center"
-                                         CaretBrush="{StaticResource Accent.Brush}"
+                                         CaretBrush="{DynamicResource Accent.Brush}"
                                          FontFamily="Cascadia Mono, Consolas" KeyDown="PathBox_KeyDown"
                                          ToolTip="Type or paste a path, then press Enter"/>
                             </Grid>
@@ -208,8 +208,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="NewFolderName" Background="Transparent" BorderThickness="0"
-                                     Foreground="{StaticResource Text.Primary}" FontSize="12.5"
-                                     CaretBrush="{StaticResource Accent.Brush}" VerticalContentAlignment="Center"
+                                     Foreground="{DynamicResource Text.Primary}" FontSize="12.5"
+                                     CaretBrush="{DynamicResource Accent.Brush}" VerticalContentAlignment="Center"
                                      KeyDown="NewFolderName_KeyDown"/>
                             <Button Grid.Column="1" Content="Create" Style="{StaticResource MicroButton}" Margin="8,0,6,0"
                                     Click="CreateFolder_Click"/>
@@ -237,7 +237,7 @@
                     </Grid>
 
                     <TextBlock x:Name="Hint" Grid.Row="3" Style="{StaticResource Micro}" Margin="2,9,0,0"
-                               TextWrapping="Wrap" Foreground="{StaticResource Text.Muted}"/>
+                               TextWrapping="Wrap" Foreground="{DynamicResource Text.Muted}"/>
                 </Grid>
             </Grid>
 

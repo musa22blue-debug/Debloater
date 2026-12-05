@@ -4,7 +4,7 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current release: **v0.7.0 — Signal Red**. See [CHANGELOG.md](CHANGELOG.md) or
+Current release: **v0.8.0 — Prism**. See [CHANGELOG.md](CHANGELOG.md) or
 the in-app **What's New** dialog for the release log.
 
 ## Build
@@ -36,26 +36,44 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.7.0**. `git log -1 --oneline` should match the
+The title bar should read **v0.8.0**. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 
 If Git refuses the branch switch or the pull because of local changes, run
 `git status` and commit or stash anything you want to keep before retrying.
 
-## The 0.7 shell
+## The 0.8 shell
 
-- **Signal Red** is the new design language: near-black graphite surfaces, fine
-  warm borders, a restrained crimson glow and a gold score treatment. It covers
-  the shell, dashboard, Review, Resources, Settings, Startup, Debloating,
-  preview sections, dialogs, splash, activation and the exported report.
+- **Prism** is the new design system. Six complete palettes — Signal Red,
+  Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite — rebuild every
+  accent, gold, card film, sidebar, hero, glow and chart brush live, with no
+  restart. The whole shell reads those brushes dynamically.
+- Every primary destination owns a theme colour: Home follows the active palette,
+  Review antique gold, Resources blue, Debloating rose, Startup mint and Settings
+  violet; the eleven read-only previews share a quiet slate identity. The colour
+  reaches the sidebar row, active bar, bespoke stroke icon, page header and the
+  breadcrumb.
+- **Settings → Appearance** is a real studio: theme swatches, three glass
+  finishes (Solid, Frosted, Liquid), three backdrops (Nebula, Ember, Bare),
+  ambient glow and ambience motion. Glass changes the native window backdrop,
+  card alpha and title-bar film together.
+- The boot screen was rebuilt: ember glass, counter-rotating orbit rings, a
+  travelling scan line, a sweeping rail highlight, real step labels and a
+  version/build lockup.
 - Home is built around a live hierarchy: a gold score hero with review guidance,
-  four dedicated **CPU / GPU / Memory / System drive** cards with live rings, a
-  60-second CPU/GPU load monitor, health signals and a session card. GPU
-  utilisation and temperature are real measured readings.
-- The title bar and 252 px sidebar carry the **NEXUS / Performance Studio**
-  identity, the machine name, a live readiness signal and the pinned score and
-  identity cards. The brand mark is a new crimson N, with dedicated 16–256 px
-  icon frames for the taskbar, tray, splash and title bar.
+  four dedicated **CPU / GPU / Memory / System drive** cards with live rings and
+  sparklines, a 60-second CPU/GPU load monitor, health signals and a session
+  card. GPU utilisation and temperature are real measured readings.
+- The chart engine now draws a smoothed Catmull-Rom series with a matched area
+  fill, a dashed average guide, and a hover crosshair that reports the value and
+  its age. Geometry is frozen after each pass and the measured redraw cost is
+  shown in Settings → Diagnostics.
+- The title bar and 252 px sidebar carry the **NEXUS / Prism Studio**
+  identity, six bespoke stroke icons in the sidebar, a theme chip that opens the
+  appearance studio, the machine name, a
+  live readiness signal and the pinned score and identity cards. The brand mark
+  is a crimson N, with dedicated 16–256 px icon frames for the taskbar, tray,
+  splash and title bar.
 - **Ctrl+K** opens the command palette. It searches every section and action,
   supports arrow keys and Enter, and shows direct shortcuts. **Ctrl+1…6** jump to
   the main surfaces; **F5**, **Ctrl+R**, **Ctrl+E** and **Ctrl+F** remain
@@ -73,13 +91,17 @@ If Git refuses the branch switch or the pull because of local changes, run
   Debloating retain compact rows through a background pause so a paused window
   cannot show a summary above an empty table; shimmer and sampling stop until
   the window is active again.
-- Motion is one system: a restrained spring on page transitions, a small card
-  lift under the pointer, animated rings, toast and dialog fades, and a single
-  reduced-motion gate. When Windows or the in-app preference asks for less
-  motion, every decorative animation snaps or stops.
-- **Settings** owns pause-in-background, reduced motion, remembered section,
-  default chart series, data folder, startup log, diagnostics, cache clearing
-  and the interface reset.
+- Motion is one system: a restrained spring on page transitions, a destination
+  beam that sweeps the content edge, animated nav edges and icon scale, a small
+  card lift under the pointer, animated rings, a breathing live pill, a
+  depleting toast countdown, animated switches and a single reduced-motion gate.
+  When Windows or the in-app preference asks for less motion, every decorative
+  animation snaps or stops, and the ambient field freezes.
+- **Settings** owns the appearance studio (theme, glass, backdrop, ambience),
+  pause-in-background, reduced motion, remembered section, default chart series,
+  measured chart redraw cost, data folder, startup log, diagnostics, cache clearing
+  and the interface reset. Theme, glass and ambience are also command-palette
+  actions.
 
 ## Layout
 
@@ -87,10 +109,12 @@ If Git refuses the branch switch or the pull because of local changes, run
 - `src/NexusDebloater/Views/ReviewPage.xaml`, `ResourcesPage.xaml`, `SettingsPage.xaml` — lazy secondary surfaces
 - `src/NexusDebloater/Views/StartupPage.xaml` and `DebloatPage.xaml` — lazy inventory and catalogue-preview surfaces
 - `src/NexusDebloater/Views/PlaceholderPage.xaml` — shared read-only concept surface for the eleven design-preview sections
-- `src/NexusDebloater/Assets/Styles/FluentDark.xaml` — the shared Signal Red theme
+- `src/NexusDebloater/Assets/Styles/FluentDark.xaml` — the shared theme dictionary (surface, card, glass, tile and identity brushes are DynamicResource keys rebuilt by the theme service)
+- `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
+- `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
 - `Run-Nexus.cmd` — double-click launcher; builds the current Release source on every launch, then starts Nexus
-- `src/NexusDebloater/Controls/` — `LatticeField`, `NavRow`, `RingGauge`, `ToggleSwitch`, `InteractiveMotion`
+- `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `InteractiveMotion`, `NativeBlur`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue
 - `vendor/Win11Debloat/` — unmodified upstream engine (see `docs/ATTRIBUTION.md`)
@@ -110,10 +134,12 @@ page is in the background its timer and shimmer stop, but compact rows remain
 mounted so returning is immediate. Report export loads unseen inventories
 off-screen when needed, with unavailable sections marked honestly.
 
-Cards, the chart, buttons and splash carry no drop-shadow or blur effect
-surfaces; depth comes from borders, gradients and sheen. The live pill and
-health bars do not run infinite animations, and gauges snap after their one-time
-entrance. Startup and Debloat controls are released when the window closes;
+Depth still comes primarily from borders, gradients and sheen, not from stacked
+effects. The ambient field is three cached radial blobs moved with transform
+animations only, it stops entirely with reduced motion, and it never rasterises
+the window per frame. The splash uses a single drop shadow on its shell; cards
+remain effect-free so chart redraws stay cheap. Gauges snap after their one-time
+entrance and sparklines render at one sample per second. Startup and Debloat controls are released when the window closes;
 compact data remains available for reports. Resources keeps only its ten small
 rows. The installed-app inventory is shared without a full copy per request, and
 Resources reuses its process dictionaries. Navigation resolves through a cached

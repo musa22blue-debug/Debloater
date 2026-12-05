@@ -25,16 +25,16 @@
                         <ColumnDefinition Width="88"/>
                         <ColumnDefinition Width="58"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Text.Primary}"
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="{Binding Memory}" FontSize="11.5"
-                               Foreground="{StaticResource Text.Secondary}" HorizontalAlignment="Right"
+                               Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Right"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="2" Text="{Binding Cpu}" FontSize="11.5"
-                               Foreground="{StaticResource Text.Muted}" HorizontalAlignment="Right"
+                               Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Right"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="3" Text="{Binding Instances}" FontSize="11"
-                               Foreground="{StaticResource Text.Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -47,13 +47,24 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource IconTile.Blue}" Width="46" Height="46" CornerRadius="13">
-                    <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="19"
-                               Foreground="{StaticResource Blue.Brush}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <Grid Width="52" Height="52">
+                    <Ellipse Fill="{DynamicResource Metric.GlowBlue}" Opacity="0.9"/>
+                    <Border CornerRadius="15" BorderThickness="1"
+                            BorderBrush="{DynamicResource Page.Resources}" Background="#101E29">
+                        <Border CornerRadius="15" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
+                            <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="21"
+                                       Foreground="{DynamicResource Blue.Brush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                </Grid>
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}" Margin="1,0,0,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="18" Height="2" VerticalAlignment="Center" Margin="1,0,7,0"
+                                Background="{DynamicResource Page.Resources}"/>
+                        <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}"
+                                   Foreground="{DynamicResource Page.Resources}"/>
+                    </StackPanel>
                     <TextBlock Text="Process census" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock Text="Measured process memory and CPU share · refreshes while visible"
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
@@ -73,7 +84,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource IconTile.Blue}" Width="24" Height="24" CornerRadius="6">
                             <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{StaticResource Blue.Brush}"
+                                       Foreground="{DynamicResource Blue.Brush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="MEMORY IN USE" Style="{StaticResource Micro}" FontSize="9"
@@ -88,7 +99,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource IconTile.Green}" Width="24" Height="24" CornerRadius="6">
                             <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{StaticResource Green.Brush}"
+                                       Foreground="{DynamicResource Green.Brush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="AVAILABLE" Style="{StaticResource Micro}" FontSize="9"
@@ -103,7 +114,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource IconTile.Violet}" Width="24" Height="24" CornerRadius="6">
                             <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{StaticResource Violet.Brush}"
+                                       Foreground="{DynamicResource Violet.Brush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="PROCESSES" Style="{StaticResource Micro}" FontSize="9"
@@ -118,7 +129,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource IconTile.Accent}" Width="24" Height="24" CornerRadius="6">
                             <TextBlock Text="&#xE945;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{StaticResource Accent.Soft}"
+                                       Foreground="{DynamicResource Accent.Soft}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="NEXUS ITSELF" Style="{StaticResource Micro}" FontSize="9"
@@ -166,7 +177,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
-                                   Foreground="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                                   Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
                         <TextBlock x:Name="ResourceEmpty" Grid.Column="1"
                                    Text="Reading the process table…" Style="{StaticResource Caption}"
                                    Margin="9,0,0,0" TextWrapping="Wrap"/>

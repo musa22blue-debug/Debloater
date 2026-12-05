@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using NexusDebloater.Services.Detection;
 using NexusDebloater.Services.Licensing;
+using NexusDebloater.Services.Theming;
 using NexusDebloater.Views;
 
 namespace NexusDebloater;
@@ -33,6 +34,10 @@ public partial class App : Application
 
         try { if (File.Exists(LogPath)) File.Delete(LogPath); } catch { }
         Trace("=== STARTUP ===");
+
+        // The palette must exist before the splash paints, and before any view is
+        // constructed, so a saved theme is the first thing the user sees.
+        ThemeService.Initialize();
 
         DispatcherUnhandledException += (_, args) =>
         {

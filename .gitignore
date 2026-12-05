@@ -2,3 +2,6 @@ bin/
 obj/
 *.user
 .vs/
+
+# local scratch image: never publish
+icon-preview.png

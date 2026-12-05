@@ -10,8 +10,8 @@
     <Window.Resources>
         <Style x:Key="KeyInput" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#F3F0EE"/>
-            <Setter Property="CaretBrush" Value="#F05445"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Accent.Brush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
             <Setter Property="FontSize" Value="15"/>
@@ -28,8 +28,8 @@
     </Window.Resources>
 
     <Grid>
-        <Border x:Name="Card" CornerRadius="18" Margin="18" Background="#0B0C10" BorderBrush="#292B32"
-                BorderThickness="1">
+        <Border x:Name="Card" CornerRadius="20" Margin="18" Background="{DynamicResource Glass.Panel}"
+                BorderBrush="{DynamicResource Glass.Stroke}" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="44" ShadowDepth="0" Opacity="0.85"/>
             </Border.Effect>
@@ -38,15 +38,10 @@
             </Border.RenderTransform>
 
             <Grid>
-                <Border CornerRadius="18" IsHitTestVisible="False">
-                    <Border.Background>
-                        <RadialGradientBrush Center="1,0" GradientOrigin="1,0" RadiusX="0.95" RadiusY="0.95">
-                            <GradientStop Color="#33F05445" Offset="0"/>
-                            <GradientStop Color="#0AF05445" Offset="0.55"/>
-                            <GradientStop Color="#00000000" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Border.Background>
-                </Border>
+                <Border CornerRadius="20" IsHitTestVisible="False"
+                        Background="{DynamicResource Accent.Glow}" Opacity="0.8"/>
+                <Border CornerRadius="20" IsHitTestVisible="False" Margin="1"
+                        BorderBrush="{DynamicResource Glass.Stroke}" BorderThickness="1" Opacity="0.7"/>
 
                 <Grid x:Name="ContentRoot" Margin="34,26,34,28">
                     <Grid.RenderTransform>
@@ -74,15 +69,16 @@
 
                     <StackPanel Grid.Row="1" Margin="0,26,0,0">
                         <TextBlock Text="Activate Nexus" FontSize="25" FontWeight="Bold"
-                                   Foreground="{StaticResource Text.Primary}"/>
+                                   Foreground="{DynamicResource Text.Primary}"/>
                         <TextBlock Text="Enter the licence key you were given. It is verified offline and kept on this device only."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="420"
                                    HorizontalAlignment="Left" Margin="0,7,0,0"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="2" Margin="0,26,0,0">
-                        <Border x:Name="KeyBoxBorder" CornerRadius="10" Background="#121419"
-                                BorderBrush="#2D3037" BorderThickness="1" Padding="14,0" Height="48">
+                        <Border x:Name="KeyBoxBorder" CornerRadius="11" Background="#121419"
+                                BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
+                                Padding="14,0" Height="48">
                             <Grid>
                                 <TextBlock x:Name="KeyHint" Text="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
                                            FontFamily="Cascadia Mono, Consolas" FontSize="15" Foreground="#514B48"

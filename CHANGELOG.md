@@ -2,6 +2,33 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v0.8.0 — 5 December 2026
+
+### Prism themes
+- Added a live theme engine with six complete palettes — **Signal Red**, **Paragon Gold**, **Cyber Mint**, **Violet Storm**, **Ice Blue** and **Selenite**. Each palette rebuilds the accent, gold, card film, sidebar, hero, chart, wash, glass, title-bar, tile, avatar, vital-card and score brushes in the application dictionary, and the shell, dialogs, splash and appearance studio resolve them through `DynamicResource`, so a palette change repaints the app immediately.
+- Gave every primary destination its own theme colour: Home follows the active accent, Review is antique gold, Resources blue, Debloating rose, Startup mint and Settings violet, while the eleven read-only previews share a quiet slate identity. The hue reaches the sidebar row (active edge, indicator bar and icon), the page badge, the eyebrow label and the breadcrumb.
+- Replaced the six primary sidebar glyphs with a bespoke stroke icon set (home, gauge, layers, funnel, rocket, sliders) drawn as theme-tinted vector paths, with the icon-state animation kept intact.
+- Added the **Appearance** studio to Settings: six swatch cards, three glass finishes, three backdrops, ambient glow and ambience motion. Theme, glass, backdrop and appearance navigation were also added to the command palette; a title-bar chip opens the studio from anywhere.
+
+### Liquid glass
+- Added Solid, Frosted and Liquid finishes. The mode changes the native window backdrop (DWM blur / acrylic), the window and sidebar alpha, the card film and the floating surfaces together, with no restart. The title bar and command palette use the new glass brushes.
+- Added a layered ambient aurora: three cached radial blooms in the current palette drift behind the workspace. It freezes with reduced motion, can be dimmed off, and never re-rasterises the window per frame.
+- The backdrop can be the graphite nebula, hot ember metal or a bare surface. Crossfades honour the motion gate.
+
+### Boot and navigation
+- Rebuilt the splash screen: ember glass, layered gradients, counter-rotating orbit rings, a travelling scan line, a sweeping rail highlight, three real boot steps, a version chip and a PRISM lockup.
+- Navigation rows animate their accent edge, indicator bar and icon scale; a destination-coloured beam sweeps the top of the content area on every page change. The breadcrumb picks up the section colour.
+- Added a breathing live pill, a depleting toast countdown rail, animated toggle switches, a title-bar theme chip and a fresher glass treatment for tooltips, context menus and dialogs.
+
+### Charts and detail
+- The load monitor now draws a Catmull-Rom smoothed series and a matching smoothed area fill, with a dashed average guide and a hover crosshair that reports the sampled value and its age. Geometry is frozen after each pass.
+- Added live sparklines to the CPU, GPU, memory and system-drive cards, fed by the same one-second sampler and showing an honest empty state before there is data.
+- Added a measured chart redraw readout to Settings → Diagnostics; it reports the last geometry build and redraw count rather than a claimed FPS.
+- Extended the What's New dialog into a Prism release page and updated the README, changelog and version metadata to 0.8.0.
+
+### Preserved
+- Measured-data honesty, the single reduced-motion gate, pause-in-background, lazy secondary pages, coalesced chart drawing and the 162-entry bundled catalogue are unchanged. Unavailable counters still render **n/a** / **NO DATA**.
+
 ## v0.7.0 — 4 December 2026
 
 ### Signal Red

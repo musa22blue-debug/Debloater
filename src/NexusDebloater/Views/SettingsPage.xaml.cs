@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace NexusDebloater.Views;
 
@@ -21,6 +22,11 @@ public partial class SettingsPage : UserControl
     public event Action<bool>? ReduceMotionChanged;
     public event Action<bool>? RememberPageChanged;
     public event Action<bool>? DefaultChartChanged;
+    public event Action<string>? ThemeChanged;
+    public event Action<int>? GlassChanged;
+    public event Action<string>? BackdropChanged;
+    public event Action<bool>? AmbientGlowChanged;
+    public event Action<bool>? AmbientMotionChanged;
     public event Action? OpenDataRequested;
     public event Action? OpenLogRequested;
     public event Action? CopyDiagnosticsRequested;
@@ -29,7 +35,9 @@ public partial class SettingsPage : UserControl
     public event Action? ResetRequested;
 
     public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
-        string version, string device, string session, string dataPath)
+        string version, string device, string session, string dataPath,
+        string theme, int glass, string backdrop, bool ambientGlow, bool ambientMotion,
+        string frameBudget)
     {
         _loading = true;
         try
@@ -44,11 +52,47 @@ public partial class SettingsPage : UserControl
             SettingsDeviceText.Text = device;
             SettingsSessionText.Text = session;
             SettingsDataPath.Text = dataPath;
+            SettingsChartBudget.Text = frameBudget;
+
+            SelectTheme(theme);
+            SelectGlass(glass);
+            SelectBackdrop(backdrop);
+            AmbientGlowToggle.IsChecked = ambientGlow;
+            AmbientMotionToggle.IsChecked = ambientMotion;
+            AmbientMotionToggle.IsEnabled = ambientGlow;
         }
         finally
         {
             _loading = false;
         }
+    }
+
+    public void SetFrameBudget(string text)
+    {
+        if (SettingsChartBudget is not null) SettingsChartBudget.Text = text;
+    }
+
+    private void SelectTheme(string key)
+    {
+        foreach (var swatch in new[] { ThemeSignal, ThemeParagon, ThemeMint, ThemeViolet, ThemeIce, ThemeMono })
+        {
+            var tag = swatch.Tag?.ToString();
+            swatch.IsChecked = string.Equals(tag, key, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private void SelectGlass(int level)
+    {
+        GlassSolidToggle.IsChecked = level <= 0;
+        GlassFrostedToggle.IsChecked = level == 1;
+        GlassLiquidToggle.IsChecked = level >= 2;
+    }
+
+    private void SelectBackdrop(string key)
+    {
+        BackdropNebulaToggle.IsChecked = key == "nebula";
+        BackdropEmberToggle.IsChecked = key == "ember";
+        BackdropPlainToggle.IsChecked = key == "plain";
     }
 
     private void Pause_Changed(object sender, RoutedEventArgs e)
@@ -64,6 +108,45 @@ public partial class SettingsPage : UserControl
     private void Remember_Changed(object sender, RoutedEventArgs e)
     {
         if (!_loading) RememberPageChanged?.Invoke(RememberToggle.IsChecked == true);
+    }
+
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not ToggleButton swatch) return;
+        var key = swatch.Tag?.ToString() ?? "signal";
+        SelectTheme(key);
+        ThemeChanged?.Invoke(key);
+    }
+
+    private void Glass_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not ToggleButton segment) return;
+        if (!int.TryParse(segment.Tag?.ToString(), out var level)) return;
+
+        SelectGlass(level);
+        GlassChanged?.Invoke(level);
+    }
+
+    private void Backdrop_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not ToggleButton segment) return;
+        var key = segment.Tag?.ToString() ?? "nebula";
+        SelectBackdrop(key);
+        BackdropChanged?.Invoke(key);
+    }
+
+    private void AmbientGlow_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = AmbientGlowToggle.IsChecked == true;
+        AmbientMotionToggle.IsEnabled = on;
+        AmbientGlowChanged?.Invoke(on);
+    }
+
+    private void AmbientMotion_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AmbientMotionChanged?.Invoke(AmbientMotionToggle.IsChecked == true);
     }
 
     private void CpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(false);

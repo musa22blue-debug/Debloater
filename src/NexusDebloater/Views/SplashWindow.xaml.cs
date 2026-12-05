@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Views;
 
@@ -13,13 +14,16 @@ public partial class SplashWindow : Window
 {
     private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
-    private static readonly Brush PipOn = Frozen(Color.FromRgb(0xF0, 0x6B, 0x3C));
     private static readonly Brush PipOff = Frozen(Color.FromRgb(0x2E, 0x2A, 0x28));
+    private Brush _pipOn = Frozen(Color.FromRgb(0xF0, 0x54, 0x45));
     private int _step;
 
     public SplashWindow()
     {
         InitializeComponent();
+
+        if (TryFindResource("Accent.Brush") is Brush accent) _pipOn = accent;
+        if (ThemeService.Current.Key is not ("signal" or "paragon")) TextureWash.Opacity = 0.6;
 
         var version = typeof(SplashWindow).Assembly.GetName().Version;
         VersionText.Text = version is null ? string.Empty : $"v{version.Major}.{version.Minor}.{version.Build}";
@@ -27,20 +31,34 @@ public partial class SplashWindow : Window
         Loaded += OnLoaded;
     }
 
+    /// <summary>
+    /// WPF does not round-clip a Border's children, so the aurora and lattice
+    /// would otherwise paint into the transparent corner cut-outs. A rounded
+    /// geometry on the content grid keeps every layer inside the shell.
+    /// </summary>
+    private void ContentClip_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (ContentClip.ActualWidth <= 0 || ContentClip.ActualHeight <= 0) return;
+
+        ContentClip.Clip = new RectangleGeometry(
+            new Rect(0, 0, ContentClip.ActualWidth, ContentClip.ActualHeight), 22, 22);
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         // Respect the Windows animation setting and the app's reduced-motion path.
         // A window whose animation never runs must never be stuck invisible.
-        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        if (!SystemParameters.ClientAreaAnimation)
         {
             BeginAnimation(OpacityProperty, null);
             Opacity = 1;
             ShellScale.ScaleX = 1;
             ShellScale.ScaleY = 1;
+            ScanLine.Visibility = Visibility.Collapsed;
             return;
         }
 
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
         {
             EasingFunction = EaseOut,
             FillBehavior = FillBehavior.Stop
@@ -48,26 +66,72 @@ public partial class SplashWindow : Window
 
         // The card settles in from just under full size while the window fades.
         ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(1, TimeSpan.FromMilliseconds(430)) { EasingFunction = EaseOut });
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(480)) { EasingFunction = EaseOut });
         ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(1, TimeSpan.FromMilliseconds(430)) { EasingFunction = EaseOut });
+            new DoubleAnimation(1, TimeSpan.FromMilliseconds(480)) { EasingFunction = EaseOut });
 
         OrbitRotate.BeginAnimation(RotateTransform.AngleProperty,
-            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.6)) { RepeatBehavior = RepeatBehavior.Forever });
+            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.8)) { RepeatBehavior = RepeatBehavior.Forever });
+        RingOuterRotate.BeginAnimation(RotateTransform.AngleProperty,
+            new DoubleAnimation(360, 0, TimeSpan.FromSeconds(11)) { RepeatBehavior = RepeatBehavior.Forever });
 
-        var glow = new DoubleAnimation(0.28, 0.7, TimeSpan.FromMilliseconds(1100))
+        var glow = new DoubleAnimation(0.30, 0.78, TimeSpan.FromMilliseconds(1150))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
         };
-        LogoGlow.BeginAnimation(OpacityProperty, glow);
+        Aurora.BeginAnimation(OpacityProperty, glow);
 
-        var dot = new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(750))
+        var dot = new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(760))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
         };
         StatusDot.BeginAnimation(OpacityProperty, dot);
+
+        AnimateScan();
+        AnimateRailSpark();
+    }
+
+    private void AnimateScan()
+    {
+        var width = Math.Max(320, ActualWidth);
+        var move = new DoubleAnimation(-4, width, TimeSpan.FromSeconds(3.4))
+        {
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        ScanLine.BeginAnimation(System.Windows.Controls.Canvas.LeftProperty, null);
+        var transform = new TranslateTransform(-4, 0);
+        ScanLine.RenderTransform = transform;
+        transform.BeginAnimation(TranslateTransform.XProperty, move);
+
+        var fade = new DoubleAnimation(0.0, 0.44, TimeSpan.FromMilliseconds(900))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever
+        };
+        ScanLine.BeginAnimation(OpacityProperty, fade);
+    }
+
+    /// <summary>A soft highlight sweeps the rail so the boot never looks frozen.</summary>
+    private void AnimateRailSpark()
+    {
+        var transform = new TranslateTransform(-70, 0);
+        RailSpark.RenderTransform = transform;
+        var width = Math.Max(320, ProgressTrack.ActualWidth > 0 ? ProgressTrack.ActualWidth : Width - 96);
+        transform.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(-70, width + 10, TimeSpan.FromSeconds(2.1))
+            {
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            });
+
+        RailSpark.BeginAnimation(OpacityProperty, new DoubleAnimation(0.3, 0.9, TimeSpan.FromMilliseconds(900))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever
+        });
     }
 
     /// <summary>
@@ -86,7 +150,7 @@ public partial class SplashWindow : Window
         StatusText.Text = text;
         StepCount.Text = $"{_step} / {TotalSteps}";
 
-        if (System.Windows.SystemParameters.ClientAreaAnimation)
+        if (SystemParameters.ClientAreaAnimation)
         {
             StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(200))
             {
@@ -106,15 +170,15 @@ public partial class SplashWindow : Window
             StatusText.RenderTransform = null;
         }
 
-        Pip1.Fill = _step >= 1 ? PipOn : PipOff;
-        Pip2.Fill = _step >= 2 ? PipOn : PipOff;
-        Pip3.Fill = _step >= 3 ? PipOn : PipOff;
+        Pip1.Fill = _step >= 1 ? _pipOn : PipOff;
+        Pip2.Fill = _step >= 2 ? _pipOn : PipOff;
+        Pip3.Fill = _step >= 3 ? _pipOn : PipOff;
 
         var track = ProgressTrack.ActualWidth;
-        if (track <= 0) track = 476;
+        if (track <= 0) track = 520;
         var target = track * _step / TotalSteps;
 
-        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        if (!SystemParameters.ClientAreaAnimation)
         {
             ProgressFill.BeginAnimation(WidthProperty, null);
             ProgressFill.Width = target;
@@ -122,7 +186,7 @@ public partial class SplashWindow : Window
         }
 
         ProgressFill.BeginAnimation(WidthProperty,
-            new DoubleAnimation(ProgressFill.ActualWidth, target, TimeSpan.FromMilliseconds(280))
+            new DoubleAnimation(ProgressFill.ActualWidth, target, TimeSpan.FromMilliseconds(300))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
@@ -130,13 +194,13 @@ public partial class SplashWindow : Window
 
     public void FadeOutAndClose()
     {
-        if (!System.Windows.SystemParameters.ClientAreaAnimation)
+        if (!SystemParameters.ClientAreaAnimation)
         {
             try { Close(); } catch { }
             return;
         }
 
-        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200))
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(210))
         {
             EasingFunction = EaseOut,
             FillBehavior = FillBehavior.Stop
@@ -148,9 +212,9 @@ public partial class SplashWindow : Window
         BeginAnimation(OpacityProperty, fade);
 
         ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0.985, TimeSpan.FromMilliseconds(190)) { EasingFunction = EaseOut });
+            new DoubleAnimation(0.982, TimeSpan.FromMilliseconds(200)) { EasingFunction = EaseOut });
         ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(0.985, TimeSpan.FromMilliseconds(190)) { EasingFunction = EaseOut });
+            new DoubleAnimation(0.982, TimeSpan.FromMilliseconds(200)) { EasingFunction = EaseOut });
     }
 
     private static Brush Frozen(Color color)
