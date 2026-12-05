@@ -7,7 +7,7 @@
              d:DesignWidth="980">
     <UserControl.Resources>
         <DataTemplate x:Key="ResourceRowTemplate">
-            <Border Padding="0,10" BorderBrush="#202229" BorderThickness="0,0,0,1">
+            <Border Padding="0,10" BorderBrush="#2C2440" BorderThickness="0,0,0,1">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Background" Value="Transparent"/>
@@ -47,11 +47,11 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="52" Height="52">
+                <Grid Width="54" Height="54">
                     <Ellipse Fill="{DynamicResource Metric.GlowBlue}" Opacity="0.9"/>
-                    <Border CornerRadius="15" BorderThickness="1"
-                            BorderBrush="{DynamicResource Page.Resources}" Background="#101E29">
-                        <Border CornerRadius="15" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
+                    <Border CornerRadius="16" BorderThickness="1"
+                            BorderBrush="{DynamicResource Page.Resources}" Background="#112A3D">
+                        <Border CornerRadius="16" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
                             <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="21"
                                        Foreground="{DynamicResource Blue.Brush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -59,13 +59,15 @@
                     </Border>
                 </Grid>
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Border Width="18" Height="2" VerticalAlignment="Center" Margin="1,0,7,0"
-                                Background="{DynamicResource Page.Resources}"/>
-                        <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}"
-                                   Foreground="{DynamicResource Page.Resources}"/>
-                    </StackPanel>
-                    <TextBlock Text="Process census" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
+                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Resources}" VerticalAlignment="Center"/>
+                            <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                       Foreground="{DynamicResource Page.Resources}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Process census" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
                     <TextBlock Text="Measured process memory and CPU share · refreshes while visible"
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>

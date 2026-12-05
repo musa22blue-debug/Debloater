@@ -72,7 +72,7 @@ public partial class MainWindow : Window
     private bool _ambientMotion = true;
     private double _nebulaShown = 0.42;
     private double _emberShown;
-    private const double AmbientOpacity = 0.54;
+    private const double AmbientOpacity = 0.78;
     private double _lastChartMs;
     private int _chartDraws;
     private bool _checkingUpdate;
@@ -1780,8 +1780,8 @@ public partial class MainWindow : Window
         var warm = ThemeService.Current.Key is "signal" or "paragon";
         var dim = ThemeService.Glass == GlassMode.Liquid ? 0.72 : 1.0;
 
-        HeroTexture.Opacity = (warm ? 0.72 : 0.16) * dim;
-        SidebarTexture.Opacity = (warm ? 0.42 : 0.12) * dim;
+        HeroTexture.Opacity = (warm ? 0.42 : 0.10) * dim;
+        SidebarTexture.Opacity = (warm ? 0.22 : 0.08) * dim;
     }
 
     private void OnThemeChanged(object? sender, EventArgs e)
@@ -1858,8 +1858,8 @@ public partial class MainWindow : Window
             GlassMode.Frosted => 0.86,
             _ => 0.60
         };
-        var nebula = _backdrop == "nebula" ? 0.42 * dim : 0.0;
-        var ember = _backdrop == "ember" ? 0.50 * dim : 0.0;
+        var nebula = _backdrop == "nebula" ? 0.14 * dim : 0.0;
+        var ember = _backdrop == "ember" ? 0.34 * dim : 0.0;
 
         if (!animate || !MotionPolicy.Enabled)
         {

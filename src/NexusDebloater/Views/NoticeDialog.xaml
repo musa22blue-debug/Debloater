@@ -20,7 +20,7 @@
             </Grid.RowDefinitions>
 
             <StackPanel Margin="24,24,24,0" Orientation="Horizontal">
-                <Border x:Name="IconTile" Width="38" Height="38" CornerRadius="11" Background="#2B201A"
+                <Border x:Name="IconTile" Width="38" Height="38" CornerRadius="11" Background="#2A2138"
                         BorderBrush="{DynamicResource Accent.Border}" BorderThickness="1">
                     <TextBlock x:Name="IconGlyph" Text="&#xE783;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Accent.Soft}"
@@ -41,7 +41,7 @@
                                TextWrapping="Wrap" LineHeight="19"/>
                 </ScrollViewer>
 
-                <Border x:Name="DetailPanel" Margin="0,14,0,0" CornerRadius="9" Background="#0F1014"
+                <Border x:Name="DetailPanel" Margin="0,14,0,0" CornerRadius="9" Background="#120E1C"
                         BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1" Padding="10,8">
                     <TextBlock x:Name="DetailText" Style="{StaticResource Micro}" FontSize="10.5"
                                FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap"/>

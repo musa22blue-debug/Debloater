@@ -30,11 +30,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#1B1D24"/>
+                                <Setter TargetName="B" Property="Background" Value="#221A32"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#12141A"/>
+                                <Setter TargetName="B" Property="Background" Value="#171226"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -54,12 +54,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#1B1D24"/>
+                                <Setter TargetName="B" Property="Background" Value="#221A32"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="B" Property="Background" Value="#2C1719"/>
-                                <Setter TargetName="B" Property="BorderBrush" Value="#4F2927"/>
+                                <Setter TargetName="B" Property="Background" Value="#3A1622"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#6A3A38"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -93,7 +93,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Border CornerRadius="16" Background="#121319" BorderBrush="#292B33" BorderThickness="1">
+    <Border CornerRadius="16" Background="#171226" BorderBrush="#2C2440" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
         </Border.Effect>
@@ -112,7 +112,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="22" Height="22" CornerRadius="7" Background="#2B201A" Margin="16,0,10,0"
+                <Border Width="22" Height="22" CornerRadius="7" Background="#2A2138" Margin="16,0,10,0"
                         VerticalAlignment="Center">
                     <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{DynamicResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -131,13 +131,13 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Background="#0F1014" BorderBrush="#24262D" BorderThickness="0,0,1,0">
+                <Border Background="#120E1C" BorderBrush="#2C2440" BorderThickness="0,0,1,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,12,10,12"
                                   ctl:SmoothScroll.Enabled="True">
                         <StackPanel>
                             <TextBlock Text="QUICK ACCESS" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="QuickPanel"/>
-                            <Border Height="1" Background="#24262D" Margin="8,12,8,12"/>
+                            <Border Height="1" Background="#2C2440" Margin="8,12,8,12"/>
                             <TextBlock Text="DRIVES" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="DrivesPanel"/>
                         </StackPanel>
@@ -179,8 +179,8 @@
                             </Button>
                         </StackPanel>
 
-                        <Border Grid.Column="1" Height="32" CornerRadius="8" Background="#17191F"
-                                BorderBrush="#2E3038" BorderThickness="1" Padding="10,0" Margin="10,0,0,0">
+                        <Border Grid.Column="1" Height="32" CornerRadius="8" Background="#1D1730"
+                                BorderBrush="#3A3152" BorderThickness="1" Padding="10,0" Margin="10,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -199,7 +199,7 @@
                     </Grid>
 
                     <Border x:Name="NewFolderRow" Grid.Row="1" Visibility="Collapsed" Margin="0,10,0,0"
-                            Height="34" CornerRadius="8" Background="#17191F" BorderBrush="#4A322F"
+                            Height="34" CornerRadius="8" Background="#1D1730" BorderBrush="#5A3440"
                             BorderThickness="1" Padding="10,0,4,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -221,7 +221,7 @@
                     </Border>
 
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Border CornerRadius="10" Background="#0C0E12" BorderBrush="#24262D" BorderThickness="1"
+                        <Border CornerRadius="10" Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
                                 Padding="6,6,6,6">
                             <Grid>
                                 <ListBox x:Name="EntriesList" Style="{StaticResource FolderList}"

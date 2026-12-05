@@ -20,7 +20,7 @@
         </Style>
         <Style x:Key="SettingSeparator" TargetType="Border">
             <Setter Property="Height" Value="1"/>
-            <Setter Property="Background" Value="#24262D"/>
+            <Setter Property="Background" Value="#2C2440"/>
             <Setter Property="Margin" Value="0,16,0,16"/>
         </Style>
 
@@ -32,7 +32,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
                         <Border x:Name="Root" CornerRadius="11" BorderThickness="1" Padding="10,9"
-                                Background="#121318" BorderBrush="#2A2D35">
+                                Background="#1A1428" BorderBrush="#352C4A">
                             <Grid>
                                 <ContentPresenter/>
                                 <Border x:Name="Mark" Width="6" Height="6" CornerRadius="3" HorizontalAlignment="Right"
@@ -41,13 +41,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#4A3B41"/>
-                                <Setter TargetName="Root" Property="Background" Value="#17181E"/>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Border}"/>
+                                <Setter TargetName="Root" Property="Background" Value="#241C36"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Soft}"/>
-                                <Setter TargetName="Root" Property="Background" Value="#1F171B"/>
+                                <Setter TargetName="Root" Property="Background" Value="#2C2038"/>
                                 <Setter TargetName="Mark" Property="Opacity" Value="1"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
@@ -90,8 +90,8 @@
 
         <Style x:Key="SegmentFrame" TargetType="Border">
             <Setter Property="CornerRadius" Value="9"/>
-            <Setter Property="Background" Value="#0E0F13"/>
-            <Setter Property="BorderBrush" Value="#2C2F37"/>
+            <Setter Property="Background" Value="#171226"/>
+            <Setter Property="BorderBrush" Value="#352C4A"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="2"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -114,9 +114,15 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
                 <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="STUDIO CONFIGURATION" Style="{StaticResource Eyebrow}"
-                               Foreground="{DynamicResource Page.Settings}" Margin="1,0,0,0"/>
-                    <TextBlock Text="Settings" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
+                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Settings}" VerticalAlignment="Center"/>
+                            <TextBlock Text="STUDIO CONFIGURATION" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                       Foreground="{DynamicResource Page.Settings}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Settings" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
                     <TextBlock Text="Theme, glass, motion, telemetry and diagnostics — all local"
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>
@@ -149,21 +155,21 @@
 
                         <UniformGrid Columns="3">
                             <ToggleButton x:Name="ThemeSignal" Style="{StaticResource ThemeSwatch}" Tag="signal"
-                                          Click="Theme_Click" AutomationProperties.Name="Signal Red theme">
+                                          Click="Theme_Click" AutomationProperties.Name="Signal Coral theme">
                                 <StackPanel>
                                     <Grid Width="34" Height="20" HorizontalAlignment="Left">
                                         <Border CornerRadius="6">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                    <GradientStop Color="#FF9B8B" Offset="0"/>
-                                                    <GradientStop Color="#F05445" Offset="0.54"/>
-                                                    <GradientStop Color="#B72E2A" Offset="1"/>
+                                                    <GradientStop Color="#FFB39F" Offset="0"/>
+                                                    <GradientStop Color="#FF6B54" Offset="0.54"/>
+                                                    <GradientStop Color="#C1352D" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                         </Border>
                                         <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
                                     </Grid>
-                                    <TextBlock Text="Signal Red" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                    <TextBlock Text="Signal Coral" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
                                 </StackPanel>
                             </ToggleButton>
 
@@ -175,7 +181,7 @@
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                     <GradientStop Color="#F8DFAE" Offset="0"/>
-                                                    <GradientStop Color="#E8C27D" Offset="0.54"/>
+                                                    <GradientStop Color="#F6CC86" Offset="0.54"/>
                                                     <GradientStop Color="#A97C36" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
@@ -500,7 +506,7 @@
                             <TextBlock Text="UPDATES" Style="{StaticResource Eyebrow}"
                                        Margin="9,0,0,0" VerticalAlignment="Center"/>
                             <Border x:Name="UpdateBadge" CornerRadius="5" Padding="6,1" Margin="8,0,0,0"
-                                    Background="#33E8C27D" BorderBrush="#66E8C27D" BorderThickness="1"
+                                    Background="#33F6CC86" BorderBrush="#66F6CC86" BorderThickness="1"
                                     VerticalAlignment="Center" Visibility="Collapsed">
                                 <TextBlock Text="NEW" FontSize="7.5" FontWeight="Bold"
                                            Foreground="{DynamicResource Gold.Brush}"/>
@@ -536,7 +542,7 @@
                                    Margin="0,9,0,6"/>
                         <TextBlock Text="The profile, process table and package inventory are measured on this PC. There is no telemetry, no account lookup and no invented metric. Unavailable values stay n/a."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
-                        <Border Height="1" Background="#24262D" Margin="0,16,0,14"/>
+                        <Border Height="1" Background="#2C2440" Margin="0,16,0,14"/>
                         <Button Content="What's new" Style="{StaticResource GhostButton}"
                                 HorizontalAlignment="Left" Click="WhatsNew_Click"/>
                     </StackPanel>

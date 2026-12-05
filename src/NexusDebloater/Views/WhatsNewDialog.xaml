@@ -43,9 +43,9 @@
                 <Rectangle RadiusX="20" RadiusY="20" IsHitTestVisible="False">
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#F00B0A0E" Offset="0"/>
-                            <GradientStop Color="#E6100B10" Offset="0.44"/>
-                            <GradientStop Color="#F407080B" Offset="1"/>
+                            <GradientStop Color="#F0151022" Offset="0"/>
+                            <GradientStop Color="#E61A1228" Offset="0.44"/>
+                            <GradientStop Color="#F40C0916" Offset="1"/>
                         </LinearGradientBrush>
                     </Rectangle.Fill>
                 </Rectangle>
@@ -78,7 +78,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
                                 <Border CornerRadius="5" Padding="7,2" Margin="9,4,0,0" VerticalAlignment="Top"
-                                        Background="#33E8C27D" BorderBrush="#66E8C27D" BorderThickness="1">
+                                        Background="#33F6CC86" BorderBrush="#66F6CC86" BorderThickness="1">
                                     <TextBlock Text="POLISHING" FontSize="7.5" FontWeight="Bold"
                                                Foreground="{DynamicResource Gold.Brush}"/>
                                 </Border>
@@ -101,18 +101,18 @@
                                     BorderThickness="1" BorderBrush="{DynamicResource Accent.Border}">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#401D1218" Offset="0"/>
-                                        <GradientStop Color="#E6151318" Offset="0.6"/>
-                                        <GradientStop Color="#F00C0C10" Offset="1"/>
+                                        <GradientStop Color="#40FF8B76" Offset="0"/>
+                                        <GradientStop Color="#E6221830" Offset="0.6"/>
+                                        <GradientStop Color="#F00B0814" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <StackPanel>
-                                    <TextBlock Text="v0.9.3 · SLIM SHELL" Style="{StaticResource Eyebrow}"
+                                    <TextBlock Text="v1.0.0 · AURORA" Style="{StaticResource Eyebrow}"
                                                Foreground="{DynamicResource Gold.Brush}"/>
-                                    <TextBlock Text="Less chrome, same measurements."
+                                    <TextBlock Text="A new design language for every screen."
                                                Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
-                                    <TextBlock Text="A smaller shell, fewer labels, and nothing to download until Nexus is ready."
+                                    <TextBlock Text="A warmer, sharper Nexus: plum ink, coral light and a colour identity for every screen. Same measurements underneath."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                MaxWidth="520" HorizontalAlignment="Left"/>
                                 </StackPanel>
@@ -125,7 +125,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
-                                            Background="#2B2418" BorderBrush="{DynamicResource Tile.Gold.Border}" BorderThickness="1">
+                                            Background="#2E2416" BorderBrush="{DynamicResource Tile.Gold.Border}" BorderThickness="1">
                                         <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="12"
                                                    Foreground="{DynamicResource Gold.Brush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -134,23 +134,23 @@
                                         <TextBlock Text="What changed in this build" Style="{StaticResource H2}" FontSize="13.5"/>
                                         <StackPanel Margin="0,10,0,0">
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The sidebar lists only the six screens that exist — Home, Review, Resources, Debloating, Startup and Settings — and the score and profile cards sit directly beneath them instead of floating at the bottom of the rail.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  New Aurora design language. Deep plum glass instead of charcoal, 20–24px corners, champagne-gold rims, coral heat and a coloured bloom on every card.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The read-only preview pages, the LIVE pill, the per-card LIVE badges and the status chips are gone. The sampler is untouched, so every reading still updates once a second.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a glowing brand mark, a glass search pill and breadcrumb, a sidebar with aurora blooms, icon-led nav pills in each page's own hue, and the score and profile cards pinned to the rail.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Home follows the same rule: one label per card instead of an icon tile plus an eyebrow, the duplicate score bar and the repeated honesty notes are gone, and the load monitor fills its column with a single aligned time axis.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Home and the five other screens share one grammar now: a colour-coded kicker, a 54px identity tile and a display title, with tinted glyphs, hue-matched rings, sparklines and coloured health bars.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  No build is published while Nexus is being polished. Settings -> Updates says “not published yet”, and nothing is offered for download.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Every neutral surface — separators, chips, inputs, the splash and all dialogs — moved from grey to plum, so all six palettes read warm. The sampler and the honest n/a readings are untouched.
                                             </TextBlock>
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <TextBlock Text="Older builds are listed in CHANGELOG.md. Unavailable readings remain n/a — never a plausible guess."
+                            <TextBlock Text="Older builds are listed in CHANGELOG.md. Not published while Nexus is still being polished."
                                        Style="{StaticResource Micro}" Margin="2,4,0,8" TextWrapping="Wrap"/>
                         </StackPanel>
                     </ScrollViewer>

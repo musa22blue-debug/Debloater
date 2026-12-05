@@ -7,7 +7,7 @@
              d:DesignWidth="980">
     <UserControl.Resources>
 <DataTemplate x:Key="StartupRow">
-            <Border Padding="0,7" BorderBrush="#24242B" BorderThickness="0,0,0,1">
+            <Border Padding="0,7" BorderBrush="#2C2440" BorderThickness="0,0,0,1">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Background" Value="Transparent"/>
@@ -27,15 +27,15 @@
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding Command}" FontSize="10.5" Foreground="#968F87"
+                        <TextBlock Text="{Binding Command}" FontSize="10.5" Foreground="{DynamicResource Text.Muted}"
                                    TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5" Foreground="#968F87"
+                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5" Foreground="{DynamicResource Text.Muted}"
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
-                        <Border CornerRadius="5" Padding="7,2" Margin="0,0,6,0" Background="#301C1F"
-                                BorderBrush="#59302F" BorderThickness="1">
+                        <Border CornerRadius="5" Padding="7,2" Margin="0,0,6,0" Background="#3A1D2A"
+                                BorderBrush="#6A3A44" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -47,16 +47,16 @@
                                 </Style>
                             </Border.Style>
                             <TextBlock Text="MISSING TARGET" FontSize="8" FontWeight="SemiBold"
-                                       Foreground="#F09A8C" HorizontalAlignment="Center"/>
+                                       Foreground="#FFB39F" HorizontalAlignment="Center"/>
                         </Border>
                         <Border CornerRadius="5" Padding="7,2" HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#192A24"/>
+                                    <Setter Property="Background" Value="#123027"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Enabled}" Value="False">
-                                            <Setter Property="Background" Value="#211D21"/>
+                                            <Setter Property="Background" Value="#241C36"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -65,11 +65,11 @@
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="ENABLED"/>
-                                        <Setter Property="Foreground" Value="#5ECFA1"/>
+                                        <Setter Property="Foreground" Value="#4CE3B4"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Enabled}" Value="False">
                                                 <Setter Property="Text" Value="DISABLED"/>
-                                                <Setter Property="Foreground" Value="#8E8885"/>
+                                                <Setter Property="Foreground" Value="#9C92AA"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -86,11 +86,11 @@
 
                             <Grid Margin="0,0,0,18">
                                 <StackPanel Orientation="Horizontal">
-                                    <Grid Width="52" Height="52">
+                                    <Grid Width="54" Height="54">
                                         <Ellipse Fill="{DynamicResource Metric.GlowGreen}" Opacity="0.9"/>
-                                        <Border CornerRadius="15" BorderThickness="1"
-                                                BorderBrush="{DynamicResource Page.Startup}" Background="#0F241D">
-                                            <Border CornerRadius="15" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
+                                        <Border CornerRadius="16" BorderThickness="1"
+                                                BorderBrush="{DynamicResource Page.Startup}" Background="#0F332A">
+                                            <Border CornerRadius="16" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
                                                 <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="20"
                                                            Foreground="{DynamicResource Page.Startup}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -98,13 +98,15 @@
                                         </Border>
                                     </Grid>
                                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Border Width="18" Height="2" VerticalAlignment="Center" Margin="1,0,7,0"
-                                                    Background="{DynamicResource Page.Startup}"/>
-                                            <TextBlock Text="STARTUP INVENTORY" Style="{StaticResource Eyebrow}"
-                                                       Foreground="{DynamicResource Page.Startup}"/>
-                                        </StackPanel>
-                                        <TextBlock Text="Startup" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                                        <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
+                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Startup}" VerticalAlignment="Center"/>
+                            <TextBlock Text="STARTUP INVENTORY" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                       Foreground="{DynamicResource Page.Startup}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                                        <TextBlock Text="Startup" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
                                         <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..."
                                                    Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                                     </StackPanel>
@@ -194,11 +196,11 @@
                                     Visibility="Collapsed">
                                 <StackPanel>
                                     <UniformGrid Columns="4" Margin="0,13,0,10">
-                                        <Border Background="#101217" BorderBrush="#262930" BorderThickness="1"
+                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
                                                 CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="#968F87" VerticalAlignment="Center"/>
+                                                    <Ellipse Width="4" Height="4" Fill="#9C92AA" VerticalAlignment="Center"/>
                                                     <TextBlock Text="TOTAL ENTRIES" Style="{StaticResource Eyebrow}"
                                                                FontSize="7.5" Margin="6,0,0,0"/>
                                                 </StackPanel>
@@ -206,7 +208,7 @@
                                                            FontSize="20" Margin="0,5,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#101217" BorderBrush="#262930" BorderThickness="1"
+                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
                                                 CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
@@ -218,11 +220,11 @@
                                                            FontSize="20" Margin="0,5,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#101217" BorderBrush="#262930" BorderThickness="1"
+                                        <Border Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
                                                 CornerRadius="8" Padding="11,8" Margin="0,0,5,0">
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <Ellipse Width="4" Height="4" Fill="#8E8885" VerticalAlignment="Center"/>
+                                                    <Ellipse Width="4" Height="4" Fill="#9C92AA" VerticalAlignment="Center"/>
                                                     <TextBlock Text="DISABLED" Style="{StaticResource Eyebrow}"
                                                                FontSize="7.5" Margin="6,0,0,0"/>
                                                 </StackPanel>
@@ -230,7 +232,7 @@
                                                            FontSize="20" Margin="0,5,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="#101217" BorderBrush="#432726" BorderThickness="1"
+                                        <Border Background="#141020" BorderBrush="#5A3440" BorderThickness="1"
                                                 CornerRadius="8" Padding="11,8">
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
@@ -243,7 +245,7 @@
                                             </StackPanel>
                                         </Border>
                                     </UniformGrid>
-                                    <Border Height="1" Background="#23262D" Margin="0,0,0,8"/>
+                                    <Border Height="1" Background="#2C2440" Margin="0,0,0,8"/>
                                     <Grid Margin="0,10,0,2">
                                         <TextBlock Text="ENTRY" Style="{StaticResource Eyebrow}"/>
                                         <TextBlock Text="LOCATION" Style="{StaticResource Eyebrow}" HorizontalAlignment="Right"

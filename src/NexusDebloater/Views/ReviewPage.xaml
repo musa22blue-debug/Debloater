@@ -13,11 +13,11 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="52" Height="52">
+                <Grid Width="54" Height="54">
                     <Ellipse Fill="{DynamicResource Page.Review}" Opacity="0.16"/>
-                    <Border CornerRadius="15" BorderThickness="1"
+                    <Border CornerRadius="16" BorderThickness="1"
                             BorderBrush="{DynamicResource Page.Review}" Background="{DynamicResource Glass.Panel}">
-                        <Border CornerRadius="15" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
+                        <Border CornerRadius="16" Margin="1" BorderThickness="1" BorderBrush="#26FFFFFF">
                             <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="21"
                                        Foreground="{DynamicResource Page.Review}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -25,13 +25,15 @@
                     </Border>
                 </Grid>
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Border Width="18" Height="2" VerticalAlignment="Center" Margin="1,0,7,0"
-                                Background="{DynamicResource Page.Review}"/>
-                        <TextBlock Text="REVIEW" Style="{StaticResource Eyebrow}"
-                                   Foreground="{DynamicResource Page.Review}"/>
-                    </StackPanel>
-                    <TextBlock Text="The measured picture" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
+                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Review}" VerticalAlignment="Center"/>
+                            <TextBlock Text="REVIEW" Style="{StaticResource Eyebrow}" FontSize="8.5"
+                                       Foreground="{DynamicResource Page.Review}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="The measured picture" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
                     <TextBlock x:Name="ReviewSubtitle" Text="Collecting readings…"
                                Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                 </StackPanel>
@@ -54,7 +56,7 @@
                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
-                    <Border BorderBrush="#24262D" BorderThickness="0,1,0,0" Padding="20,14">
+                    <Border BorderBrush="#2C2440" BorderThickness="0,1,0,0" Padding="20,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -77,7 +79,7 @@
                         </Grid>
                     </Border>
 
-                    <Border BorderBrush="#24262D" BorderThickness="0,1,0,0" Padding="20,14">
+                    <Border BorderBrush="#2C2440" BorderThickness="0,1,0,0" Padding="20,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -97,7 +99,7 @@
                         </Grid>
                     </Border>
 
-                    <Border BorderBrush="#24262D" BorderThickness="0,1,0,0" Padding="20,14">
+                    <Border BorderBrush="#2C2440" BorderThickness="0,1,0,0" Padding="20,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -117,7 +119,7 @@
                         </Grid>
                     </Border>
 
-                    <Border BorderBrush="#24262D" BorderThickness="0,1,0,0" Padding="20,14">
+                    <Border BorderBrush="#2C2440" BorderThickness="0,1,0,0" Padding="20,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -140,7 +142,7 @@
                         </Grid>
                     </Border>
 
-                    <Border BorderBrush="#24262D" BorderThickness="0,1,0,0" Padding="20,14,20,18">
+                    <Border BorderBrush="#2C2440" BorderThickness="0,1,0,0" Padding="20,14,20,18">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -170,7 +172,7 @@
                                    Style="{StaticResource H2}" FontSize="17" Margin="0,8,0,5"/>
                         <TextBlock Text="Nexus reads the registry, WMI, the process table and the bundled Win11Debloat catalogue. A value that cannot be read is shown as n/a, never as a plausible number."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"/>
-                        <Border Height="1" Background="#24262D" Margin="0,16,0,14"/>
+                        <Border Height="1" Background="#2C2440" Margin="0,16,0,14"/>
                         <Grid Margin="0,0,0,10">
                             <TextBlock Text="Last scan" Style="{StaticResource Micro}"/>
                             <TextBlock x:Name="ReviewScanTime" Text="—" Style="{StaticResource Micro}"

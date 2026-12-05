@@ -2,6 +2,18 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
+## v1.0.0 — 5 December 2026
+
+Not published. `main` is the source of truth until Nexus ships.
+
+### Aurora — a new design language for the whole app
+- Replaced the charcoal theme with **Aurora**: deep plum ink, coral heat, champagne gold and four metric hues (coral, sky, lilac, mint). Panels are tinted glass with 20–24px corners, a light top rim and a coloured bloom behind every reading; the flat grey boxes and hard corners are gone.
+- **Shell:** a glowing brand mark and gradient wordmark, a glass command-search pill with a breadcrumb pill beside it, a sidebar that carries three aurora blooms, a spectrum edge and icon-led nav rows in each page's own hue, and the score and profile cards pinned to the bottom of the rail.
+- **Home:** the hero is a 24px radius panel with a 140px gold arc, the grade chip, last-scan and review pills, and a gold review action on a hairline rail. Each of the four readings now has a tinted glyph tile, a hue-matched ring, a large value and a coloured sparkline. The load monitor sits in a rounded plot with glass stat pills, and health signals carry coloured dots and gradient bars.
+- **Every screen:** Review, Resources, Debloating, Startup and Settings now share one header grammar — a colour-coded kicker pill, a 54px identity tile and a 30px display title — on top of the same card system, so the app reads as one product.
+- **Every surface:** separators, chips, inputs, list rows, the splash and all dialogs moved from charcoal to plum; gold labels, alert text and button states were retuned for the new background. Six palettes still repaint the whole app instantly.
+- Functionality is unchanged: the same sampler, six pages, lazy loading, reduced-motion gate, pause-in-background and honest `n/a` / NO DATA readings.
+
 ## v0.9.3 — 5 December 2026
 
 Not published. The preview releases from 0.9.0–0.9.2 were withdrawn so nobody installs a build that is still changing; `main` is the only source until Nexus ships.

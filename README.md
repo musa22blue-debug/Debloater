@@ -91,16 +91,17 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v0.9.3**, and **Settings → Build** shows the
+The title bar should read **v1.0.0**, and **Settings → Build** shows the
 version plus the executable's build time. `git log -1 --oneline` should match the
 latest commit on GitHub `main`; if it does not, the pull did not update `main`.
 
 If Git refuses the branch switch or the pull because of local changes, run
 `git status` and commit or stash anything you want to keep before retrying.
 
-## The 0.8 shell
+## The 1.0 shell
 
-- **Prism** is the new design system. Six complete palettes — Signal Red,
+- **Aurora** is the 1.0 design system: deep plum ink, coral heat, champagne gold and one hue per screen. Panels are 20–24px tinted glass with a light rim and a coloured bloom behind each reading; the shell, Home and every page header were rebuilt on it.
+- **Prism**, the palette engine underneath, still ships six complete themes — Signal Coral,
   Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite — rebuild every
   accent, gold, card film, sidebar, hero, glow and chart brush live, with no
   restart. The whole shell reads those brushes dynamically.
