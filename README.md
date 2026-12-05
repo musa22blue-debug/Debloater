@@ -31,8 +31,15 @@ irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Get-Nexus.
 
 It downloads the current source into `%USERPROFILE%\Nexus`, builds it with the
 .NET 8 SDK and launches it. If the SDK is missing it installs the published
-Windows build instead. After that, use `%USERPROFILE%\Nexus\Run-Nexus.cmd` — it
-updates itself on every launch.
+Windows build instead (that build needs the .NET 8 **Desktop Runtime**; the
+installer tells you if it is missing).
+
+After that, launch whichever the installer chose:
+
+- built from source → `%USERPROFILE%\Nexus\Run-Nexus.cmd`, which updates itself
+  on every launch;
+- published build → `%USERPROFILE%\Nexus\NexusDebloater.exe`, and update from
+  **Settings → Updates** inside Nexus.
 
 If you already have the project folder, open PowerShell **in that folder**
 (`Shift` + right-click inside it → *Open PowerShell window here*) and run

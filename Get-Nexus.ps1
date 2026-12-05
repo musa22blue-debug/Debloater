@@ -115,6 +115,24 @@ function Test-DotnetSdk {
     return $false
 }
 
+function Test-DesktopRuntime {
+    $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
+    if (-not $dotnet) { return $false }
+
+    # A framework-dependent Nexus needs the Windows Desktop runtime, not just
+    # the base runtime, before Start-Process can do anything useful.
+    try {
+        $runtimes = @(& dotnet --list-runtimes 2>$null)
+        foreach ($line in $runtimes) {
+            if ($line -match '^Microsoft\.WindowsDesktop\.App\s+(\d+)\.' -and [int]$Matches[1] -ge 8) { return $true }
+        }
+    }
+    catch {
+    }
+
+    return $false
+}
+
 function Get-RemoteStamp {
     $url = 'https://api.github.com/repos/musa22blue-debug/Debloater/git/ref/heads/main'
 
@@ -226,6 +244,10 @@ try {
     }
 
     $target = Resolve-InstallPath $InstallPath
+    if (Test-Path -LiteralPath $target -PathType Leaf) {
+        throw ('"' + $target + '" is a file, not a folder. Delete or rename it, then run this again.')
+    }
+
     Write-Line ('  Folder: ' + $target) 'DarkGray'
 
     $usePrebuilt = $Prebuilt -or (-not (Test-DotnetSdk))
@@ -241,12 +263,19 @@ try {
 
         if (-not (Test-Path -LiteralPath $exe)) { throw 'The package did not contain NexusDebloater.exe.' }
 
-        if (-not $NoLaunch) {
+        $runtimeReady = Test-DesktopRuntime
+
+        if ($NoLaunch) {
+            Write-Line ('  Ready: ' + $exe) 'Green'
+        }
+        elseif ($runtimeReady) {
             Write-Line ('  Running ' + $tag) 'Green'
             Start-Process -FilePath $exe -WorkingDirectory $target | Out-Null
         }
         else {
-            Write-Line ('  Ready: ' + $exe) 'Green'
+            Write-Line '  The files are installed, but Nexus needs the .NET 8 Desktop Runtime to start.' 'Yellow'
+            Write-Line '  Install it from the link below, then open NexusDebloater.exe again:' 'Gray'
+            Write-Line '  https://dotnet.microsoft.com/download/dotnet/8.0' 'Gray'
         }
     }
     else {
@@ -287,6 +316,6 @@ catch {
     Write-Host ''
     Write-Line '  Try again, or download the project ZIP from:' 'Gray'
     Write-Line '  https://github.com/musa22blue-debug/Debloater' 'Gray'
-    Write-Line '  and run Run-Nexus.cmd from that folder.' 'Gray'
+    Write-Line '  and run Run-Nexus.cmd (or NexusDebloater.exe) from that folder.' 'Gray'
     Write-Host ''
 }
