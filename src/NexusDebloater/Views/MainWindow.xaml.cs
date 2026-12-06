@@ -72,7 +72,7 @@ public partial class MainWindow : Window
     private bool _ambientMotion = true;
     private double _nebulaShown = 0.42;
     private double _emberShown;
-    private const double AmbientOpacity = 0.78;
+    private const double AmbientOpacity = 0.30;
     private double _lastChartMs;
     private int _chartDraws;
     private bool _checkingUpdate;
@@ -1532,19 +1532,6 @@ public partial class MainWindow : Window
             });
         }
 
-        AppearanceChipButton.RenderTransformOrigin = new Point(0.5, 0.5);
-        var chipScale = new ScaleTransform(0.92, 0.92);
-        AppearanceChipButton.RenderTransform = chipScale;
-        chipScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(1, TimeSpan.FromMilliseconds(520))
-            {
-                BeginTime = TimeSpan.FromMilliseconds(260), EasingFunction = SpringEase
-            });
-        chipScale.BeginAnimation(ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(1, TimeSpan.FromMilliseconds(520))
-            {
-                BeginTime = TimeSpan.FromMilliseconds(260), EasingFunction = SpringEase
-            });
     }
 
     /// <summary>A hairline of the destination's colour sweeps across the top edge.</summary>
@@ -1563,11 +1550,11 @@ public partial class MainWindow : Window
 
         PageBeamScale.ScaleX = 0;
         PageBeamScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(560)) { EasingFunction = EaseOut });
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = EaseOut });
         PageBeam.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(0.95, 0, TimeSpan.FromMilliseconds(950))
+            new DoubleAnimation(0.45, 0, TimeSpan.FromMilliseconds(400))
             {
-                BeginTime = TimeSpan.FromMilliseconds(240),
+                BeginTime = TimeSpan.FromMilliseconds(120),
                 EasingFunction = EaseOut
             });
     }
@@ -1576,29 +1563,29 @@ public partial class MainWindow : Window
     {
         if (!MotionPolicy.Enabled) return;
 
-        var offset = new TranslateTransform(-14, 0);
+        var offset = new TranslateTransform(-8, 0);
         NavList.RenderTransform = offset;
         NavList.Opacity = 0;
 
-        NavList.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
+        NavList.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
         {
-            BeginTime = TimeSpan.FromMilliseconds(50),
+            BeginTime = TimeSpan.FromMilliseconds(30),
             EasingFunction = EaseOut
         });
-        offset.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(430))
+        offset.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
         {
-            BeginTime = TimeSpan.FromMilliseconds(50),
-            EasingFunction = SpringEase
+            BeginTime = TimeSpan.FromMilliseconds(30),
+            EasingFunction = EaseOut
         });
     }
 
-    private static void RiseIn(FrameworkElement element, TimeSpan delay, bool scaleIn = false)
+    private static void RiseIn(FrameworkElement element, TimeSpan delay)
     {
         try
         {
             if (!MotionPolicy.Enabled) return;
             element.Opacity = 0;
-            element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260))
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
             {
                 BeginTime = delay,
                 EasingFunction = EaseOut
@@ -1607,27 +1594,15 @@ public partial class MainWindow : Window
             var offset = FindOffset(element.RenderTransform);
             if (offset is null)
             {
-                offset = new TranslateTransform(0, scaleIn ? 18 : 12);
+                offset = new TranslateTransform(0, 8);
                 AttachTransform(element, offset);
             }
 
-            element.RenderTransformOrigin = new Point(0.5, 0.5);
-
-            if (scaleIn)
-            {
-                var grow = new ScaleTransform(0.996, 0.996);
-                AttachTransform(element, grow);
-                grow.BeginAnimation(ScaleTransform.ScaleXProperty,
-                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = SpringEase });
-                grow.BeginAnimation(ScaleTransform.ScaleYProperty,
-                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(460)) { BeginTime = delay, EasingFunction = SpringEase });
-            }
-
             offset.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(scaleIn ? 18 : 12, 0, TimeSpan.FromMilliseconds(360))
+                new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(200))
                 {
                     BeginTime = delay,
-                    EasingFunction = SpringEase
+                    EasingFunction = EaseOut
                 });
         }
         catch
@@ -1671,14 +1646,14 @@ public partial class MainWindow : Window
 
         FrameworkElement?[] sequence = { HeaderBlock, ScoreHost, GaugeGrid, LowerGrid };
         for (var i = 0; i < sequence.Length; i++)
-            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 70), scaleIn: true);
+            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 40));
     }
 
     private static void StaggerChildren(StackPanel page)
     {
         for (var i = 0; i < page.Children.Count; i++)
             if (page.Children[i] is FrameworkElement child)
-                RiseIn(child, TimeSpan.FromMilliseconds(i * 45));
+                RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 25));
     }
 
     private static void StaggerPageContent(FrameworkElement page)
@@ -1699,35 +1674,25 @@ public partial class MainWindow : Window
         {
             for (var i = 0; i < grid.Children.Count; i++)
                 if (grid.Children[i] is FrameworkElement child)
-                    RiseIn(child, TimeSpan.FromMilliseconds(i * 45));
+                    RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 25));
         }
     }
 
     private static void SlideIn(FrameworkElement page)
     {
-        var scale = new ScaleTransform(0.996, 0.996);
-        var offset = new TranslateTransform(0, 10);
+        var offset = new TranslateTransform(0, 6);
 
-        page.RenderTransform = new TransformGroup { Children = { scale, offset } };
-        page.RenderTransformOrigin = new Point(0.5, 0.5);
+        page.RenderTransform = offset;
         page.Opacity = 1;
 
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
         {
             EasingFunction = EaseOut,
             FillBehavior = FillBehavior.Stop
         });
-        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(320))
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(180))
         {
-            EasingFunction = SpringEase
-        });
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(340))
-        {
-            EasingFunction = SpringEase
-        });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(340))
-        {
-            EasingFunction = SpringEase
+            EasingFunction = EaseOut
         });
     }
 
@@ -1792,8 +1757,8 @@ public partial class MainWindow : Window
         var warm = ThemeService.Current.Key is "signal" or "paragon";
         var dim = ThemeService.Glass == GlassMode.Liquid ? 0.72 : 1.0;
 
-        HeroTexture.Opacity = (warm ? 0.32 : 0.08) * dim;
-        SidebarTexture.Opacity = (warm ? 0.22 : 0.08) * dim;
+        HeroTexture.Opacity = (warm ? 0.08 : 0.03) * dim;
+        SidebarTexture.Opacity = (warm ? 0.05 : 0.02) * dim;
     }
 
     private void OnThemeChanged(object? sender, EventArgs e)

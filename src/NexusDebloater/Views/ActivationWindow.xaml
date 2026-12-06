@@ -28,7 +28,7 @@
     </Window.Resources>
 
     <Grid>
-        <Border x:Name="Card" CornerRadius="20" Margin="18" Background="{DynamicResource Glass.Panel}"
+        <Border x:Name="Card" CornerRadius="16" Margin="18" Background="{DynamicResource Glass.Panel}"
                 BorderBrush="{DynamicResource Glass.Stroke}" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="44" ShadowDepth="0" Opacity="0.85"/>
@@ -38,9 +38,9 @@
             </Border.RenderTransform>
 
             <Grid>
-                <Border CornerRadius="20" IsHitTestVisible="False"
+                <Border CornerRadius="16" IsHitTestVisible="False"
                         Background="{DynamicResource Accent.Glow}" Opacity="0.8"/>
-                <Border CornerRadius="20" IsHitTestVisible="False" Margin="1"
+                <Border CornerRadius="16" IsHitTestVisible="False" Margin="1"
                         BorderBrush="{DynamicResource Glass.Stroke}" BorderThickness="1" Opacity="0.7"/>
 
                 <Grid x:Name="ContentRoot" Margin="34,26,34,28">
@@ -68,7 +68,7 @@
                     </Grid>
 
                     <StackPanel Grid.Row="1" Margin="0,26,0,0">
-                        <TextBlock Text="Activate Nexus" FontSize="25" FontWeight="Bold"
+                        <TextBlock Text="Activate Nexus" FontSize="28" FontWeight="Bold"
                                    Foreground="{DynamicResource Text.Primary}"/>
                         <TextBlock Text="Enter the licence key you were given. It is verified offline and kept on this device only."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="420"
@@ -76,7 +76,7 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="2" Margin="0,26,0,0">
-                        <Border x:Name="KeyBoxBorder" CornerRadius="11" Background="#171226"
+                        <Border x:Name="KeyBoxBorder" CornerRadius="8" Background="#171226"
                                 BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
                                 Padding="14,0" Height="48">
                             <Grid>
@@ -97,9 +97,9 @@
 
                     <StackPanel Grid.Row="5" Margin="0,18,0,0">
                         <Border Height="1" Background="#2C2440" Margin="0,0,0,14"/>
-                        <TextBlock x:Name="DeviceLine" Style="{StaticResource Micro}" FontSize="9.5"
+                        <TextBlock x:Name="DeviceLine" Style="{StaticResource Micro}" FontSize="10"
                                    Margin="0,0,0,8"/>
-                        <TextBlock Style="{StaticResource Micro}" FontSize="9.5" TextWrapping="Wrap" LineHeight="15"
+                        <TextBlock Style="{StaticResource Micro}" FontSize="10" TextWrapping="Wrap" LineHeight="15"
                                    Text="The key is bound to this PC and this Windows account. Copying the activation file to another machine will not work. Lost your key? Contact whoever supplied it."/>
                     </StackPanel>
                 </Grid>

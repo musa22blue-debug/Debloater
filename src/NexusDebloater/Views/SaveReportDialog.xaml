@@ -75,7 +75,7 @@
                 </Border>
 
                 <TextBlock Grid.Column="1" Text="EXPORT REPORT" Style="{StaticResource Eyebrow}"
-                           VerticalAlignment="Center" FontSize="9.5"/>
+                           VerticalAlignment="Center" FontSize="10"/>
 
                 <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Close" Margin="0,0,12,0"
                         Click="Cancel_Click" VerticalAlignment="Center"/>
@@ -87,7 +87,7 @@
                            Style="{StaticResource Micro}" Margin="0,5,0,0" TextWrapping="Wrap"/>
 
                 <TextBlock Text="FILE NAME" Style="{StaticResource Eyebrow}" Margin="0,20,0,7"/>
-                <Border x:Name="NameField" Height="40" CornerRadius="9" Background="#1D1730"
+                <Border x:Name="NameField" Height="40" CornerRadius="8" Background="#1D1730"
                         BorderBrush="#3A3152" BorderThickness="1" Padding="12,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -109,7 +109,7 @@
                 </StackPanel>
 
                 <TextBlock Text="FOLDER" Style="{StaticResource Eyebrow}" Margin="0,18,0,7"/>
-                <Border x:Name="FolderField" Height="40" CornerRadius="9" Background="#1D1730"
+                <Border x:Name="FolderField" Height="40" CornerRadius="8" Background="#1D1730"
                         BorderBrush="#3A3152" BorderThickness="1" Padding="12,0,6,0">
                     <Grid>
                         <Grid.ColumnDefinitions>

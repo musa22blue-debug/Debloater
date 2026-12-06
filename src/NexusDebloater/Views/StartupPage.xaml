@@ -15,13 +15,13 @@
                         <ColumnDefinition Width="150"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
+                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource Text.Primary}"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding Command}" FontSize="10" Foreground="{DynamicResource Text.Muted}"
                                    TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                    FontFamily="Cascadia Mono, Consolas"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="9.5"
+                    <TextBlock Grid.Column="1" Text="{Binding Location}" FontSize="10"
                                Foreground="{DynamicResource Text.Muted}"
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
@@ -38,7 +38,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="MISSING TARGET" FontSize="7.5" FontWeight="SemiBold"
+                            <TextBlock Text="MISSING TARGET" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Accent.Soft}" HorizontalAlignment="Center"/>
                         </Border>
                         <Border CornerRadius="999" Padding="8,2,9,3" HorizontalAlignment="Right"
@@ -56,7 +56,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock FontSize="7.5" FontWeight="SemiBold" HorizontalAlignment="Center">
+                            <TextBlock FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="ENABLED"/>
@@ -85,26 +85,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="54" Height="54">
-                    <Border CornerRadius="15" Background="{DynamicResource Page.Startup}" Opacity="0.14"/>
-                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Startup}"
-                            Opacity="0.55"/>
-                    <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="20"
+                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
+                        BorderBrush="#1FFFFFFF" BorderThickness="1">
+                    <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Page.Startup}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
-                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Startup}" VerticalAlignment="Center"/>
-                            <TextBlock Text="STARTUP INVENTORY" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                       Foreground="{DynamicResource Page.Startup}" Margin="6,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="Startup" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="STARTUP INVENTORY" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Startup}"/>
+                    <TextBlock Text="Startup" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..."
-                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
             <Button Grid.Column="1" Content="Refresh inventory" Style="{StaticResource GhostButton}"
@@ -124,7 +116,7 @@
                         <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                             <TextBlock Text="Reading startup entries" Style="{StaticResource SectionHead}"/>
                             <TextBlock Text="Run keys and startup folders are read directly. No boot trace is invented."
-                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                       Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <Border Style="{StaticResource Hairline}"/>
@@ -206,7 +198,7 @@
                         <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                             <TextBlock Text="Startup inventory" Style="{StaticResource SectionHead}"/>
                             <TextBlock Text="Broken entries surface first, then the rest of the list"
-                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                       Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <Border Style="{StaticResource Pill}" HorizontalAlignment="Right">
@@ -221,33 +213,33 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="4" Height="4" Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                <TextBlock Text="TOTAL ENTRIES" Style="{StaticResource TileLabel}" FontSize="8"
+                                <TextBlock Text="TOTAL ENTRIES" Style="{StaticResource TileLabel}" FontSize="10"
                                            Margin="6,0,0,0"/>
                             </StackPanel>
                             <TextBlock x:Name="StartupTotalStat" Text="—" Style="{StaticResource Metric}"
-                                       FontSize="20" Margin="0,5,0,0"/>
+                                       FontSize="21" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Tile}" Margin="5,0" Padding="13,11">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="4" Height="4" Fill="{DynamicResource Green.Brush}" VerticalAlignment="Center"/>
-                                <TextBlock Text="ENABLED" Style="{StaticResource TileLabel}" FontSize="8"
+                                <TextBlock Text="ENABLED" Style="{StaticResource TileLabel}" FontSize="10"
                                            Margin="6,0,0,0"/>
                             </StackPanel>
                             <TextBlock x:Name="StartupEnabledStat" Text="—" Style="{StaticResource Metric}"
-                                       FontSize="20" Margin="0,5,0,0"/>
+                                       FontSize="21" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Tile}" Margin="5,0" Padding="13,11">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="4" Height="4" Fill="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                <TextBlock Text="DISABLED" Style="{StaticResource TileLabel}" FontSize="8"
+                                <TextBlock Text="DISABLED" Style="{StaticResource TileLabel}" FontSize="10"
                                            Margin="6,0,0,0"/>
                             </StackPanel>
                             <TextBlock x:Name="StartupDisabledStat" Text="—" Style="{StaticResource Metric}"
-                                       FontSize="20" Margin="0,5,0,0"/>
+                                       FontSize="21" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Tile}" Margin="5,0,0,0" Padding="13,11"
@@ -255,19 +247,19 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="4" Height="4" Fill="{DynamicResource Accent.Brush}" VerticalAlignment="Center"/>
-                                <TextBlock Text="MISSING TARGET" Style="{StaticResource TileLabel}" FontSize="8"
+                                <TextBlock Text="MISSING TARGET" Style="{StaticResource TileLabel}" FontSize="10"
                                            Margin="6,0,0,0" Foreground="{DynamicResource Accent.Soft}"/>
                             </StackPanel>
                             <TextBlock x:Name="StartupBrokenStat" Text="—" Style="{StaticResource Metric}"
-                                       FontSize="20" Margin="0,5,0,0"/>
+                                       FontSize="21" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
-                <Border CornerRadius="10" Background="#08FFFFFF" Padding="12,6" Margin="0,0,0,4">
+                <Border CornerRadius="8" Background="#08FFFFFF" Padding="12,6" Margin="0,0,0,4">
                     <Grid>
-                        <TextBlock Text="ENTRY" Style="{StaticResource Micro}" FontSize="9"/>
-                        <TextBlock Text="LOCATION" Style="{StaticResource Micro}" FontSize="9"
+                        <TextBlock Text="ENTRY" Style="{StaticResource Micro}" FontSize="10"/>
+                        <TextBlock Text="LOCATION" Style="{StaticResource Micro}" FontSize="10"
                                    HorizontalAlignment="Right" Margin="0,0,150,0"/>
                     </Grid>
                 </Border>
@@ -291,7 +283,7 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
                                Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Top" Margin="0,1,8,0"/>
-                    <TextBlock Style="{StaticResource SectionNote}" FontSize="10.5"
+                    <TextBlock Style="{StaticResource SectionNote}" FontSize="10"
                                Text="Windows exposes no per-entry boot cost without a boot trace, so this page ranks what it can prove instead of inventing an impact score."/>
                 </StackPanel>
             </StackPanel>

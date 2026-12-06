@@ -12,7 +12,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" CornerRadius="11" Background="Transparent" Padding="12,8"
+                        <Border x:Name="Root" CornerRadius="8" Background="Transparent" Padding="12,8"
                                 BorderBrush="Transparent" BorderThickness="1">
                             <ContentPresenter/>
                         </Border>
@@ -38,26 +38,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="54" Height="54">
-                    <Border CornerRadius="15" Background="{DynamicResource Page.Review}" Opacity="0.14"/>
-                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Review}"
-                            Opacity="0.55"/>
-                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="21"
+                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
+                        BorderBrush="#1FFFFFFF" BorderThickness="1">
+                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Page.Review}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
-                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Review}" VerticalAlignment="Center"/>
-                            <TextBlock Text="REVIEW" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                       Foreground="{DynamicResource Page.Review}" Margin="6,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="The measured picture" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="REVIEW" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Review}"/>
+                    <TextBlock Text="The measured picture" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock x:Name="ReviewSubtitle" Text="Collecting readings…"
-                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
             <Button Grid.Column="1" Content="Rescan system" Style="{StaticResource GhostButton}"
@@ -84,7 +76,7 @@
                                 <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                                     <TextBlock Text="What Nexus can see" Style="{StaticResource SectionHead}"/>
                                     <TextBlock Text="Read-only inventory, sampled on this PC"
-                                               Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                               Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                             <Border Style="{StaticResource Pill}" HorizontalAlignment="Right">
@@ -101,16 +93,16 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource IconTile.Accent}" Width="32" Height="32" CornerRadius="10">
+                                <Border Style="{StaticResource IconTile.Accent}" Width="32" Height="32" CornerRadius="8">
                                     <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Accent.Soft}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Installed app packages" FontSize="12.5"
+                                    <TextBlock Text="Installed app packages" FontSize="12"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock x:Name="ReviewApps" Text="Measuring…" Style="{StaticResource Caption}"
-                                               FontSize="10.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="Review" Style="{StaticResource MicroButton}"
                                         Tag="Debloating" Click="OpenPage_Click" VerticalAlignment="Center"/>
@@ -125,16 +117,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource IconTile.Blue}" Width="32" Height="32" CornerRadius="10">
+                                <Border Style="{StaticResource IconTile.Blue}" Width="32" Height="32" CornerRadius="8">
                                     <TextBlock Text="&#xE9F3;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Blue.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Windows services" FontSize="12.5"
+                                    <TextBlock Text="Windows services" FontSize="12"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock x:Name="ReviewServices" Text="Measuring…" Style="{StaticResource Caption}"
-                                               FontSize="10.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -147,16 +139,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource IconTile.Green}" Width="32" Height="32" CornerRadius="10">
+                                <Border Style="{StaticResource IconTile.Green}" Width="32" Height="32" CornerRadius="8">
                                     <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Green.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="System drive" FontSize="12.5"
+                                    <TextBlock Text="System drive" FontSize="12"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock x:Name="ReviewDisk" Text="Measuring…" Style="{StaticResource Caption}"
-                                               FontSize="10.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -170,16 +162,16 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource IconTile.Violet}" Width="32" Height="32" CornerRadius="10">
+                                <Border Style="{StaticResource IconTile.Violet}" Width="32" Height="32" CornerRadius="8">
                                     <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Violet.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Debloat catalogue" FontSize="12.5"
+                                    <TextBlock Text="Debloat catalogue" FontSize="12"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock x:Name="ReviewCatalogue" Text="Loading…" Style="{StaticResource Caption}"
-                                               FontSize="10.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="Open" Style="{StaticResource MicroButton}"
                                         Tag="Resources" Click="OpenPage_Click" VerticalAlignment="Center"/>
@@ -194,16 +186,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource IconTile.Gold}" Width="32" Height="32" CornerRadius="10">
+                                <Border Style="{StaticResource IconTile.Gold}" Width="32" Height="32" CornerRadius="8">
                                     <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Gold.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="This machine" FontSize="12.5"
+                                    <TextBlock Text="This machine" FontSize="12"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock x:Name="ReviewMachine" Text="—" Style="{StaticResource Caption}"
-                                               FontSize="10.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="10" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -214,7 +206,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
                                    Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Top" Margin="0,1,0,0"/>
-                        <TextBlock Style="{StaticResource SectionNote}" FontSize="10.5" Margin="9,0,0,0"
+                        <TextBlock Style="{StaticResource SectionNote}" FontSize="10" Margin="9,0,0,0"
                                    Text="Values come from the registry, WMI, the process table and the bundled Win11Debloat catalogue. Anything that cannot be read stays n/a."/>
                     </StackPanel>
                 </Border>
@@ -269,7 +261,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="9" Background="#22FF85A8"
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#22FF85A8"
                                         BorderBrush="#40FF85A8" BorderThickness="1">
                                     <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Debloat}"
@@ -291,7 +283,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="9" Background="#224CE3B4"
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#224CE3B4"
                                         BorderBrush="#404CE3B4" BorderThickness="1">
                                     <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Startup}"
@@ -313,7 +305,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="9" Background="#226CC2FF"
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#226CC2FF"
                                         BorderBrush="#406CC2FF" BorderThickness="1">
                                     <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Resources}"

@@ -15,12 +15,12 @@
                         <ColumnDefinition Width="88"/>
                         <ColumnDefinition Width="58"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource Text.Primary}"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Memory}" FontSize="11.5"
+                    <TextBlock Grid.Column="1" Text="{Binding Memory}" FontSize="11"
                                Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Right"
                                VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Cpu}" FontSize="11.5"
+                    <TextBlock Grid.Column="2" Text="{Binding Cpu}" FontSize="11"
                                Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Right"
                                VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="3" Text="{Binding Instances}" FontSize="11"
@@ -38,26 +38,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="54" Height="54">
-                    <Border CornerRadius="15" Background="{DynamicResource Page.Resources}" Opacity="0.14"/>
-                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Resources}"
-                            Opacity="0.55"/>
-                    <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="21"
+                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
+                        BorderBrush="#1FFFFFFF" BorderThickness="1">
+                    <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Page.Resources}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
-                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Resources}" VerticalAlignment="Center"/>
-                            <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                       Foreground="{DynamicResource Page.Resources}" Margin="6,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="Process census" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="RESOURCES" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Resources}"/>
+                    <TextBlock Text="Process census" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock Text="Measured process memory and CPU share · refreshes while visible"
-                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
@@ -151,7 +143,7 @@
                         <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                             <TextBlock Text="Top processes by memory" Style="{StaticResource SectionHead}"/>
                             <TextBlock Text="Grouped by name · sampled only while this page is visible"
-                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                       Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -166,7 +158,7 @@
 
                 <Border Style="{StaticResource Hairline}"/>
 
-                <Border CornerRadius="10" Background="#08FFFFFF" Padding="12,6" Margin="0,0,0,4">
+                <Border CornerRadius="8" Background="#08FFFFFF" Padding="12,6" Margin="0,0,0,4">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -174,12 +166,12 @@
                             <ColumnDefinition Width="88"/>
                             <ColumnDefinition Width="58"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="PROCESS" Style="{StaticResource Micro}" FontSize="9"/>
-                        <TextBlock Grid.Column="1" Text="MEMORY" Style="{StaticResource Micro}" FontSize="9"
+                        <TextBlock Text="PROCESS" Style="{StaticResource Micro}" FontSize="10"/>
+                        <TextBlock Grid.Column="1" Text="MEMORY" Style="{StaticResource Micro}" FontSize="10"
                                    HorizontalAlignment="Right"/>
-                        <TextBlock Grid.Column="2" Text="CPU SHARE" Style="{StaticResource Micro}" FontSize="9"
+                        <TextBlock Grid.Column="2" Text="CPU SHARE" Style="{StaticResource Micro}" FontSize="10"
                                    HorizontalAlignment="Right"/>
-                        <TextBlock Grid.Column="3" Text="INST." Style="{StaticResource Micro}" FontSize="9"
+                        <TextBlock Grid.Column="3" Text="INST." Style="{StaticResource Micro}" FontSize="10"
                                    HorizontalAlignment="Right"/>
                     </Grid>
                 </Border>
@@ -205,7 +197,7 @@
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
                            Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Top" Margin="0,1,0,0"/>
-                <TextBlock Style="{StaticResource SectionNote}" FontSize="10.5" Margin="9,0,0,0"
+                <TextBlock Style="{StaticResource SectionNote}" FontSize="10" Margin="9,0,0,0"
                            Text="CPU share is the group's portion of all logical processors since the previous sample. A ~ means a process joined, left or could not be read, so the reading is a lower bound; a dash means there is no comparable previous sample yet."/>
             </StackPanel>
         </Border>

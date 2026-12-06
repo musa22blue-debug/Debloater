@@ -96,37 +96,26 @@
     </UserControl.Resources>
 
     <StackPanel Margin="0,0,0,8">
-        <Grid Margin="0,0,0,18">
+        <Grid Margin="0,0,0,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="54" Height="54">
-                    <Border CornerRadius="15" Background="{DynamicResource Page.Settings}" Opacity="0.14"/>
-                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Settings}"
-                            Opacity="0.55"/>
-                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="21"
+                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
+                        BorderBrush="#1FFFFFFF" BorderThickness="1">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Page.Settings}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
-                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Settings}" VerticalAlignment="Center"/>
-                            <TextBlock Text="STUDIO CONFIGURATION" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                       Foreground="{DynamicResource Page.Settings}" Margin="6,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="Settings" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="STUDIO CONFIGURATION" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Settings}"/>
+                    <TextBlock Text="Settings" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock Text="Theme, glass, motion, telemetry and diagnostics — all local"
-                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
-            <Border Grid.Column="1" Style="{StaticResource Pill}" VerticalAlignment="Center">
-                <TextBlock Text="6 PALETTES" Style="{StaticResource PillText}"/>
-            </Border>
         </Grid>
 
         <Grid>
@@ -148,7 +137,7 @@
                             <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Appearance" Style="{StaticResource SectionHead}"/>
                                 <TextBlock Text="Theme, glass finish and the room behind the window"
-                                           Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                           Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                         <Border Style="{StaticResource Hairline}"/>
@@ -363,7 +352,7 @@
                             <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Experience" Style="{StaticResource SectionHead}"/>
                                 <TextBlock Text="Sampling, motion and where Nexus opens"
-                                           Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                           Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                         <Border Style="{StaticResource Hairline}"/>
@@ -441,7 +430,7 @@
                             <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Data &amp; diagnostics" Style="{StaticResource SectionHead}"/>
                                 <TextBlock Text="Where local state lives and how to inspect it"
-                                           Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                           Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                         <Border Style="{StaticResource Hairline}"/>
@@ -450,13 +439,13 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Local data" Style="{StaticResource Micro}"/>
                             <TextBlock x:Name="SettingsDataPath" Grid.Column="1" Style="{StaticResource Body}"
-                                       FontSize="11.5" TextWrapping="Wrap"/>
+                                       FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Geometry build" Style="{StaticResource Micro}"/>
                             <TextBlock x:Name="SettingsChartBudget" Grid.Column="1" Style="{StaticResource Body}"
-                                       FontSize="11.5" TextWrapping="Wrap"/>
+                                       FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
 
                         <WrapPanel>
@@ -483,19 +472,19 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Device" Style="{StaticResource Micro}" FontSize="10"/>
                             <TextBlock x:Name="SettingsDeviceText" Grid.Column="1" Style="{StaticResource Body}"
-                                       FontSize="11.5" TextWrapping="Wrap"/>
+                                       FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Session" Style="{StaticResource Micro}" FontSize="10"/>
                             <TextBlock x:Name="SettingsSessionText" Grid.Column="1" Style="{StaticResource Body}"
-                                       FontSize="11.5" TextWrapping="Wrap"/>
+                                       FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Build" Style="{StaticResource Micro}" FontSize="10"/>
                             <TextBlock x:Name="SettingsVersionText" Grid.Column="1" Style="{StaticResource Body}"
-                                       FontSize="11.5" TextWrapping="Wrap"/>
+                                       FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -515,12 +504,12 @@
                                         <Border x:Name="UpdateBadge" CornerRadius="999" Padding="6,1,6,2" Margin="7,0,0,0"
                                                 Background="#1AF6CC86" BorderBrush="#4DF6CC86" BorderThickness="1"
                                                 VerticalAlignment="Center" Visibility="Collapsed">
-                                            <TextBlock Text="NEW" FontSize="7.5" FontWeight="Bold"
+                                            <TextBlock Text="NEW" FontSize="10" FontWeight="Bold"
                                                        Foreground="{DynamicResource Gold.Brush}"/>
                                         </Border>
                                     </StackPanel>
                                     <TextBlock Text="GitHub releases · installed in place"
-                                               Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                               Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -570,7 +559,7 @@
                                    Style="{StaticResource H2}" FontSize="15" TextWrapping="Wrap"
                                    Margin="0,8,0,6"/>
                         <TextBlock Text="The profile, process table and package inventory are measured on this PC. No telemetry, no account lookup, no invented metric. Unavailable values stay n/a."
-                                   Style="{StaticResource SectionNote}" FontSize="10.5"/>
+                                   Style="{StaticResource SectionNote}" FontSize="10"/>
                         <Button Content="What's new" Style="{StaticResource GhostButton}"
                                 HorizontalAlignment="Left" Margin="0,14,0,0" Click="WhatsNew_Click"/>
                     </StackPanel>
@@ -580,7 +569,7 @@
                     <StackPanel>
                         <TextBlock Text="Reset" Style="{StaticResource SectionHead}"/>
                         <TextBlock Text="Removes only Nexus interface preferences. Your licence, scans and Windows settings are untouched."
-                                   Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,4,0,14"/>
+                                   Style="{StaticResource SectionNote}" FontSize="10" Margin="0,4,0,14"/>
                         <Button Content="Reset interface settings" Style="{StaticResource GhostButton}"
                                 HorizontalAlignment="Left" Click="Reset_Click"/>
                     </StackPanel>

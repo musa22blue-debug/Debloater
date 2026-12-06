@@ -103,7 +103,7 @@ If Git refuses the branch switch or the pull because of local changes, run
 
 ## The 1.0 shell
 
-- **Aurora** is the 1.0 design system: deep plum ink, coral heat, champagne gold and one hue per screen. Panels are 20–24px tinted glass with a light rim and a coloured bloom behind each reading; the shell, Home and every page header were rebuilt on it.
+- **Aurora** is the 1.0 design system: deep plum ink, coral heat, champagne gold and one page-identity hue per screen. Panels are 12px tinted glass with a quiet rim; the shell, Home and every page header share one 10–32px type scale, 8px controls and 12px cards. Readings keep fixed metric hues so the four vital signs stay distinct.
 - **Prism**, the palette engine underneath, still ships six complete themes — Signal Coral,
   Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite — rebuild every
   accent, gold, card film, sidebar, hero, glow and chart brush live, with no
@@ -127,7 +127,7 @@ If Git refuses the branch switch or the pull because of local changes, run
   fill, a dashed average guide, and a hover crosshair that reports the value and
   its age. Geometry is frozen after each pass and the measured redraw cost is
   shown in Settings → Diagnostics.
-- The title bar and 252 px sidebar carry the **NEXUS / Prism Studio**
+- The title bar and 232 px sidebar carry the **NEXUS / Prism Studio**
   identity, six bespoke stroke icons, a theme chip that opens the appearance
   studio, the machine name and the score and profile cards, which sit directly
   under the links so a short list never floats above an empty rail. The brand mark
@@ -146,10 +146,10 @@ If Git refuses the branch switch or the pull because of local changes, run
   Debloating retain compact rows through a background pause so a paused window
   cannot show a summary above an empty table; shimmer and sampling stop until
   the window is active again.
-- Motion is one system: a restrained spring on page transitions, a destination
-  beam that sweeps the content edge, animated nav edges and icon scale, a small
-  card lift under the pointer, animated rings, a depleting toast countdown,
-  animated switches and a single reduced-motion gate.
+- Motion is one system: a 160–200ms fade and 6–8px rise on page transitions, a
+  quiet destination hairline, background-only nav hovers, animated rings, a
+  depleting toast countdown, animated switches and a single reduced-motion gate.
+  Cards do not scale or lift under the pointer.
   When Windows or the in-app preference asks for less motion, every decorative
   animation snaps or stops, and the ambient field freezes.
 - **Settings** owns the appearance studio (theme, glass, backdrop, ambience),
@@ -168,7 +168,7 @@ If Git refuses the branch switch or the pull because of local changes, run
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
 - `Run-Nexus.cmd` — double-click launcher; builds the current Release source on every launch, then starts Nexus
-- `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `InteractiveMotion`, `NativeBlur`
+- `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `NativeBlur`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue
 - `vendor/Win11Debloat/` — unmodified upstream engine (see `docs/ATTRIBUTION.md`)

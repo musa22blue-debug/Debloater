@@ -87,7 +87,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource Accent.Soft}"
                            VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" Margin="0,0,6,0"/>
             </Grid>
         </DataTemplate>
@@ -118,7 +118,7 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
-                <TextBlock Grid.Column="1" Text="CHOOSE FOLDER" Style="{StaticResource Eyebrow}" FontSize="9.5"
+                <TextBlock Grid.Column="1" Text="CHOOSE FOLDER" Style="{StaticResource Eyebrow}" FontSize="10"
                            VerticalAlignment="Center"/>
 
                 <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Close" Margin="0,0,12,0"
@@ -164,7 +164,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE70E;" Style="{StaticResource Glyph}" FontSize="10"
                                                VerticalAlignment="Center"/>
-                                    <TextBlock Text="UP" FontSize="9.5" FontWeight="SemiBold" Margin="6,0,0,0"
+                                    <TextBlock Text="UP" FontSize="10" FontWeight="SemiBold" Margin="6,0,0,0"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -173,7 +173,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="10"
                                                VerticalAlignment="Center"/>
-                                    <TextBlock Text="NEW" FontSize="9.5" FontWeight="SemiBold" Margin="5,0,0,0"
+                                    <TextBlock Text="NEW" FontSize="10" FontWeight="SemiBold" Margin="5,0,0,0"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -190,7 +190,7 @@
                                            Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
                                 <TextBox x:Name="PathBox" Grid.Column="1" BorderThickness="0"
                                          Background="Transparent" Foreground="{DynamicResource Text.Secondary}"
-                                         FontSize="11.5" Margin="9,0,0,0" VerticalContentAlignment="Center"
+                                         FontSize="11" Margin="9,0,0,0" VerticalContentAlignment="Center"
                                          CaretBrush="{DynamicResource Accent.Brush}"
                                          FontFamily="Cascadia Mono, Consolas" KeyDown="PathBox_KeyDown"
                                          ToolTip="Type or paste a path, then press Enter"/>
@@ -208,20 +208,20 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="NewFolderName" Background="Transparent" BorderThickness="0"
-                                     Foreground="{DynamicResource Text.Primary}" FontSize="12.5"
+                                     Foreground="{DynamicResource Text.Primary}" FontSize="12"
                                      CaretBrush="{DynamicResource Accent.Brush}" VerticalContentAlignment="Center"
                                      KeyDown="NewFolderName_KeyDown"/>
                             <Button Grid.Column="1" Content="Create" Style="{StaticResource MicroButton}" Margin="8,0,6,0"
                                     Click="CreateFolder_Click"/>
                             <Button Grid.Column="2" Style="{StaticResource MicroButton}" Padding="7,3"
                                     Click="CancelNewFolder_Click" ToolTip="Cancel">
-                                <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="9"/>
+                                <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="10"/>
                             </Button>
                         </Grid>
                     </Border>
 
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Border CornerRadius="10" Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
+                        <Border CornerRadius="8" Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
                                 Padding="6,6,6,6">
                             <Grid>
                                 <ListBox x:Name="EntriesList" Style="{StaticResource FolderList}"
@@ -248,8 +248,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="WILL USE" Style="{StaticResource Eyebrow}" FontSize="8.5"/>
-                    <TextBlock x:Name="SelectedText" Style="{StaticResource Body}" FontSize="11.5"
+                    <TextBlock Text="WILL USE" Style="{StaticResource Eyebrow}" FontSize="10"/>
+                    <TextBlock x:Name="SelectedText" Style="{StaticResource Body}" FontSize="11"
                                TextTrimming="CharacterEllipsis" MaxWidth="420" HorizontalAlignment="Left"/>
                 </StackPanel>
 

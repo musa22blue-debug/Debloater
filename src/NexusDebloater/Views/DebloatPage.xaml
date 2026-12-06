@@ -14,7 +14,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Text.Primary}"
+                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource Text.Primary}"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding AppId}" FontSize="10" Foreground="{DynamicResource Text.Muted}"
                                    Margin="0,2,0,0" FontFamily="Cascadia Mono, Consolas"
@@ -22,7 +22,7 @@
                     </StackPanel>
                     <Border Grid.Column="1" CornerRadius="999" Padding="8,2,9,3" VerticalAlignment="Center"
                             Background="#14F6CC86" BorderBrush="#40F6CC86" BorderThickness="1">
-                        <TextBlock Text="{Binding Recommendation}" FontSize="8.5"
+                        <TextBlock Text="{Binding Recommendation}" FontSize="10"
                                    Foreground="{DynamicResource Gold.Brush}"/>
                     </Border>
                 </Grid>
@@ -38,26 +38,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Grid Width="54" Height="54">
-                    <Border CornerRadius="15" Background="{DynamicResource Page.Debloat}" Opacity="0.14"/>
-                    <Border CornerRadius="15" BorderThickness="1" BorderBrush="{DynamicResource Page.Debloat}"
-                            Opacity="0.55"/>
-                    <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="20"
+                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
+                        BorderBrush="#1FFFFFFF" BorderThickness="1">
+                    <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="16"
                                Foreground="{DynamicResource Page.Debloat}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                    <Border HorizontalAlignment="Left" CornerRadius="999" Padding="9,2,10,3"
-                            Background="#16FFFFFF" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="5" Height="5" Fill="{DynamicResource Page.Debloat}" VerticalAlignment="Center"/>
-                            <TextBlock Text="PACKAGE WORKSPACE" Style="{StaticResource Eyebrow}" FontSize="8.5"
-                                       Foreground="{DynamicResource Page.Debloat}" Margin="6,0,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="Debloating" Style="{StaticResource H0}" FontSize="30" Margin="0,6,0,0"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="PACKAGE WORKSPACE" Style="{StaticResource Eyebrow}"
+                               Foreground="{DynamicResource Page.Debloat}"/>
+                    <TextBlock Text="Debloating" Style="{StaticResource H0}" Margin="0,2,0,0"/>
                     <TextBlock x:Name="DebloatSubtitle" Text="Scanning installed packages..."
-                               Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -82,7 +74,7 @@
                         <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                             <TextBlock Text="Scanning installed packages" Style="{StaticResource SectionHead}"/>
                             <TextBlock Text="PowerShell and winget can take a few seconds on a busy PC."
-                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                       Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <Border Style="{StaticResource Hairline}"/>
@@ -208,11 +200,11 @@
                                        Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
                             <Grid Grid.Column="1" Margin="9,0,0,0">
                                 <TextBox x:Name="DebloatFilter" Background="Transparent" BorderThickness="0"
-                                         Foreground="{DynamicResource Text.Primary}" FontSize="12.5"
+                                         Foreground="{DynamicResource Text.Primary}" FontSize="12"
                                          CaretBrush="{DynamicResource Accent.Brush}"
                                          VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
                                 <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
-                                           FontSize="12.5" Foreground="{DynamicResource Text.Muted}"
+                                           FontSize="12" Foreground="{DynamicResource Text.Muted}"
                                            VerticalAlignment="Center" IsHitTestVisible="False"/>
                             </Grid>
                             <Border Grid.Column="2" Style="{StaticResource Pill}" Margin="8,0,0,0">
@@ -233,7 +225,7 @@
                                     <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                                         <TextBlock Text="Installed matches" Style="{StaticResource SectionHead}"/>
                                         <TextBlock Text="Every match is shown before anything could change"
-                                                   Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,2,0,0"/>
+                                                   Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                                 <Border Style="{StaticResource Pill}" HorizontalAlignment="Right">
@@ -264,7 +256,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="11"
                                        Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Top" Margin="0,1,0,0"/>
-                            <TextBlock Style="{StaticResource SectionNote}" FontSize="10.5" Margin="9,0,0,0"
+                            <TextBlock Style="{StaticResource SectionNote}" FontSize="10" Margin="9,0,0,0"
                                        Text="Preview only. This page matches the bundled Win11Debloat catalogue against installed packages and never removes anything."/>
                         </StackPanel>
                     </Border>
@@ -278,7 +270,7 @@
                             <Border Style="{StaticResource Pill}" HorizontalAlignment="Left">
                                 <TextBlock Text="SAFETY MODEL" Style="{StaticResource PillText}"/>
                             </Border>
-                            <TextBlock Text="Preview, not a promise." Style="{StaticResource H2}" FontSize="20"
+                            <TextBlock Text="Preview, not a promise." Style="{StaticResource H2}" FontSize="21"
                                        Margin="0,10,0,6" TextWrapping="Wrap"/>
                             <TextBlock Style="{StaticResource SectionNote}"
                                        Text="Every match is shown before anything could change. This build stops at the plan."/>
@@ -292,12 +284,12 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Width="23" Height="23" CornerRadius="7" Background="#226CC2FF"
                                         BorderBrush="#406CC2FF" BorderThickness="1" VerticalAlignment="Top">
-                                    <TextBlock Text="01" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                    <TextBlock Text="01" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Blue.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Match locally" FontSize="11.5" FontWeight="SemiBold"
+                                    <TextBlock Text="Match locally" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock Text="Appx packages and winget ids are compared on this PC."
                                                Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
@@ -310,12 +302,12 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Width="23" Height="23" CornerRadius="7" Background="#224CE3B4"
                                         BorderBrush="#404CE3B4" BorderThickness="1" VerticalAlignment="Top">
-                                    <TextBlock Text="02" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                    <TextBlock Text="02" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Green.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Inspect the reason" FontSize="11.5" FontWeight="SemiBold"
+                                    <TextBlock Text="Inspect the reason" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock Text="Catalogue text stays visible; nothing hides behind a score."
                                                Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
@@ -328,12 +320,12 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Width="23" Height="23" CornerRadius="7" Background="#22FF85A8"
                                         BorderBrush="#40FF85A8" BorderThickness="1" VerticalAlignment="Top">
-                                    <TextBlock Text="03" FontSize="8.5" FontFamily="Cascadia Mono, Consolas"
+                                    <TextBlock Text="03" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Page.Debloat}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Leave with a record" FontSize="11.5" FontWeight="SemiBold"
+                                    <TextBlock Text="Leave with a record" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Text.Primary}"/>
                                     <TextBlock Text="Export the matched list as a readable report."
                                                Style="{StaticResource SectionNote}" FontSize="10" Margin="0,2,0,0"/>
@@ -341,7 +333,7 @@
                             </Grid>
 
                             <Border Background="#1AF6CC86" BorderBrush="#4DF6CC86" BorderThickness="1"
-                                    CornerRadius="11" Padding="12,10" Margin="0,0,0,13">
+                                    CornerRadius="8" Padding="12,10" Margin="0,0,0,13">
                                 <TextBlock Text="No package is removed, disabled or reset by this page."
                                            FontSize="10" Foreground="{DynamicResource Gold.Brush}" TextWrapping="Wrap"/>
                             </Border>
@@ -355,24 +347,24 @@
                         <StackPanel>
                             <TextBlock Text="Provenance" Style="{StaticResource SectionHead}"/>
                             <TextBlock Text="Bundled catalogue · local scan · no account"
-                                       Style="{StaticResource SectionNote}" FontSize="10.5" Margin="0,4,0,0"/>
+                                       Style="{StaticResource SectionNote}" FontSize="10" Margin="0,4,0,0"/>
                             <Border Style="{StaticResource Hairline}"/>
                             <TextBlock Style="{StaticResource SectionNote}"
                                        Text="The catalogue ships with the app. No account, cloud lookup or upload is used."/>
                             <WrapPanel Margin="0,11,0,0">
                                 <Border Background="#10FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
                                         CornerRadius="999" Padding="8,2,9,3" Margin="0,0,5,0">
-                                    <TextBlock Text="Win11Debloat" FontSize="8.5"
+                                    <TextBlock Text="Win11Debloat" FontSize="10"
                                                Foreground="{DynamicResource Text.Secondary}"/>
                                 </Border>
                                 <Border Background="#10FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
                                         CornerRadius="999" Padding="8,2,9,3" Margin="0,0,5,0">
-                                    <TextBlock Text="Read-only" FontSize="8.5"
+                                    <TextBlock Text="Read-only" FontSize="10"
                                                Foreground="{DynamicResource Text.Secondary}"/>
                                 </Border>
                                 <Border Background="#10FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
                                         CornerRadius="999" Padding="8,2,9,3">
-                                    <TextBlock Text="No telemetry" FontSize="8.5"
+                                    <TextBlock Text="No telemetry" FontSize="10"
                                                Foreground="{DynamicResource Text.Secondary}"/>
                                 </Border>
                             </WrapPanel>

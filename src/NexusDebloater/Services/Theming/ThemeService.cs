@@ -182,11 +182,6 @@ public static class ThemeService
             (WithAlpha(cardTop, surfaceAlpha), 0.06),
             (WithAlpha(cardMid, surfaceAlpha), 0.46),
             (WithAlpha(cardBottom, surfaceAlpha), 1)));
-        Set(resources, "Card.GradientHover", VerticalGradient(
-            (WithAlpha(Lighten(cardTop, 0.24), surfaceAlpha), 0),
-            (WithAlpha(Lighten(cardTop, 0.10), surfaceAlpha), 0.06),
-            (WithAlpha(Lighten(cardMid, 0.08), surfaceAlpha), 0.46),
-            (WithAlpha(Lighten(cardBottom, 0.06), surfaceAlpha), 1)));
         Set(resources, "Hero.Gradient", HorizontalGradient(
             (WithAlpha(Blend(a, plum, 0.34), SurfaceAlpha(255, 246, 220)), 0),
             (WithAlpha(Blend(a, plum, 0.66), SurfaceAlpha(255, 246, 220)), 0.36),
@@ -202,15 +197,10 @@ public static class ThemeService
             (WithAlpha(Blend(plum, ink, 0.42), SurfaceAlpha(255, 228, 194)), 0.46),
             (WithAlpha(Blend(ink, a, 0.03), SurfaceAlpha(255, 218, 184)), 1)));
 
-        // Metric cards keep one hue each so the dashboard stays legible and
-        // colourful in every palette; only the CPU card follows the accent.
+        // Metric tiles keep one hue each so the dashboard stays legible in every palette.
         var sky = Color.FromRgb(0x6C, 0xC2, 0xFF);
         var lilac = Color.FromRgb(0xC0, 0xA2, 0xFF);
         var mint = Color.FromRgb(0x4C, 0xE3, 0xB4);
-        Set(resources, "Vital.Cpu", VitalGradient(Blend(plum, a, 0.16), a));
-        Set(resources, "Vital.Gpu", VitalGradient(Blend(plum, sky, 0.18), sky));
-        Set(resources, "Vital.Mem", VitalGradient(Blend(plum, lilac, 0.16), lilac));
-        Set(resources, "Vital.Disk", VitalGradient(Blend(plum, mint, 0.16), mint));
         Set(resources, "Metric.TileCpu", Solid(WithAlpha(a, 0.15)));
         Set(resources, "Metric.RimCpu", Solid(WithAlpha(a, 0.26)));
         Set(resources, "Metric.TileGpu", Solid(WithAlpha(sky, 0.15)));
@@ -239,11 +229,6 @@ public static class ThemeService
         Set(resources, "Glass.Panel", Solid(WithAlpha(Blend(plum, ink, 0.16), SurfaceAlpha(250, 236, 206))));
 
         // ---- ornament -------------------------------------------------------
-        Set(resources, "App.Wash", RadialAt(WithAlpha(a, 0.30), 0.94, 0.02, 0.86, 0.74));
-        Set(resources, "Metric.Glow", RadialAt(WithAlpha(a, 0.50), 0.16, 0.10, 1.15, 1.10));
-        Set(resources, "Metric.GlowBlue", RadialAt(WithAlpha(sky, 0.30), 0.20, 0.08, 1.12, 1.08));
-        Set(resources, "Metric.GlowGreen", RadialAt(WithAlpha(mint, 0.26), 0.20, 0.08, 1.12, 1.08));
-        Set(resources, "Metric.GlowViolet", RadialAt(WithAlpha(lilac, 0.30), 0.85, 0.05, 1.10, 1.05));
         Set(resources, "Accent.ChartFill", VerticalGradient(
             (WithAlpha(a, 0.55), 0), (WithAlpha(a, 0.15), 0.70), (WithAlpha(a, 0), 1)));
         Set(resources, "Spectrum.Line", VerticalGradient(
@@ -346,9 +331,4 @@ public static class ThemeService
         var c = value / 255.0;
         return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
     }
-
-    private static LinearGradientBrush VitalGradient(Color baseColor, Color hint) => VerticalGradient(
-        (Blend(baseColor, hint, 0.20), 0),
-        (Blend(baseColor, Ink, 0.22), 0.58),
-        (Blend(baseColor, hint, 0.12), 1));
 }

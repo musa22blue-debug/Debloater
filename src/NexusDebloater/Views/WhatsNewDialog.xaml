@@ -9,25 +9,24 @@
 
     <Window.Resources>
         <Style x:Key="ReleaseCard" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource Card.GradientHover}"/>
+            <Setter Property="Background" Value="{DynamicResource Card.Gradient}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="17,15"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         </Style>
         <Style x:Key="ReleaseBullet" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="LineHeight" Value="17.5"/>
+            <Setter Property="LineHeight" Value="17"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
     </Window.Resources>
 
     <Grid Margin="18">
-        <Border CornerRadius="20" BorderThickness="1"
+        <Border CornerRadius="16" BorderThickness="1"
                 Background="{DynamicResource Glass.Panel}"
                 BorderBrush="{DynamicResource Glass.Stroke}">
             <Border.Effect>
@@ -66,7 +65,7 @@
 
                         <Grid Width="44" Height="44">
                             <Ellipse Fill="{DynamicResource Gold.Halo}"/>
-                            <Border CornerRadius="13" Background="{DynamicResource Gold.Tile}"
+                            <Border CornerRadius="12" Background="{DynamicResource Gold.Tile}"
                                     BorderBrush="{DynamicResource Page.Review}" BorderThickness="1">
                                 <TextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="17"
                                            Foreground="{DynamicResource Gold.Gradient}"
@@ -79,7 +78,7 @@
                                 <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
                                 <Border CornerRadius="5" Padding="7,2" Margin="9,4,0,0" VerticalAlignment="Top"
                                         Background="#33F6CC86" BorderBrush="#66F6CC86" BorderThickness="1">
-                                    <TextBlock Text="POLISHING" FontSize="7.5" FontWeight="Bold"
+                                    <TextBlock Text="POLISHING" FontSize="10" FontWeight="Bold"
                                                Foreground="{DynamicResource Gold.Brush}"/>
                                 </Border>
                             </StackPanel>
@@ -112,7 +111,7 @@
                                     <TextBlock Text="A new design language for every screen."
                                                Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
-                                    <TextBlock Text="A warmer, sharper Nexus: plum ink, coral light and a colour identity for every screen. Same measurements underneath."
+                                    <TextBlock Text="A calmer, sharper Nexus: plum ink, coral light and a colour identity for every screen. Same measurements underneath."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                MaxWidth="520" HorizontalAlignment="Left"/>
                                 </StackPanel>
@@ -124,26 +123,29 @@
                                         <ColumnDefinition Width="34"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="28" Height="28" CornerRadius="9" VerticalAlignment="Top"
+                                    <Border Width="28" Height="28" CornerRadius="8" VerticalAlignment="Top"
                                             Background="#2E2416" BorderBrush="{DynamicResource Tile.Gold.Border}" BorderThickness="1">
                                         <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="12"
                                                    Foreground="{DynamicResource Gold.Brush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="What changed in this build" Style="{StaticResource H2}" FontSize="13.5"/>
+                                        <TextBlock Text="What changed in this build" Style="{StaticResource H2}" FontSize="13"/>
                                         <StackPanel Margin="0,10,0,0">
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  New Aurora design language. Deep plum glass instead of charcoal, 20–24px corners, champagne-gold rims, coral heat and a coloured bloom on every card.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  New Aurora design language. Deep plum glass instead of charcoal, 12px cards, champagne-gold rims, coral heat and one page-identity hue, with fixed metric hues for readings.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a glowing brand mark, a glass search pill and breadcrumb, a sidebar with aurora blooms, icon-led nav pills in each page's own hue, and the score and profile cards pinned to the rail.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a compact brand mark, a glass search pill and breadcrumb, a flat sidebar with icon-led nav rows in each page's own hue, and the score and profile cards pinned to the rail.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Review, Resources, Debloating, Startup and Settings were rebuilt, not recoloured: section cards with a glyph chip and one caption, glass signal tiles, rounded hover rows and a rail on every page. All six screens share one header grammar.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The Home hero is tighter: the coral blooms sit behind a deeper scrim and its secondary lines use full-strength text, so nothing washes out on the coral. Every neutral surface moved from grey to plum.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The Home hero is tighter: a deeper scrim and full-strength secondary text keep every line readable on the coral. Every neutral surface moved from grey to plum.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  A clean pass across the app: one 10–32px type scale, 40px page icons, no card hover scale or lift, and 160–200ms transitions.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Nexus updates itself now. On launch it checks GitHub, verifies the SHA-256, copies a newer build over the app folder and reopens into it. Settings → Updates can switch that off.
