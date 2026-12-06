@@ -9,8 +9,8 @@
         FontFamily="Segoe UI Variable Text, Segoe UI" SnapsToDevicePixels="True">
 
     <Window.Resources>
-        <!-- Bespoke 16px line icons for the primary destinations. Stroke-only so
-             they inherit each row's accent hue. -->
+        <!-- Bespoke 16px line icons for the primary destinations. Stroke-only;
+             the active row takes its accent hue, inactive rows stay neutral. -->
         <PathGeometry x:Key="Icon.Home"
                       Figures="M2.4,8.2 L8,2.9 L13.6,8.2 M4.4,7.1 V13.3 H11.6 V7.1 M6.8,13.3 V10.3 H9.2 V13.3"/>
         <PathGeometry x:Key="Icon.Review"
@@ -75,10 +75,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="HasBadge" Value="True">
                                 <Setter TargetName="Chip" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#FFFBF7F2"/>
-                                <Setter TargetName="IconPath" Property="Stroke" Value="{DynamicResource Text.Secondary}"/>
                             </Trigger>
                             <Trigger Property="IsActive" Value="True">
                                 <Setter Property="Foreground" Value="#FFFFFFFF"/>
@@ -247,8 +243,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <Border CornerRadius="8" BorderBrush="#40FFFFFF" BorderThickness="1"/>
                 </Grid>
-                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="11,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="NEXUS" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="13"
                                    FontWeight="SemiBold" Foreground="{DynamicResource Display.Gradient}"/>
                         <Border Background="#1FFFFFFF" BorderBrush="{DynamicResource Accent.Border}"
@@ -267,7 +262,6 @@
                                        Foreground="{DynamicResource Gold.Brush}"/>
                         </Border>
                     </StackPanel>
-                </StackPanel>
             </StackPanel>
 
             <Grid Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">

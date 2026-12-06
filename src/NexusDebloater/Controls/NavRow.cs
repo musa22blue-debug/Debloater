@@ -75,6 +75,24 @@ public class NavRow : Button
     {
         MouseEnter += (_, _) => FadeHover(1);
         MouseLeave += (_, _) => FadeHover(0);
+        Loaded += (_, _) =>
+        {
+            Services.MotionPolicy.Changed -= OnMotionPolicyChanged;
+            Services.MotionPolicy.Changed += OnMotionPolicyChanged;
+        };
+        Unloaded += (_, _) => Services.MotionPolicy.Changed -= OnMotionPolicyChanged;
+    }
+
+    private void OnMotionPolicyChanged(object? sender, EventArgs e)
+    {
+        if (Services.MotionPolicy.Enabled) return;
+
+        ApplyActiveState(false);
+        if (_hoverFill is not null)
+        {
+            _hoverFill.BeginAnimation(UIElement.OpacityProperty, null);
+            _hoverFill.Opacity = IsMouseOver ? 1 : 0;
+        }
     }
 
     private void FadeHover(double target)
@@ -114,9 +132,16 @@ public class NavRow : Button
 
         if (!animate || !Services.MotionPolicy.Enabled)
         {
+            _bar.BeginAnimation(FrameworkElement.HeightProperty, null);
+            _bar.BeginAnimation(UIElement.OpacityProperty, null);
             _bar.Height = IsActive ? 18 : 0;
             _bar.Opacity = IsActive ? 1 : 0;
-            if (_iconScale is not null) _iconScale.ScaleX = _iconScale.ScaleY = IsActive ? 1.08 : 1;
+            if (_iconScale is not null)
+            {
+                _iconScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+                _iconScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+                _iconScale.ScaleX = _iconScale.ScaleY = IsActive ? 1.08 : 1;
+            }
             return;
         }
 
