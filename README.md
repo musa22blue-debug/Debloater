@@ -4,7 +4,7 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current build: **v0.9.3 — slim shell**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
+Current build: **v1.0.0 — Aurora**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
 or the in-app **What's New** dialog for the build log.
 
 ## Build
@@ -18,6 +18,25 @@ On Linux/macOS (compile check only, WPF still needs Windows to run):
 ```bash
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
+
+## Set up a local Freebuff chat (Windows)
+
+Run this once from any PowerShell window:
+
+```powershell
+irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Setup-NexusLocal.ps1 | iex
+```
+
+It clones `main` into `%USERPROFILE%\Debloater` (or `-Path`), writes an `AGENTS.md`
+with the project state so a new chat starts informed, opens the folder in Explorer,
+then builds and launches Nexus. In Freebuff Desktop, open that folder and start a
+**Local** chat; the first message can be:
+`Read AGENTS.md and continue the Nexus work from main.`
+
+Use `-NoLaunch` to set up without building, `-InstallPrereqs` to install Git and
+the .NET 8 SDK with winget, or `-AllowDirty` to keep local edits in an existing
+clone. Save the script and run it with `powershell -ExecutionPolicy Bypass -File
+.\Setup-NexusLocal.ps1` when you need those switches.
 
 ## Start here if git says "not a git repository"
 
@@ -59,7 +78,7 @@ The banner looks like this:
   +--------------------------------------------------------------+
    OLD   v0.7.0          built 2026-12-02 14:11
           \
-           +-------------------------->  NEW   v0.9.3   GitHub main @ 3c57883
+           +-------------------------->  NEW   v1.0.0   GitHub main @ 11b791c
   +--------------------------------------------------------------+
 ```
 
