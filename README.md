@@ -19,25 +19,6 @@ On Linux/macOS (compile check only, WPF still needs Windows to run):
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
 
-## Set up a local Freebuff chat (Windows)
-
-Run this once from any PowerShell window:
-
-```powershell
-irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/Setup-NexusLocal.ps1 | iex
-```
-
-It clones `main` into `%USERPROFILE%\Debloater` (or `-Path`), writes an `AGENTS.md`
-with the project state so a new chat starts informed, opens the folder in Explorer,
-then builds and launches Nexus. In Freebuff Desktop, open that folder and start a
-**Local** chat; the first message can be:
-`Read AGENTS.md and continue the Nexus work from main.`
-
-Use `-NoLaunch` to set up without building, `-InstallPrereqs` to install Git and
-the .NET 8 SDK with winget, or `-AllowDirty` to keep local edits in an existing
-clone. Save the script and run it with `powershell -ExecutionPolicy Bypass -File
-.\Setup-NexusLocal.ps1` when you need those switches.
-
 ## Start here if git says "not a git repository"
 
 That message only means PowerShell is pointed at another folder — usually
