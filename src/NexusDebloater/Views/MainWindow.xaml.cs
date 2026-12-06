@@ -97,7 +97,7 @@ public partial class MainWindow : Window
             _diskHistory[i] = double.NaN;
         }
 
-        ThemeNameText.Text = ThemeService.Current.Name;
+        AppearanceChipButton.ToolTip = $"Appearance — {ThemeService.Current.Name}";
         ThemeService.Changed += OnThemeChanged;
 
         SourceInitialized += (_, _) =>
@@ -664,7 +664,6 @@ public partial class MainWindow : Window
         ScoreGrade.Text = Grade(score);
         ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
         SidebarScoreText.Text = $"{score:N0} / 1,000";
-        SidebarScoreGrade.Text = _grade;
         AnimateValue(SidebarScoreBar, score);
     }
 
@@ -1288,29 +1287,7 @@ public partial class MainWindow : Window
             navButton.BringIntoView();
         }
 
-        CrumbText.Text = title;
         PlayPageBeam();
-        ApplyCrumbColor();
-        if (MotionPolicy.Enabled)
-        {
-            CrumbText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(190))
-            {
-                EasingFunction = EaseOut,
-                FillBehavior = FillBehavior.Stop
-            });
-            var crumbOffset = new TranslateTransform(0, -3);
-            CrumbText.RenderTransform = crumbOffset;
-            crumbOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(220))
-            {
-                EasingFunction = EaseOut
-            });
-        }
-        else
-        {
-            CrumbText.BeginAnimation(OpacityProperty, null);
-            CrumbText.Opacity = 1;
-            CrumbText.RenderTransform = null;
-        }
 
         var isHome = title == "Home";
         var isReview = title == "Review";
@@ -1696,17 +1673,6 @@ public partial class MainWindow : Window
         });
     }
 
-    private static string PageAccentKey(string title) => title switch
-    {
-        "Home" => "Page.Home",
-        "Review" => "Page.Review",
-        "Resources" => "Page.Resources",
-        "Debloating" => "Page.Debloat",
-        "Startup" => "Page.Startup",
-        "Settings" => "Page.Settings",
-        _ => "Page.Home"
-    };
-
     // ---------------------------------------------------------------- settings --
 
     private static string DataFolder => Path.Combine(
@@ -1741,13 +1707,6 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------- appearance --
 
-    private void ApplyCrumbColor()
-    {
-        CrumbText.Foreground = (Brush?)TryFindResource(PageAccentKey(CrumbText.Text))
-                               ?? (Brush?)TryFindResource("Text.Secondary")
-                               ?? Brushes.Gray;
-    }
-
     /// <summary>
     /// The ember textures are baked crimson, so cool palettes only carry a
     /// trace of them and let the accent wash own the surface.
@@ -1769,9 +1728,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        ThemeNameText.Text = ThemeService.Current.Name;
+        AppearanceChipButton.ToolTip = $"Appearance — {ThemeService.Current.Name}";
         ApplyChartSeriesColor();
-        ApplyCrumbColor();
         ApplyTextureTint();
         DrawChart();
 

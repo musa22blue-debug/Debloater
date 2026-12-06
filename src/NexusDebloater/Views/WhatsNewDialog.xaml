@@ -136,7 +136,7 @@
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  New Aurora design language. Deep plum glass instead of charcoal, 12px cards, champagne-gold rims, coral heat and one page-identity hue, with fixed metric hues for readings.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a compact brand mark, a glass search pill and breadcrumb, a flat sidebar with icon-led nav rows in each page's own hue, and the score and profile cards pinned to the rail.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a compact brand mark, a centered glass search pill, a flat sidebar with all six destinations in one group, and a compact score/profile footer.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Review, Resources, Debloating, Startup and Settings were rebuilt, not recoloured: section cards with a glyph chip and one caption, glass signal tiles, rounded hover rows and a rail on every page. All six screens share one header grammar.
@@ -146,6 +146,9 @@
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  A clean pass across the app: one 10–32px type scale, 40px page icons, no card hover scale or lift, and 160–200ms transitions.
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource ReleaseBullet}">
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  A quieter top bar and sidebar: no breadcrumb or machine header, page headers lead with the title, one appearance swatch, Settings in the main nav, and a content-sized score card.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
                                                 <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Nexus updates itself now. On launch it checks GitHub, verifies the SHA-256, copies a newer build over the app folder and reopens into it. Settings → Updates can switch that off.

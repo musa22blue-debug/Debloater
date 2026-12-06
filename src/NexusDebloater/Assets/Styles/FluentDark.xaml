@@ -250,10 +250,6 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
-    <Style x:Key="Kicker" TargetType="TextBlock" BasedOn="{StaticResource Eyebrow}">
-        <Setter Property="FontSize" Value="10"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
-    </Style>
     <Style x:Key="Micro" TargetType="TextBlock">
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>

@@ -45,9 +45,7 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="REVIEW" Style="{StaticResource Eyebrow}"
-                               Foreground="{DynamicResource Page.Review}"/>
-                    <TextBlock Text="The measured picture" Style="{StaticResource H0}" Margin="0,2,0,0"/>
+                    <TextBlock Text="The measured picture" Style="{StaticResource H0}"/>
                     <TextBlock x:Name="ReviewSubtitle" Text="Collecting readings…"
                                Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                 </StackPanel>

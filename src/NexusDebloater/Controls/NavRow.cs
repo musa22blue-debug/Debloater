@@ -34,7 +34,6 @@ public class NavRow : Button
         nameof(IconGeometry), typeof(Geometry), typeof(NavRow), new PropertyMetadata(null));
 
     private Border? _bar;
-    private Border? _activeEdge;
     private Border? _hoverFill;
     private ScaleTransform? _iconScale;
 
@@ -59,7 +58,7 @@ public class NavRow : Button
     }
 
     /// <summary>Each destination carries its own hue; the row borrows it for the
-    /// active edge, the indicator bar and the icon.</summary>
+    /// active fill, the indicator bar and the icon.</summary>
     public Brush? AccentBrush
     {
         get => (Brush?)GetValue(AccentBrushProperty);
@@ -97,7 +96,6 @@ public class NavRow : Button
         base.OnApplyTemplate();
 
         _bar = GetTemplateChild("Bar") as Border;
-        _activeEdge = GetTemplateChild("ActiveEdge") as Border;
         _hoverFill = GetTemplateChild("Hover") as Border;
 
         if (GetTemplateChild("IconBox") is Border icon)
@@ -118,7 +116,6 @@ public class NavRow : Button
         {
             _bar.Height = IsActive ? 18 : 0;
             _bar.Opacity = IsActive ? 1 : 0;
-            if (_activeEdge is not null) _activeEdge.Opacity = IsActive ? 0.55 : 0;
             if (_iconScale is not null) _iconScale.ScaleX = _iconScale.ScaleY = IsActive ? 1.08 : 1;
             return;
         }
@@ -131,11 +128,6 @@ public class NavRow : Button
             });
         _bar.BeginAnimation(UIElement.OpacityProperty,
             new DoubleAnimation(IsActive ? 1 : 0, TimeSpan.FromMilliseconds(180)));
-
-        if (_activeEdge is not null)
-            _activeEdge.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(IsActive ? 0.55 : 0, TimeSpan.FromMilliseconds(IsActive ? 220 : 140)) {
-                    EasingFunction = ease });
 
         if (_iconScale is not null)
         {

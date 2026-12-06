@@ -110,8 +110,8 @@ If Git refuses the branch switch or the pull because of local changes, run
   restart. The whole shell reads those brushes dynamically.
 - Every primary destination owns a theme colour: Home follows the active palette,
   Review antique gold, Resources blue, Debloating rose, Startup mint and Settings
-  violet. The colour reaches the sidebar row, active bar, bespoke stroke icon,
-  page header and the breadcrumb.
+  violet. The colour reaches the active nav row, its bar and icon, and the
+  page header.
 - **Settings → Appearance** is a real studio: theme swatches, three glass
   finishes (Solid, Frosted, Liquid), three backdrops (Nebula, Ember, Bare),
   ambient glow and ambience motion. Glass changes the native window backdrop,
@@ -127,12 +127,12 @@ If Git refuses the branch switch or the pull because of local changes, run
   fill, a dashed average guide, and a hover crosshair that reports the value and
   its age. Geometry is frozen after each pass and the measured redraw cost is
   shown in Settings → Diagnostics.
-- The title bar and 232 px sidebar carry the **NEXUS / Prism Studio**
-  identity, six bespoke stroke icons, a theme chip that opens the appearance
-  studio, the machine name and the score and profile cards, which sit directly
-  under the links so a short list never floats above an empty rail. The brand mark
-  is a crimson N, with dedicated 16–256 px icon frames for the taskbar, tray,
-  splash and title bar.
+- The title bar and 224 px sidebar carry the **NEXUS** identity and version
+  lockup, six bespoke stroke icons, an icon-only appearance swatch and a centered
+  command search. The sidebar groups all six destinations without a machine
+  header; the machine name, compact score and profile card sit pinned at the
+  bottom of the rail. The brand mark is a crimson N, with dedicated 16–256 px
+  icon frames for the taskbar, tray, splash and title bar.
 - **Ctrl+K** opens the command palette. It searches every section and action,
   supports arrow keys and Enter, and shows direct shortcuts. **Ctrl+1…6** jump to
   the main surfaces; **F5**, **Ctrl+R**, **Ctrl+E** and **Ctrl+F** remain
