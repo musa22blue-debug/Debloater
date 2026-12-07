@@ -84,7 +84,9 @@ Do this now, in order — real commands and edits, not a plan:
    it contains my complaint, the diagnosis, the light/material spec and the
    phase plan. Do not invent a different direction and do not restart Ember.
 2. Build it:
+   dotnet --list-sdks
    dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
+   If no 8.x SDK is listed, install the .NET 8 SDK, reopen this chat and continue.
    Close Nexus first if it is open; a running exe blocks the build. If the build
    fails, fix it before any visual work.
 3. Capture the real UI:
@@ -96,10 +98,13 @@ Do this now, in order — real commands and edits, not a plan:
    Then OPEN every PNG it writes with your image tool. Describe honestly what is
    wrong: focal point, contrast, spacing, type sizes, material, light direction,
    motion cues. No compliments, no guessing. If you cannot open the images, say
-   so and stop.
+   so and stop. Embed the PNGs as images in your reply: ![before](path), not just
+   file names.
 4. Work through the phases in docs/DESIGN-BRIEF.md one at a time, starting with
    Phase 1 (environment and elevation). Make the edits, build, capture, and put
    the before/after screenshots side by side before saying anything is better.
+   Phase 1 is done only when Home has one focal card, no fog behind text, and
+   holds at both sizes.
 
 If Nexus opens the activation window or a notice dialog instead of the shell,
 activate or close it first; the harness needs the main window and will refuse to
