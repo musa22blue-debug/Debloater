@@ -26,8 +26,9 @@ clone into `Nexus-Ember`; cloning over that existing folder fails. The absolute
 to lose. With `$target` the clone is always `%USERPROFILE%\Nexus-Ember`.
 
 Never clone under `C:\Windows\System32` — an administrator PowerShell starts
-there. If a clone is already inside `C:\Windows`, move the folder to your profile
-before building.
+there. If a clone is already inside `C:\Windows`, re-clone it into your profile
+rather than moving it: a folder created there inherits permissions that a
+normal, non-admin build cannot write to.
 
 If `Run-Nexus.cmd` complains that Nexus is running, close the app first. On a
 non-`main` branch the launcher builds the source on disk and never switches
