@@ -46,6 +46,10 @@ Before you touch code:
    Phase 1 (environment and elevation). After each phase, capture again and put
    the before/after screenshots side by side before saying anything is better.
 
+If Nexus opens the activation window or a notice dialog instead of the shell,
+activate or close it first; the harness needs the main window and will refuse to
+send navigation keys when Nexus is not in the foreground.
+
 Rules:
 - Never say "looks good", "smooth", "immersive" or "fixed" without a screenshot
   you actually looked at in this conversation.

@@ -612,9 +612,23 @@ try {
             Write-Plain '   Local tracked edits are included in this build (dirty update stamp).' 'Yellow'
         }
 
+        $statusBranch = ''
+        if (Test-Path -LiteralPath (Join-Path $Root '.git')) {
+            try {
+                $statusBranch = ([string](& git -C $Root rev-parse --abbrev-ref HEAD 2>$null)).Trim()
+            }
+            catch {
+            }
+        }
+
         $installedCleanStamp = $installedStamp -replace '-dirty$', ''
         if ($remote -and $installedCleanStamp -and $remote -ne $installedCleanStamp) {
-            Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); the launcher will fetch it.') 'Yellow'
+            if ($statusBranch -and $statusBranch -ne 'main') {
+                Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); this checkout is on ' + $statusBranch + ', which the launcher never switches.') 'Yellow'
+            }
+            else {
+                Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); the launcher will fetch it.') 'Yellow'
+            }
         }
         Write-Host ''
         exit $script:ExitOk

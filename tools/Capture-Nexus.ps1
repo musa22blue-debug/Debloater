@@ -107,6 +107,9 @@ namespace NexusCapture
         public static extern IntPtr GetForegroundWindow();
 
         [DllImport("user32.dll")]
+        public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("user32.dll")]
         public static extern bool ShowWindow(IntPtr hWnd, int command);
 
         [DllImport("user32.dll")]
@@ -167,7 +170,9 @@ function Test-SourceNewer {
     $sourceRoot = [IO.Path]::Combine($Root, 'src')
     if (-not (Test-Path -LiteralPath $sourceRoot)) { return $false }
 
-    $newest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Include *.cs, *.xaml, *.csproj, *.manifest -ErrorAction SilentlyContinue |
+    # Images count too: the design brief asks for a re-blurred backdrop, and a
+    # capture that silently keeps the old plate would hide the change.
+    $newest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Include *.cs, *.xaml, *.csproj, *.manifest, *.resx, *.jpg, *.jpeg, *.png, *.ico -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } |
         Sort-Object LastWriteTimeUtc -Descending |
         Select-Object -First 1
@@ -194,6 +199,31 @@ function Get-FrameBrightness {
 
     if ($count -eq 0) { return 0 }
     return ($total / $count)
+}
+
+function Test-NexusForeground {
+    param([int]$ProcessId)
+
+    $foreground = [NexusCapture.Native]::GetForegroundWindow()
+    if ($foreground -eq [IntPtr]::Zero) { return $false }
+
+    $owner = [uint32]0
+    [void][NexusCapture.Native]::GetWindowThreadProcessId($foreground, [ref]$owner)
+    return ($owner -eq $ProcessId)
+}
+
+function Assert-NexusForeground {
+    param([int]$ProcessId, [IntPtr]$Handle)
+
+    if (Test-NexusForeground -ProcessId $ProcessId) { return $true }
+
+    for ($attempt = 0; $attempt -lt 3; $attempt++) {
+        [void][NexusCapture.Native]::SetForegroundWindow($Handle)
+        Start-Sleep -Milliseconds 300
+        if (Test-NexusForeground -ProcessId $ProcessId) { return $true }
+    }
+
+    return $false
 }
 
 function Save-WindowShot {
@@ -362,7 +392,9 @@ Detail ('output ' + $OutDir)
 $files = @()
 $lastHash = $null
 foreach ($page in $Pages) {
-    [void][NexusCapture.Native]::SetForegroundWindow($handle)
+    if (-not (Assert-NexusForeground -ProcessId $process.Id -Handle $handle)) {
+        Fail 'Could not bring Nexus to the foreground, so no keys were sent. Click the Nexus window once and run again.'
+    }
     Start-Sleep -Milliseconds 120
 
     [System.Windows.Forms.SendKeys]::SendWait('^' + $pageKeys[$page])
@@ -396,7 +428,10 @@ if ($Dialogs) {
             break
         }
 
-        [void][NexusCapture.Native]::SetForegroundWindow($handle)
+        if (-not (Assert-NexusForeground -ProcessId $process.Id -Handle $handle)) {
+            Write-Host '    ! could not focus Nexus; skipped the dialog captures so keystrokes cannot land in another app.' -ForegroundColor Yellow
+            break
+        }
         Start-Sleep -Milliseconds 150
 
         [System.Windows.Forms.SendKeys]::SendWait('^k')
