@@ -23,12 +23,38 @@ non-`main` branch the launcher builds the source on disk and never switches
 branches. If the folder is not a git checkout, `-NoUpdate` still builds what is
 on disk.
 
-## 2. Paste this prompt into the new local chat
+## 2. Open the chat in that folder
+
+Freebuff Desktop works on the folder it is given; a Cloud chat only sees its own
+copy. Open the **new clone** — the one that contains `AGENTS.md` and
+`docs\DESIGN-BRIEF.md`, not an older checkout:
+
+1. Press **Ctrl+O** (**Open project**) and choose that `Nexus` folder.
+2. Press **Ctrl+T** for a new chat. In the composer, the Local/Cloud selector
+   next to the model picker must read **Local**.
+3. Have it prove where it is before anything else:
+   `pwd; git branch --show-current; git status -sb`
+   It should print the Nexus folder and `ember-1.0`.
+4. Paste the prompt from section 3.
+
+Freebuff keeps its chat state in `.freebuff\` inside the project; git ignores
+that folder.
+
+Terminal alternative (the same agent, started in the folder; needs Node 16+):
+
+```powershell
+npm install -g freebuff
+cd C:\path\to\Nexus
+freebuff
+```
+
+## 3. Paste this prompt into the new local chat
 
 ```text
 You are taking over Nexus Tweaking Utility (WPF, .NET 8) in this local Windows
 checkout. I am the owner. The previous agent could compile the app but never saw
-it run, so the UI still reads as flat and unfinished to me.
+it run, so the UI still reads as flat and unfinished to me. Confirm you are in
+the Nexus folder on branch ember-1.0 before starting.
 
 Before you touch code:
 1. Read AGENTS.md, docs/DESIGN-BRIEF.md and docs/ARCHITECTURE.md, in that order.
@@ -73,7 +99,7 @@ Start with Phase 1 now. Show me Home at 1440x900 and at 1080x700 before you move
 to Phase 2.
 ```
 
-## 3. What already exists (do not rebuild it)
+## 4. What already exists (do not rebuild it)
 
 - v1.0.0 **Ember** shell: 248 px grouped sidebar, title bar, Home hero dial,
   metric cards, load monitor, five secondary pages, splash, six dialogs.
@@ -84,7 +110,7 @@ to Phase 2.
   Selenite), three glass modes, three backdrops, reduced-motion gate.
 - Measured-only data policy with `n/a` sentinels.
 
-## 4. What is still unverified
+## 5. What is still unverified
 
 - Every visual claim in the README. The cloud agent wrote them as intent.
 - 1080×700 layout, 125 % display scaling, dialog overflow, live glass.

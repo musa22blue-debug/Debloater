@@ -39,7 +39,7 @@ direction and do not start again from zero.
    a seventh hue is a regression, not a decoration.
 7. **Never commit or push unless the owner asks.** Never commit
    `Backup-NexusDebloater.ps1`, `NexusDebloater_backup_*.zip`, `icon-preview.png`,
-   `bin/`, `obj/`. They are local-only (and ignored).
+   `bin/`, `obj/`, `.freebuff/`. They are local-only (and ignored).
 8. **Keep the palette contract.** Any brush a view consumes with
    `DynamicResource` must exist in `Assets/Styles/FluentDark.xaml` **and** be
    rebuilt in `ThemeService.Push()`, or a theme switch leaves it stale. When in

@@ -12,3 +12,6 @@ screenshots/
 # local-only safety net: never commit the owner's backups
 NexusDebloater_backup_*.zip
 Backup-NexusDebloater.ps1
+
+# Freebuff Desktop chat state for this project
+.freebuff/
