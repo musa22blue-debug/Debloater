@@ -73,7 +73,7 @@ checkout. I am the owner. The previous agent could compile the app but never saw
 it run, so the UI still reads as flat, not immersive, realistic, smooth or
 clean. You are in the Nexus-Ember folder; prove it before anything else:
 
-    pwd; git branch --show-current; git status -sb
+    git rev-parse --show-toplevel; git branch --show-current; git status -sb
 
 It must print the Nexus-Ember path and ember-1.0. If it does not, stop and tell
 me.
@@ -88,6 +88,9 @@ Do this now, in order — real commands and edits, not a plan:
    If it fails, fix the build before any visual work.
 3. Capture the real UI:
    powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
+   powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Pages Home -Width 1080 -Height 700 -Label small
+   If the harness fails, fix tools\Capture-Nexus.ps1 first; it has never run on
+   this machine. Do not guess and do not skip the screenshots.
    Then OPEN every PNG it writes with your image tool. Describe honestly what is
    wrong: focal point, contrast, spacing, type sizes, material, light direction,
    motion cues. No compliments, no guessing. If you cannot open the images, say
@@ -95,7 +98,6 @@ Do this now, in order — real commands and edits, not a plan:
 4. Work through the phases in docs/DESIGN-BRIEF.md one at a time, starting with
    Phase 1 (environment and elevation). Make the edits, build, capture, and put
    the before/after screenshots side by side before saying anything is better.
-   Do not stop at a plan.
 
 If Nexus opens the activation window or a notice dialog instead of the shell,
 activate or close it first; the harness needs the main window and will refuse to
@@ -106,13 +108,16 @@ Rules:
   you actually looked at in this conversation.
 - Keep the build at 0 warnings / 0 errors. A duplicate x:Key crashes WPF at
   startup, so scan keys after every XAML edit.
-- Keep Ember and the six-palette contract. Remove hues and effects; do not add
-  more. One accent, one light direction, two elevations.
+- Keep Ember, the six palettes and the page hues the brief allows; use fewer at
+  once and remove stray glow. One accent signal, one light direction, two
+  elevations; never add a seventh hue.
 - Motion must go through MotionPolicy and must still snap with reduced motion.
 - Do not commit or push until I say so. Version stays 1.0.0; the build stamp
   identifies builds.
 - If a change needs hardware or DPI you cannot verify, say so instead of
   claiming it works.
+
+Everything else in AGENTS.md applies.
 
 What I care about, in order:
 1. It must feel like one lit room, not a black web page with coloured fog.
