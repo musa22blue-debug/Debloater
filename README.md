@@ -64,6 +64,9 @@ Get-ChildItem $env:USERPROFILE -Directory -Filter 'Nexus-Ember' -Recurse -Depth 
   -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
 ```
 
+That one-liner searches your profile only; the report below also checks drive
+roots and the `System32` start.
+
 For the full report:
 
 ```powershell

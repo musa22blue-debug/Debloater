@@ -2,7 +2,7 @@
 #  NEXUS DISK CHECK - where every copy is, how big it is, what is a duplicate
 #
 #  Read-only. It prints folders, sizes, git branches, duplicate checkouts and
-#  stray Nexus zip files. It never deletes, moves, builds or downloads.
+#  stray Nexus/Debloater zip files. It never deletes, moves, builds or downloads.
 #
 #  Usage:
 #    powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1
@@ -152,6 +152,16 @@ if (-not $Root -and $env:OS -eq 'Windows_NT') {
         $driveRoot = $drive.RootDirectory.FullName
         Write-Host ('  checking ' + $driveRoot + ' ...') -ForegroundColor DarkGray
         Find-NexusUnder -Start $driveRoot -Depth 2 -Skip $driveSkip -Into $names
+    }
+
+    # Windows is pruned from the drive walk; check the system32 start the README
+    # warns about explicitly, or a clone made there would never be listed.
+    if ($env:SystemRoot) {
+        $system32 = [IO.Path]::Combine($env:SystemRoot, 'System32')
+        if (Test-Path -LiteralPath $system32) {
+            Write-Host ('  checking ' + $system32 + ' ...') -ForegroundColor DarkGray
+            Find-NexusUnder -Start $system32 -Depth 1 -Skip $skipNames -Into $names
+        }
     }
 }
 
