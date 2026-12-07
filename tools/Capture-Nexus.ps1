@@ -299,8 +299,18 @@ foreach ($page in $Pages) {
 
 Step 'Nexus capture'
 
+$mainTitle = 'Nexus Tweaking Utility'
+$runningApps = @(Get-Process -Name 'NexusDebloater' -ErrorAction SilentlyContinue)
+$process = $runningApps |
+    Where-Object { $_.MainWindowTitle -like ($mainTitle + '*') } |
+    Select-Object -First 1
+
 $needsBuild = $Rebuild -or (Test-SourceNewer -ExePath $Exe)
 if ($needsBuild) {
+    if ($runningApps.Count -gt 0) {
+        Fail 'Nexus is open and its build output is locked. Close every Nexus window, then run this again.'
+    }
+
     $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
     if (-not $dotnet) { Fail 'The .NET 8 SDK (dotnet) was not found on PATH.' }
 
@@ -315,13 +325,11 @@ if (-not (Test-Path -LiteralPath $Exe)) { Fail ('Executable not found: ' + $Exe)
 [void](New-Item -ItemType Directory -Path $OutDir -Force)
 
 $started = $false
-$mainTitle = 'Nexus Tweaking Utility'
-$process = Get-Process -Name 'NexusDebloater' -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowTitle -like ($mainTitle + '*') } |
-    Select-Object -First 1
-
 if ($process) {
     Detail ('attaching to running Nexus (pid ' + $process.Id + ')')
+}
+elseif ($runningApps.Count -gt 0) {
+    Fail 'Nexus is already open but its shell window is not available (it may be showing the activation or notice dialog). Finish or close that window, then run this again.'
 }
 else {
     Detail ('starting ' + $Exe)
@@ -452,8 +460,14 @@ if ($Dialogs) {
         Write-Host ('    captured dialog ' + $shot.Name) -NoNewline -ForegroundColor Green
         Write-Host ('  ' + $file + '  (' + $size + ' KB)') -ForegroundColor DarkGray
 
-        [System.Windows.Forms.SendKeys]::SendWait('%{F4}')
-        Start-Sleep -Milliseconds 600
+        $foreground = [NexusCapture.Native]::GetForegroundWindow()
+        if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $handle) {
+            [System.Windows.Forms.SendKeys]::SendWait('%{F4}')
+            Start-Sleep -Milliseconds 600
+        }
+        else {
+            Write-Host ('    ! ' + $shot.Name + ' did not open; skipped Alt+F4 so the shell stays alive.') -ForegroundColor Yellow
+        }
     }
 }
 

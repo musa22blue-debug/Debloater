@@ -565,8 +565,18 @@ try {
         $sourceVersion = Get-SourceVersion
         $sourceStamp = Get-SourceStamp
         $sourceLabel = Format-BuildLabel $sourceVersion $sourceStamp
+        $statusBranch = ''
+        if (Test-Path -LiteralPath (Join-Path $Root '.git')) {
+            try {
+                $statusBranch = ([string](& git -C $Root rev-parse --abbrev-ref HEAD 2>$null)).Trim()
+            }
+            catch {
+            }
+        }
+
         $sourceWhere = 'source on disk'
-        if (Test-Path -LiteralPath (Join-Path $Root '.git')) { $sourceWhere = 'git checkout' }
+        if ($statusBranch) { $sourceWhere = 'git branch ' + $statusBranch }
+        elseif (Test-Path -LiteralPath (Join-Path $Root '.git')) { $sourceWhere = 'git checkout' }
         elseif (Test-Path -LiteralPath (Join-Path $Root '.nexus-source')) { $sourceWhere = 'downloaded source' }
 
         $remote = Get-ShortStamp (Get-RemoteStamp)
@@ -610,15 +620,6 @@ try {
 
         if ($sourceStamp -match '-dirty$') {
             Write-Plain '   Local tracked edits are included in this build (dirty update stamp).' 'Yellow'
-        }
-
-        $statusBranch = ''
-        if (Test-Path -LiteralPath (Join-Path $Root '.git')) {
-            try {
-                $statusBranch = ([string](& git -C $Root rev-parse --abbrev-ref HEAD 2>$null)).Trim()
-            }
-            catch {
-            }
         }
 
         $installedCleanStamp = $installedStamp -replace '-dirty$', ''
