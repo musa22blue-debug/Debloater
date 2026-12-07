@@ -45,10 +45,9 @@ copy. Open the **new clone** — the one that contains `AGENTS.md` and
    It should print the Nexus-Ember folder and `ember-1.0`.
 4. Paste the prompt from section 3.
 
-If you cannot find the folder, check `%USERPROFILE%\Nexus-Ember` and
-`%USERPROFILE%\Nexus\Nexus-Ember` first, then run
-`tools\Find-NexusCopies.ps1` (read-only; it lists every Nexus folder with its
-size and branch) or read "Where your copies are" in README.md.
+If you cannot find the folder, check the three places listed under "Where your
+copies are" in README.md, then run `tools\Find-NexusCopies.ps1` (read-only; it
+lists every Nexus folder with its size and branch).
 
 Freebuff keeps its project database and settings in `.freebuff\` inside the
 project; git ignores that folder.

@@ -47,7 +47,7 @@ A clean `ember-1.0` checkout is about 9 MB; a built copy adds roughly 50 MB of
 `bin\` and `obj\` and grows `screenshots\` on top. NuGet packages are stored
 once in `%USERPROFILE%\.nuget\packages` and shared, not copied per clone. If you
 are not sure where a clone landed, or you think you downloaded the source twice,
-check these two first, then run the report (one-liner below):
+check these three first, then run the report (one-liner below):
 
 - `%USERPROFILE%\Nexus-Ember` — clone run from your home folder
 - `%USERPROFILE%\Nexus\Nexus-Ember` — clone run from inside the installed copy
@@ -74,10 +74,10 @@ It walks your profile (or `-Root D:\`), prints every `Nexus`, `Nexus-*` and
 `Debloater` folder with its size, git branch and origin, flags folders that are
 checkouts of the same repository, and lists stray `Nexus*.zip` / `Debloater*.zip`
 files. For the folder it prints, `explorer.exe "<path>"` opens it. It is
-read-only: nothing is
-deleted, moved or built. Keep one clone on `ember-1.0`; to remove another, check
-`git status` in it is clean and delete the folder (Recycle Bin is fine). `bin\`
-and `obj\` can be deleted from the one you keep at any time; they are rebuilt.
+read-only: nothing is deleted, moved or built. Keep one clone on `ember-1.0`; to
+remove another, check `git status` in it is clean and delete the folder (Recycle
+Bin is fine). `bin\` and `obj\` can be deleted from the one you keep at any
+time; they are rebuilt.
 
 Without a clone yet, the same report runs from GitHub:
 
