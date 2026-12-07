@@ -33,11 +33,12 @@ this brief.
 
 These are code facts, not taste:
 
-1. **Eight atmosphere layers compete.** `MainWindow.xaml` stacks a 12 % photo, a
-   flipped second photo, three large radial blooms at 0.22–0.40 opacity, a dot
-   lattice, a bottom-edge glyph, a 0.55 vignette and an `AuroraField` at 0.22.
-   The result is coloured fog. Immersion needs **one** readable environment, not
-   eight translucent ones.
+1. **A dozen decorative layers compete.** `MainWindow.xaml` stacks a 12 %
+   pre-blurred photo (plus a second one at 0 % opacity), three large radial
+   blooms at 0.22–0.40 opacity, a dot lattice, a bottom-edge glyph, a 0.55
+   vignette, a page wash, a transition beam and an `AuroraField` at 0.22. The
+   result is coloured fog. Immersion needs **one** readable environment, not a
+   dozen translucent ones.
 2. **Every surface is the same film.** Cards use one gradient + one 1 px rim at
    the same alpha, so nothing has hierarchy. The hero is the only card with a
    real shadow (`BlurRadius=30, ShadowDepth=10`) while the rest have none — an

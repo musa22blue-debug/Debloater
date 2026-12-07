@@ -26,10 +26,17 @@
     Folder label, e.g. "before" or "phase1". Defaults to a timestamp.
 
 .PARAMETER WaitMs
-    Settle time after each page switch, in milliseconds (default 900).
+    Settle time after each page switch, in milliseconds (default 1400).
 
 .PARAMETER Rebuild
-    Force a Release build before capturing.
+    Force a Release build before capturing. Without it, the build runs when any
+    source file is newer than the executable, so a stale screenshot is not
+    possible after an edit.
+
+.PARAMETER Dialogs
+    Also capture the Build info and What's New dialogs. This is best effort: it
+    drives the command palette (Ctrl K) and then Alt+F4. Inspect the files; a
+    failed open captures the shell instead of a dialog.
 
 .PARAMETER KeepOpen
     Leave the app running after the capture pass.
@@ -47,9 +54,10 @@ param(
     [int]$Width = 1440,
     [int]$Height = 900,
     [string]$Label,
-    [int]$WaitMs = 900,
+    [int]$WaitMs = 1400,
     [string]$OutDir,
     [switch]$Rebuild,
+    [switch]$Dialogs,
     [switch]$KeepOpen
 )
 
@@ -94,6 +102,9 @@ namespace NexusCapture
 
         [DllImport("user32.dll")]
         public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetForegroundWindow();
 
         [DllImport("user32.dll")]
         public static extern bool ShowWindow(IntPtr hWnd, int command);
@@ -147,6 +158,44 @@ function Test-FlatFrame {
     return $true
 }
 
+function Test-SourceNewer {
+    param([string]$ExePath)
+
+    if (-not (Test-Path -LiteralPath $ExePath)) { return $true }
+
+    $exeTime = (Get-Item -LiteralPath $ExePath).LastWriteTimeUtc
+    $sourceRoot = [IO.Path]::Combine($Root, 'src')
+    if (-not (Test-Path -LiteralPath $sourceRoot)) { return $false }
+
+    $newest = Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Include *.cs, *.xaml, *.csproj, *.manifest -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } |
+        Sort-Object LastWriteTimeUtc -Descending |
+        Select-Object -First 1
+
+    if ($newest -and $newest.LastWriteTimeUtc -gt $exeTime) { return $true }
+    return $false
+}
+
+function Get-FrameBrightness {
+    param([System.Drawing.Bitmap]$Bitmap)
+
+    $stepX = [Math]::Max(1, [int]($Bitmap.Width / 16))
+    $stepY = [Math]::Max(1, [int]($Bitmap.Height / 16))
+    $total = 0.0
+    $count = 0
+
+    for ($x = 0; $x -lt $Bitmap.Width; $x += $stepX) {
+        for ($y = 0; $y -lt $Bitmap.Height; $y += $stepY) {
+            $pixel = $Bitmap.GetPixel($x, $y)
+            $total += (0.2126 * $pixel.R) + (0.7152 * $pixel.G) + (0.0722 * $pixel.B)
+            $count++
+        }
+    }
+
+    if ($count -eq 0) { return 0 }
+    return ($total / $count)
+}
+
 function Save-WindowShot {
     param([IntPtr]$Handle, [string]$Path)
 
@@ -175,7 +224,8 @@ function Save-WindowShot {
     }
 
     $flat = Test-FlatFrame -Bitmap $bitmap
-    if ((-not $printed) -or $flat) {
+    $brightness = Get-FrameBrightness -Bitmap $bitmap
+    if ((-not $printed) -or $flat -or $brightness -lt 6) {
         # Hardware-accelerated WPF often returns a black frame from PrintWindow.
         # A screen copy of the foreground window is the honest fallback.
         $bitmap.Dispose()
@@ -187,6 +237,10 @@ function Save-WindowShot {
         }
         finally {
             $graphics.Dispose()
+        }
+
+        if ((Get-FrameBrightness -Bitmap $bitmap) -lt 6) {
+            Write-Host ('    ! ' + (Split-Path -Leaf $Path) + ' is almost black; the capture may be blocked by the desktop or GPU.') -ForegroundColor Yellow
         }
     }
 
@@ -215,11 +269,13 @@ foreach ($page in $Pages) {
 
 Step 'Nexus capture'
 
-if ($Rebuild -or -not (Test-Path -LiteralPath $Exe)) {
+$needsBuild = $Rebuild -or (Test-SourceNewer -ExePath $Exe)
+if ($needsBuild) {
     $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
     if (-not $dotnet) { Fail 'The .NET 8 SDK (dotnet) was not found on PATH.' }
 
-    Detail 'building Release...'
+    if ($Rebuild) { Detail 'building Release (-Rebuild)...' }
+    else { Detail 'building Release (source is newer than the executable)...' }
     & $dotnet.Source build $Project -c Release -warnaserror --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { Fail 'The Release build failed; nothing was captured.' }
 }
@@ -231,7 +287,7 @@ if (-not (Test-Path -LiteralPath $Exe)) { Fail ('Executable not found: ' + $Exe)
 $started = $false
 $mainTitle = 'Nexus Tweaking Utility'
 $process = Get-Process -Name 'NexusDebloater' -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowTitle -eq $mainTitle } |
+    Where-Object { $_.MainWindowTitle -like ($mainTitle + '*') } |
     Select-Object -First 1
 
 if ($process) {
@@ -244,14 +300,20 @@ else {
 }
 
 $deadline = (Get-Date).AddSeconds(60)
+$waitStarted = Get-Date
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 300
     $process.Refresh()
     if ($process.HasExited) { Fail 'Nexus exited before its window appeared.' }
-    if ($process.MainWindowTitle -eq $mainTitle) { break }
+    if ($process.MainWindowTitle -like ($mainTitle + '*')) { break }
+
+    $waited = ((Get-Date) - $waitStarted).TotalSeconds
+    if ($waited -gt 20 -and $process.MainWindowHandle -ne [IntPtr]::Zero -and [string]::IsNullOrWhiteSpace($process.MainWindowTitle)) {
+        Fail 'A Nexus window with no title is blocking the shell (usually the activation or notice dialog). Activate it, close it, and run again.'
+    }
 }
 
-if ($process.MainWindowTitle -ne $mainTitle) {
+if ($process.MainWindowTitle -notlike ($mainTitle + '*')) {
     $openTitle = $process.MainWindowTitle
     if ($openTitle) {
         Fail ("Nexus is showing '" + $openTitle + "'. Activate or close that window (a licence or notice dialog blocks the shell) and run again.")
@@ -276,13 +338,25 @@ $y = [Math]::Max(0, $windowRect.Top)
 
 [void][NexusCapture.Native]::ShowWindow($handle, 9)
 [void][NexusCapture.Native]::MoveWindow($handle, $x, $y, $Width, $Height, $true)
-Start-Sleep -Milliseconds 600
+Start-Sleep -Milliseconds 2200
 $focused = [NexusCapture.Native]::SetForegroundWindow($handle)
 if (-not $focused) {
     Write-Host '    ! could not raise the window; screenshots may repeat a page' -ForegroundColor Yellow
 }
 
-Detail ("window " + $Width + 'x' + $Height + ' at ' + $scale + '% DPI scale')
+# Read the size back: at 125% scaling Windows may enforce the DIP minimum and
+# hand back a larger physical window than the one that was requested. The file
+# names must describe what was actually captured.
+$actualRect = New-Object 'NexusCapture.Native+RECT'
+[void][NexusCapture.Native]::GetWindowRect($handle, [ref]$actualRect)
+$actualWidth = [Math]::Max(1, $actualRect.Right - $actualRect.Left)
+$actualHeight = [Math]::Max(1, $actualRect.Bottom - $actualRect.Top)
+$suffix = [string]$actualWidth + 'x' + [string]$actualHeight
+
+Detail ("window " + $suffix + ' at ' + $scale + '% DPI scale')
+if ($actualWidth -ne $Width -or $actualHeight -ne $Height) {
+    Detail ("requested " + $Width + 'x' + $Height + '; captured the real size above')
+}
 Detail ('output ' + $OutDir)
 
 $files = @()
@@ -294,7 +368,7 @@ foreach ($page in $Pages) {
     [System.Windows.Forms.SendKeys]::SendWait('^' + $pageKeys[$page])
     Start-Sleep -Milliseconds $WaitMs
 
-    $file = [IO.Path]::Combine($OutDir, ($page.ToLowerInvariant() + '-' + $Width + 'x' + $Height + '.png'))
+    $file = [IO.Path]::Combine($OutDir, ($page.ToLowerInvariant() + '-' + $suffix + '.png'))
     Save-WindowShot -Handle $handle -Path $file
     $files += $file
 
@@ -307,6 +381,45 @@ foreach ($page in $Pages) {
     $size = [Math]::Round((Get-Item -LiteralPath $file).Length / 1KB)
     Write-Host ('    captured ' + $page) -NoNewline -ForegroundColor Green
     Write-Host ('  ' + $file + '  (' + $size + ' KB)') -ForegroundColor DarkGray
+}
+
+if ($Dialogs) {
+    $dialogShots = @(
+        @{ Name = 'buildinfo'; Query = 'build info' },
+        @{ Name = 'whatsnew'; Query = 'release log' }
+    )
+
+    foreach ($shot in $dialogShots) {
+        $process.Refresh()
+        if ($process.HasExited) {
+            Write-Host '    ! Nexus closed before the dialog captures; page shots are still valid.' -ForegroundColor Yellow
+            break
+        }
+
+        [void][NexusCapture.Native]::SetForegroundWindow($handle)
+        Start-Sleep -Milliseconds 150
+
+        [System.Windows.Forms.SendKeys]::SendWait('^k')
+        Start-Sleep -Milliseconds 450
+        [System.Windows.Forms.SendKeys]::SendWait($shot.Query)
+        Start-Sleep -Milliseconds 450
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        Start-Sleep -Milliseconds 900
+
+        $foreground = [NexusCapture.Native]::GetForegroundWindow()
+        if ($foreground -eq [IntPtr]::Zero) { $foreground = $handle }
+
+        $file = [IO.Path]::Combine($OutDir, ('dialog-' + $shot.Name + '-' + $suffix + '.png'))
+        Save-WindowShot -Handle $foreground -Path $file
+        $files += $file
+
+        $size = [Math]::Round((Get-Item -LiteralPath $file).Length / 1KB)
+        Write-Host ('    captured dialog ' + $shot.Name) -NoNewline -ForegroundColor Green
+        Write-Host ('  ' + $file + '  (' + $size + ' KB)') -ForegroundColor DarkGray
+
+        [System.Windows.Forms.SendKeys]::SendWait('%{F4}')
+        Start-Sleep -Milliseconds 600
+    }
 }
 
 if ($started -and -not $KeepOpen) {

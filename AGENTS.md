@@ -65,6 +65,9 @@ dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
 .\Run-Nexus.cmd -Status
 ```
 
+`Run-Nexus.cmd` only fast-forwards `main`. On any other branch it builds the
+source on disk and says so — it never switches the checkout out from under you.
+
 On Linux/macOS (compile check only; the app still cannot run there):
 
 ```bash
@@ -89,11 +92,14 @@ powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
 powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Pages Home,Settings -Width 1080 -Height 700
 ```
 
-It builds if needed, starts Nexus, resizes the window, walks every destination
+It rebuilds whenever a `.cs`/`.xaml`/`.csproj` file is newer than the executable
+(or with `-Rebuild`), starts Nexus, resizes the window, walks every destination
 with `Ctrl+1…6`, captures each window into
-`screenshots\<label>-<timestamp>\<page>-<w>x<h>.png`, prints the window DPI, and
-closes the app again (unless `-KeepOpen`). Read the PNGs. Compare before/after
-runs side by side. Nothing about the visuals is verified until you do this.
+`screenshots\<label>-<timestamp>\<page>-<w>x<h>.png`, prints the real window size
+and DPI, and closes the app again (unless `-KeepOpen`). Add `-Dialogs` to capture
+Build info and What's New through the command palette. Read the PNGs. Compare
+before/after runs side by side. Nothing about the visuals is verified until you
+do this.
 
 Look for, in this order: **one focal point**, **squint test** (does any card
 lead?), **contrast of body text**, **spacing rhythm**, **alignment**, **material
@@ -135,8 +141,9 @@ every themed key at runtime. Do not hardcode a hex that a theme should own.
 - Page identities: Home ember, Review gold, Resources blue, Debloating rose,
   Startup mint, Settings violet.
 - Type: `H0` 30 / `H1` 22 / `H2` 16 / score 38 (Segoe UI Variable Display),
-  body 11.5–12.5, `Caption` 11.5, `Eyebrow` 10, `Micro` 10.5. Minimum anywhere:
-  9 px only for the build clock; do not add more sub-10 px text.
+  body 11.5–12.5, `Caption` 11.5, `Eyebrow` 10, `Micro` 10.5. `PageKicker` 9.5,
+  `TileLabel`/`PillText` 10 and the 9 px build clock already exist and are part
+  of the visual debt: raise them per the brief, and add nothing smaller.
 - Shape: 16 px cards, 9–12 px controls/chips, 1 px rims, 26 px page padding.
 - Six palettes: Ember Signal (default), Paragon Gold, Cyber Mint, Violet Storm,
   Ice Blue, Selenite. Glass: Solid / Frosted / Liquid.

@@ -195,7 +195,13 @@ it instead of a description:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
 powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Pages Home -Width 1080 -Height 700 -Label small
+powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Dialogs
 ```
+
+It rebuilds when the source is newer than the executable, so a screenshot can
+never show an older build than the code you just edited. `-Dialogs` also
+captures Build info and What's New through the command palette (best effort;
+inspect the files).
 
 ## Layout
 

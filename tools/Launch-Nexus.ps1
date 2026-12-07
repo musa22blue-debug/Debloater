@@ -309,13 +309,15 @@ function Invoke-GitUpdate {
 
         $before = ([string](& git -C $Root rev-parse HEAD 2>$null)).Trim()
 
+        # Never move a checkout off the branch the owner (or a coding session)
+        # is working on: switching to main would silently replace the tree being
+        # edited. Only main updates itself; every other branch builds what is
+        # on disk, stamped from its own HEAD.
         if ($branch -ne $GitBranch) {
-            & git -C $Root switch --quiet $GitBranch 2>$null
-            if ($LASTEXITCODE -ne 0) { & git -C $Root checkout --quiet $GitBranch 2>$null }
-            if ($LASTEXITCODE -ne 0) {
-                Write-Warn ('Could not switch from ' + $branch + ' to ' + $GitBranch + '. Building what is here.')
-                return 'local'
-            }
+            Write-Warn ('This checkout is on ' + $branch + ', not ' + $GitBranch + '.')
+            Write-Warn 'Building the source on disk without switching branches.'
+            $script:SourceWhere = 'git branch ' + $branch
+            return 'local'
         }
 
         $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $GitBranch) 2>&1)

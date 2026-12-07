@@ -18,9 +18,10 @@ git switch ember-1.0
 .\Run-Nexus.cmd -NoUpdate
 ```
 
-If `Run-Nexus.cmd` complains that Nexus is running, close the app first. If the
-folder is not a git checkout, use `-NoUpdate` as above anyway; the app still
-builds from what is on disk.
+If `Run-Nexus.cmd` complains that Nexus is running, close the app first. On a
+non-`main` branch the launcher builds the source on disk and never switches
+branches. If the folder is not a git checkout, `-NoUpdate` still builds what is
+on disk.
 
 ## 2. Paste this prompt into the new local chat
 
@@ -71,7 +72,7 @@ to Phase 2.
 ## 3. What already exists (do not rebuild it)
 
 - v1.0.0 **Ember** shell: 248 px grouped sidebar, title bar, Home hero dial,
-  metric cards, load monitor, six secondary pages, splash, six dialogs.
+  metric cards, load monitor, five secondary pages, splash, six dialogs.
 - Build identity: clickable title and sidebar chips with the update stamp and
   build clock, a Build info dialog, Settings → Build → Details, What's New →
   Build info, Ctrl K → Build info, and a per-build launch toast.
