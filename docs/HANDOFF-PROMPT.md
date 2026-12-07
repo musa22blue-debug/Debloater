@@ -70,24 +70,32 @@ freebuff
 ```text
 You are taking over Nexus Tweaking Utility (WPF, .NET 8) in this local Windows
 checkout. I am the owner. The previous agent could compile the app but never saw
-it run, so the UI still reads as flat and unfinished to me. Confirm you are in
-the Nexus-Ember folder on branch ember-1.0 before starting.
+it run, so the UI still reads as flat, not immersive, realistic, smooth or
+clean. You are in the Nexus-Ember folder; prove it before anything else:
 
-Before you touch code:
+    pwd; git branch --show-current; git status -sb
+
+It must print the Nexus-Ember path and ember-1.0. If it does not, stop and tell
+me.
+
+Do this now, in order — real commands and edits, not a plan:
 1. Read AGENTS.md, docs/DESIGN-BRIEF.md and docs/ARCHITECTURE.md, in that order.
    AGENTS.md is the project memory. docs/DESIGN-BRIEF.md is the visual contract:
    it contains my complaint, the diagnosis, the light/material spec and the
    phase plan. Do not invent a different direction and do not restart Ember.
 2. Build it:
    dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
+   If it fails, fix the build before any visual work.
 3. Capture the real UI:
    powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
-   Then OPEN every PNG it writes. Describe honestly what is wrong: focal point,
-   contrast, spacing, type sizes, material, light direction, motion cues. No
-   compliments, no guessing.
+   Then OPEN every PNG it writes with your image tool. Describe honestly what is
+   wrong: focal point, contrast, spacing, type sizes, material, light direction,
+   motion cues. No compliments, no guessing. If you cannot open the images, say
+   so and stop.
 4. Work through the phases in docs/DESIGN-BRIEF.md one at a time, starting with
-   Phase 1 (environment and elevation). After each phase, capture again and put
+   Phase 1 (environment and elevation). Make the edits, build, capture, and put
    the before/after screenshots side by side before saying anything is better.
+   Do not stop at a plan.
 
 If Nexus opens the activation window or a notice dialog instead of the shell,
 activate or close it first; the harness needs the main window and will refuse to
@@ -113,7 +121,8 @@ What I care about, in order:
 4. Zero visual noise: one focal point per screen, no stray glow, no mixed icons.
 
 Start with Phase 1 now. Show me Home at 1440x900 and at 1080x700 before you move
-to Phase 2.
+to Phase 2. Finish your reply with: the files you changed, the exact screenshot
+paths you opened, the build result, and what still looks wrong.
 ```
 
 ## 4. What already exists (do not rebuild it)
