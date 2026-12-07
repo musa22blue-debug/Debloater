@@ -35,7 +35,7 @@ function Get-FolderSize {
     param([string]$LiteralPath)
 
     if (Test-Path -LiteralPath $LiteralPath -PathType Leaf) {
-        return [double](Get-Item -LiteralPath $LiteralPath -ErrorAction SilentlyContinue).Length
+        return [double](Get-Item -LiteralPath $LiteralPath -Force -ErrorAction SilentlyContinue).Length
     }
 
     $files = @(Get-ChildItem -LiteralPath $LiteralPath -Recurse -File -Force -ErrorAction SilentlyContinue)
@@ -249,15 +249,35 @@ foreach ($copy in $copies) {
             if (-not (Test-Path -LiteralPath $detailPath)) { continue }
             $label = $detailPath.Substring($copy.Path.Length).TrimStart(
                 [IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+            if ($detailPath -eq [IO.Path]::Combine($copy.Path, 'src')) { $label += ' (with bin/obj)' }
             Write-Host ('              ' + $label.PadRight(24) + (Format-Size (Get-FolderSize $detailPath))) -ForegroundColor DarkGray
         }
     }
 }
 
 if ($copies.Count -gt 0) {
-    $total = ($copies | Measure-Object -Property Size -Sum).Sum
+    # A copy inside another copy is already part of the parent's size.
+    $topLevel = @()
+    foreach ($copy in $copies) {
+        $isNested = $false
+        foreach ($other in $copies) {
+            if ($other.Path -eq $copy.Path) { continue }
+            $prefix = $other.Path + [IO.Path]::DirectorySeparatorChar
+            if ($copy.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+                $isNested = $true
+                break
+            }
+        }
+        if (-not $isNested) { $topLevel += $copy }
+    }
+
+    $total = ($topLevel | Measure-Object -Property Size -Sum).Sum
     Write-Host ''
     Write-Host ('  TOTAL  ' + (Format-Size ([double]$total))) -ForegroundColor White
+    $nestedCount = $copies.Count - $topLevel.Count
+    if ($nestedCount -gt 0) {
+        Write-Host ('  (' + $nestedCount + ' nested copy counted inside its parent, not twice)') -ForegroundColor DarkGray
+    }
 }
 
 # -------------------------------------------------------------- duplicates --
@@ -349,6 +369,35 @@ if ($env:LOCALAPPDATA) {
         Write-Host ''
         Write-Host ('  Runtime data  ' + $runtime) -ForegroundColor Gray
         Write-Host ('                ' + (Format-Size (Get-FolderSize $runtime)) + '  (state, logs, scan cache, reports)') -ForegroundColor DarkGray
+    }
+}
+
+# --------------------------------------------------------------- disk space --
+
+Write-Host ''
+Write-Host 'DISK SPACE' -ForegroundColor Cyan
+
+$seenDrives = @{}
+foreach ($rootPath in $roots) {
+    try {
+        $full = [IO.Path]::GetFullPath($rootPath)
+        $driveRoot = [IO.Path]::GetPathRoot($full)
+        if (-not $driveRoot -or $seenDrives.ContainsKey($driveRoot)) { continue }
+        $seenDrives[$driveRoot] = $true
+
+        $disk = New-Object IO.DriveInfo($driveRoot)
+        Write-Host ('  ' + $driveRoot.PadRight(4) + ('{0,10}' -f (Format-Size ([double]$disk.AvailableFreeSpace))) + ' free of ' + (Format-Size ([double]$disk.TotalSize))) -ForegroundColor Gray
+    }
+    catch {
+    }
+}
+
+if ($env:USERPROFILE) {
+    $nuget = [IO.Path]::Combine($env:USERPROFILE, '.nuget', 'packages')
+    if (Test-Path -LiteralPath $nuget) {
+        Write-Host ''
+        Write-Host ('  NuGet cache  ' + $nuget) -ForegroundColor Gray
+        Write-Host ('               ' + (Format-Size (Get-FolderSize $nuget)) + '  shared by every .NET project, not copied per clone') -ForegroundColor DarkGray
     }
 }
 
