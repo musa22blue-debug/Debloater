@@ -60,11 +60,11 @@ such. Sampling pauses while the window is inactive when that preference is on.
 
 ## Theming and glass
 
-`ThemeService` declares six `ThemePreset`s (Signal Coral, Paragon Gold, Cyber Mint,
+`ThemeService` declares six `ThemePreset`s (Ember Signal, Paragon Gold, Cyber Mint,
 Violet Storm, Ice Blue, Selenite). `Push()` rebuilds the accent, gold, card,
 hero, sidebar, glass, tile, avatar, chart and identity brushes in
 `Application.Current.Resources`; views consume those keys with `DynamicResource`,
-so a palette change repaints live. The 1.0 “Aurora” defaults live in `Assets/Styles/FluentDark.xaml`; `Push()` repaints the same key set from plum ink (`#1B1428`) with the accent warming the surfaces, so every palette shares one ink family. `GlassMode` (Solid / Frosted / Liquid) changes
+so a palette change repaints live. The 1.0 “Ember” defaults live in `Assets/Styles/FluentDark.xaml`; `Push()` repaints the same key set from carbon ink (`#08080C`) with the accent warming the surfaces, so every palette shares one ink family. `GlassMode` (Solid / Frosted / Liquid) changes
 both the brush alphas and the native DWM backdrop through `NativeBlur`
 (`DwmSetWindowAttribute` + `SetWindowCompositionAttribute`), with the tint taken
 from the active palette. Theme and glass are persisted as `theme` and `glass` in

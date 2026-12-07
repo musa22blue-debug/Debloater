@@ -102,16 +102,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
-                        BorderBrush="#1FFFFFFF" BorderThickness="1">
-                    <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="16"
-                               Foreground="{DynamicResource Page.Settings}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource PageHeaderIcon}">
+                    <Path Data="{StaticResource Ico.Settings}" Width="23" Height="23" Stretch="Uniform"
+                          Stroke="{DynamicResource Page.Settings}" StrokeThickness="1.7"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="PREFERENCES &amp; SYSTEM" Style="{StaticResource PageKicker}" Foreground="{DynamicResource Page.Settings}" Margin="1,0,0,3"/>
                     <TextBlock Text="Settings" Style="{StaticResource H0}"/>
                     <TextBlock Text="Theme, glass, motion, telemetry and diagnostics — all local"
-                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
         </Grid>
@@ -127,7 +128,7 @@
                 <Border Style="{StaticResource SectionCard}" Padding="20,18">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource IconChip}" Background="#22FF6B54" BorderBrush="#4DFF6B54">
+                            <Border Style="{StaticResource IconChip}" Background="#26FF4334" BorderBrush="#4DFF7A63">
                                 <TextBlock Text="&#xE790;" Style="{StaticResource Glyph}" FontSize="12"
                                            Foreground="{DynamicResource Accent.Soft}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -146,21 +147,21 @@
 
                         <UniformGrid Columns="3">
                             <ToggleButton x:Name="ThemeSignal" Style="{StaticResource ThemeSwatch}" Tag="signal"
-                                          Click="Theme_Click" AutomationProperties.Name="Signal Coral theme">
+                                          Click="Theme_Click" AutomationProperties.Name="Ember Signal theme">
                                 <StackPanel>
                                     <Grid Width="34" Height="20" HorizontalAlignment="Left">
                                         <Border CornerRadius="6">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                     <GradientStop Color="#FFB39F" Offset="0"/>
-                                                    <GradientStop Color="#FF6B54" Offset="0.54"/>
-                                                    <GradientStop Color="#C1352D" Offset="1"/>
+                                                    <GradientStop Color="#FF4334" Offset="0.54"/>
+                                                    <GradientStop Color="#C11B10" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                         </Border>
                                         <Border CornerRadius="6" BorderBrush="#40FFFFFF" BorderThickness="1"/>
                                     </Grid>
-                                    <TextBlock Text="Signal Coral" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
+                                    <TextBlock Text="Ember Signal" FontSize="10" FontWeight="SemiBold" Margin="0,7,0,0"/>
                                 </StackPanel>
                             </ToggleButton>
 
@@ -172,7 +173,7 @@
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                     <GradientStop Color="#F8DFAE" Offset="0"/>
-                                                    <GradientStop Color="#F6CC86" Offset="0.54"/>
+                                                    <GradientStop Color="#FFC978" Offset="0.54"/>
                                                     <GradientStop Color="#A97C36" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
@@ -314,7 +315,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Ambient glow" Style="{StaticResource SettingTitle}"/>
-                                <TextBlock Text="The slow aurora wash behind the workspace. It is cached and only moves when motion is allowed."
+                                <TextBlock Text="The slow ambient wash behind the workspace. It is cached and only moves when motion is allowed."
                                            Style="{StaticResource SettingHint}"/>
                             </StackPanel>
                             <ToggleButton x:Name="AmbientGlowToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
@@ -342,7 +343,7 @@
                 <Border Style="{StaticResource SectionCard}" Padding="20,18">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource IconChip}" Background="#226CC2FF" BorderBrush="#4D6CC2FF">
+                            <Border Style="{StaticResource IconChip}" Background="#2274B8FF" BorderBrush="#4D74B8FF">
                                 <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="12"
                                            Foreground="{DynamicResource Blue.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -420,7 +421,7 @@
                 <Border Style="{StaticResource SectionCard}" Padding="20,18">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource IconChip}" Background="#224CE3B4" BorderBrush="#4D4CE3B4">
+                            <Border Style="{StaticResource IconChip}" Background="#224FE0B2" BorderBrush="#4D4FE0B2">
                                 <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="12"
                                            Foreground="{DynamicResource Green.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -479,10 +480,13 @@
                                        FontSize="11" TextWrapping="Wrap"/>
                         </Grid>
                         <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <TextBlock Text="Build" Style="{StaticResource Micro}" FontSize="10"/>
                             <TextBlock x:Name="SettingsVersionText" Grid.Column="1" Style="{StaticResource Body}"
                                        FontSize="11" TextWrapping="Wrap"/>
+                            <Button Grid.Column="2" Content="Details" Style="{StaticResource MicroButton}"
+                                    Margin="8,0,0,0" VerticalAlignment="Top" Click="BuildInfo_Click"
+                                    AutomationProperties.Name="Open build details"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -491,7 +495,7 @@
                     <StackPanel>
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Border Style="{StaticResource IconChip}" Background="#22F6CC86" BorderBrush="#4DF6CC86">
+                                <Border Style="{StaticResource IconChip}" Background="#22FFC978" BorderBrush="#4DFFC978">
                                     <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="12"
                                                Foreground="{DynamicResource Gold.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -500,7 +504,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Updates" Style="{StaticResource SectionHead}"/>
                                         <Border x:Name="UpdateBadge" CornerRadius="999" Padding="6,1,6,2" Margin="7,0,0,0"
-                                                Background="#1AF6CC86" BorderBrush="#4DF6CC86" BorderThickness="1"
+                                                Background="#1AFFC978" BorderBrush="#4DFFC978" BorderThickness="1"
                                                 VerticalAlignment="Center" Visibility="Collapsed">
                                             <TextBlock Text="NEW" FontSize="10" FontWeight="Bold"
                                                        Foreground="{DynamicResource Gold.Brush}"/>

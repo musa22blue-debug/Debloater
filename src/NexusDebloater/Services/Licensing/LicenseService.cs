@@ -15,8 +15,7 @@ public static class LicenseService
 {
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("NexusDebloater.License.v1");
 
-    private static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
+    private static string Folder => AppInfo.DataFolder;
 
     private static string RecordPath => Path.Combine(Folder, "license.dat");
 

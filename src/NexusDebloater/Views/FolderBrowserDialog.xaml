@@ -93,7 +93,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Border CornerRadius="16" Background="#171226" BorderBrush="#2C2440" BorderThickness="1">
+    <Border CornerRadius="16" Background="#171226" BorderBrush="#26262F" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10" Opacity="0.62"/>
         </Border.Effect>
@@ -112,7 +112,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="22" Height="22" CornerRadius="7" Background="#2A2138" Margin="16,0,10,0"
+                <Border Width="22" Height="22" CornerRadius="7" Background="#26262F" Margin="16,0,10,0"
                         VerticalAlignment="Center">
                     <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{DynamicResource Accent.Soft}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -131,13 +131,13 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Background="#120E1C" BorderBrush="#2C2440" BorderThickness="0,0,1,0">
+                <Border Background="#101016" BorderBrush="#26262F" BorderThickness="0,0,1,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,12,10,12"
                                   ctl:SmoothScroll.Enabled="True">
                         <StackPanel>
                             <TextBlock Text="QUICK ACCESS" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="QuickPanel"/>
-                            <Border Height="1" Background="#2C2440" Margin="8,12,8,12"/>
+                            <Border Height="1" Background="#26262F" Margin="8,12,8,12"/>
                             <TextBlock Text="DRIVES" Style="{StaticResource Eyebrow}" Margin="8,0,0,6"/>
                             <StackPanel x:Name="DrivesPanel"/>
                         </StackPanel>
@@ -221,7 +221,7 @@
                     </Border>
 
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <Border CornerRadius="8" Background="#141020" BorderBrush="#2C2440" BorderThickness="1"
+                        <Border CornerRadius="8" Background="#141020" BorderBrush="#26262F" BorderThickness="1"
                                 Padding="6,6,6,6">
                             <Grid>
                                 <ListBox x:Name="EntriesList" Style="{StaticResource FolderList}"

@@ -21,7 +21,7 @@
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <Border Grid.Column="1" CornerRadius="999" Padding="8,2,9,3" VerticalAlignment="Center"
-                            Background="#14F6CC86" BorderBrush="#40F6CC86" BorderThickness="1">
+                            Background="#14FFC978" BorderBrush="#40FFC978" BorderThickness="1">
                         <TextBlock Text="{Binding Recommendation}" FontSize="10"
                                    Foreground="{DynamicResource Gold.Brush}"/>
                     </Border>
@@ -38,16 +38,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
-                        BorderBrush="#1FFFFFFF" BorderThickness="1">
-                    <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="16"
-                               Foreground="{DynamicResource Page.Debloat}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource PageHeaderIcon}">
+                    <Path Data="{StaticResource Ico.Debloat}" Width="23" Height="23" Stretch="Uniform"
+                          Stroke="{DynamicResource Page.Debloat}" StrokeThickness="1.7"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="PACKAGE REVIEW" Style="{StaticResource PageKicker}" Foreground="{DynamicResource Page.Debloat}" Margin="1,0,0,3"/>
                     <TextBlock Text="Debloating" Style="{StaticResource H0}"/>
                     <TextBlock x:Name="DebloatSubtitle" Text="Scanning installed packages..."
-                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -64,7 +65,7 @@
             <Grid>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Style="{StaticResource IconChip}" Background="#22FF85A8" BorderBrush="#4DFF85A8">
+                        <Border Style="{StaticResource IconChip}" Background="#22FF7FA8" BorderBrush="#4DFF7FA8">
                             <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="12"
                                        Foreground="{DynamicResource Page.Debloat}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -129,8 +130,8 @@
                 <Border Style="{StaticResource Tile}" Margin="0,0,7,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="24" Height="24" CornerRadius="7" Background="#22F6CC86"
-                                    BorderBrush="#40F6CC86" BorderThickness="1">
+                            <Border Width="24" Height="24" CornerRadius="7" Background="#22FFC978"
+                                    BorderBrush="#40FFC978" BorderThickness="1">
                                 <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="10"
                                            Foreground="{DynamicResource Gold.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -146,8 +147,8 @@
                 <Border Style="{StaticResource Tile}" Margin="3,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="24" Height="24" CornerRadius="7" Background="#226CC2FF"
-                                    BorderBrush="#406CC2FF" BorderThickness="1">
+                            <Border Width="24" Height="24" CornerRadius="7" Background="#2274B8FF"
+                                    BorderBrush="#4074B8FF" BorderThickness="1">
                                 <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="10"
                                            Foreground="{DynamicResource Blue.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -163,8 +164,8 @@
                 <Border Style="{StaticResource Tile}" Margin="7,0,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="24" Height="24" CornerRadius="7" Background="#224CE3B4"
-                                    BorderBrush="#404CE3B4" BorderThickness="1">
+                            <Border Width="24" Height="24" CornerRadius="7" Background="#224FE0B2"
+                                    BorderBrush="#404FE0B2" BorderThickness="1">
                                 <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="10"
                                            Foreground="{DynamicResource Green.Brush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -215,7 +216,7 @@
                         <StackPanel>
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Style="{StaticResource IconChip}" Background="#22FF85A8" BorderBrush="#4DFF85A8">
+                                    <Border Style="{StaticResource IconChip}" Background="#22FF7FA8" BorderBrush="#4DFF7FA8">
                                         <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="12"
                                                    Foreground="{DynamicResource Page.Debloat}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -280,8 +281,8 @@
                                     <ColumnDefinition Width="30"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="23" Height="23" CornerRadius="7" Background="#226CC2FF"
-                                        BorderBrush="#406CC2FF" BorderThickness="1" VerticalAlignment="Top">
+                                <Border Width="23" Height="23" CornerRadius="7" Background="#2274B8FF"
+                                        BorderBrush="#4074B8FF" BorderThickness="1" VerticalAlignment="Top">
                                     <TextBlock Text="01" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Blue.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -298,8 +299,8 @@
                                     <ColumnDefinition Width="30"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="23" Height="23" CornerRadius="7" Background="#224CE3B4"
-                                        BorderBrush="#404CE3B4" BorderThickness="1" VerticalAlignment="Top">
+                                <Border Width="23" Height="23" CornerRadius="7" Background="#224FE0B2"
+                                        BorderBrush="#404FE0B2" BorderThickness="1" VerticalAlignment="Top">
                                     <TextBlock Text="02" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Green.Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -316,8 +317,8 @@
                                     <ColumnDefinition Width="30"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="23" Height="23" CornerRadius="7" Background="#22FF85A8"
-                                        BorderBrush="#40FF85A8" BorderThickness="1" VerticalAlignment="Top">
+                                <Border Width="23" Height="23" CornerRadius="7" Background="#22FF7FA8"
+                                        BorderBrush="#40FF7FA8" BorderThickness="1" VerticalAlignment="Top">
                                     <TextBlock Text="03" FontSize="10" FontFamily="Cascadia Mono, Consolas"
                                                Foreground="{DynamicResource Page.Debloat}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -330,7 +331,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <Border Background="#1AF6CC86" BorderBrush="#4DF6CC86" BorderThickness="1"
+                            <Border Background="#1AFFC978" BorderBrush="#4DFFC978" BorderThickness="1"
                                     CornerRadius="8" Padding="12,10" Margin="0,0,0,13">
                                 <TextBlock Text="No package is removed, disabled or reset by this page."
                                            FontSize="10" Foreground="{DynamicResource Gold.Brush}" TextWrapping="Wrap"/>

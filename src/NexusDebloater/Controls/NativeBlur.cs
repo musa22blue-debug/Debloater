@@ -74,13 +74,13 @@ public static class NativeBlur
 
     private static int Tint(GlassMode mode)
     {
-        // The acrylic is tinted with the same deep plum ink the surfaces use,
+        // The acrylic is tinted with the same carbon ink the surfaces use,
         // warmed by the active accent, so it never reads as a grey sheet.
         var accent = ThemeService.Current.Accent;
         var hero = Color.FromRgb(
-            (byte)(0x0A + (accent.R - 0x0A) * 0.18),
+            (byte)(0x08 + (accent.R - 0x08) * 0.18),
             (byte)(0x08 + (accent.G - 0x08) * 0.18),
-            (byte)(0x10 + (accent.B - 0x10) * 0.18));
+            (byte)(0x0C + (accent.B - 0x0C) * 0.18));
         var alpha = mode switch
         {
             GlassMode.Solid => 0x00,

@@ -83,10 +83,7 @@ public static class UpdateService
     {
         get
         {
-            var folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "NexusDebloater",
-                "updates");
+            var folder = Path.Combine(AppInfo.DataFolder, "updates");
             Directory.CreateDirectory(folder);
             return folder;
         }

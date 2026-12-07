@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Views;
@@ -25,8 +26,8 @@ public partial class SplashWindow : Window
         if (TryFindResource("Accent.Brush") is Brush accent) _pipOn = accent;
         if (ThemeService.Current.Key is not ("signal" or "paragon")) TextureWash.Opacity = 0.6;
 
-        var version = typeof(SplashWindow).Assembly.GetName().Version;
-        VersionText.Text = version is null ? string.Empty : $"v{version.Major}.{version.Minor}.{version.Build}";
+        VersionText.Text = AppInfo.Display;
+        BuildStampText.Text = AppInfo.UpdateStamp;
 
         Loaded += OnLoaded;
     }

@@ -19,6 +19,11 @@ public partial class SettingsPage : UserControl
         InitializeComponent();
     }
 
+    private void BuildInfo_Click(object sender, RoutedEventArgs e)
+    {
+        BuildInfoDialog.Show(Window.GetWindow(this));
+    }
+
     public event Action<bool>? PauseChanged;
     public event Action<bool>? ReduceMotionChanged;
     public event Action<bool>? RememberPageChanged;

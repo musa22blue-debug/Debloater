@@ -31,29 +31,29 @@ public sealed record ThemePreset(
 {
     public static readonly ThemePreset[] All =
     {
-        new("signal", "Signal Coral", "Coral heat, champagne gold",
-            Hex("#FF6B54"), Hex("#FFB39F"), Hex("#C1352D"), Hex("#F6CC86"), Hex("#C79A4E"),
-            Hex("#FCF7F2"), Hex("#D2C9DE"), Hex("#A79DB6")),
+        new("signal", "Ember Signal", "Ember red, champagne gold",
+            Hex("#FF4334"), Hex("#FFA394"), Hex("#C11B10"), Hex("#FFC978"), Hex("#C99747"),
+            Hex("#F9F8F5"), Hex("#BDBBC7"), Hex("#86838F")),
 
         new("paragon", "Paragon Gold", "Champagne light, deep bronze",
             Hex("#E8C27D"), Hex("#F8DFAE"), Hex("#A97C36"), Hex("#F3D79E"), Hex("#C09A55"),
-            Hex("#FFF9ED"), Hex("#DCCFB8"), Hex("#B3A690")),
+            Hex("#FFF9ED"), Hex("#D9CDB8"), Hex("#B0A38D")),
 
         new("mint", "Cyber Mint", "Cold jade, signal green",
             Hex("#4FE0B0"), Hex("#9BF6D8"), Hex("#178F72"), Hex("#BFE8D8"), Hex("#79BFA8"),
-            Hex("#F1FBF6"), Hex("#BFD8CE"), Hex("#93B7AB")),
+            Hex("#F1FBF6"), Hex("#BCD6CC"), Hex("#90B4A8")),
 
         new("violet", "Violet Storm", "Ion violet, pale lilac",
             Hex("#A98BF5"), Hex("#D2BEFF"), Hex("#6B48C8"), Hex("#D9C6FF"), Hex("#9C7BD4"),
-            Hex("#F7F2FF"), Hex("#CFC5E3"), Hex("#A99CC4")),
+            Hex("#F7F2FF"), Hex("#CCC2E0"), Hex("#A79AC2")),
 
         new("ice", "Ice Blue", "Glacier blue, arctic haze",
             Hex("#6FB7F0"), Hex("#B3DCFF"), Hex("#2C6FA8"), Hex("#CFE6FA"), Hex("#89AFCC"),
-            Hex("#F2F8FF"), Hex("#C6D4E2"), Hex("#9BB1C6")),
+            Hex("#F2F8FF"), Hex("#C3D1DF"), Hex("#98AEC3")),
 
         new("mono", "Selenite", "Graphite, bone and steel",
             Hex("#D8D4CE"), Hex("#F6F2EC"), Hex("#8A8681"), Hex("#C9C4BB"), Hex("#8E8981"),
-            Hex("#FBFAF7"), Hex("#CFCBC4"), Hex("#A9A5A0"))
+            Hex("#FBFAF7"), Hex("#CCC8C1"), Hex("#A6A29D"))
     };
 
     public static ThemePreset Find(string? key) =>
@@ -117,16 +117,16 @@ public static class ThemeService
         var p = Current;
         var a = p.Accent;
 
-        // Aurora keeps one stable ink family (plum-black) and lets the chosen
+        // Ember keeps one stable ink family (carbon-black) and lets the chosen
         // palette tint it. A theme swap therefore changes the heat of the room
         // instead of repainting it in a different building.
-        var plum = Color.FromRgb(0x1B, 0x14, 0x28);
-        var ink = Color.FromRgb(0x0A, 0x08, 0x10);
-        var deep = Color.FromRgb(0x07, 0x05, 0x0D);
+        var plum = Color.FromRgb(0x1A, 0x1A, 0x22);
+        var ink = Color.FromRgb(0x08, 0x08, 0x0C);
+        var deep = Color.FromRgb(0x05, 0x05, 0x08);
 
-        var cardTop = Blend(plum, a, 0.10);
-        var cardMid = Blend(plum, a, 0.035);
-        var cardBottom = Blend(ink, a, 0.045);
+        var cardTop = Blend(plum, a, 0.09);
+        var cardMid = Blend(plum, a, 0.03);
+        var cardBottom = Blend(ink, a, 0.04);
         var surfaceAlpha = SurfaceAlpha(255, 244, 214);
 
         // ---- identity -------------------------------------------------------
@@ -144,6 +144,10 @@ public static class ThemeService
         Set(resources, "Accent.Gradient", Gradient(
             (p.AccentSoft, 0), (a, 0.52), (p.AccentDeep, 1)));
         Set(resources, "Accent.Glow", Radial(WithAlpha(a, 0.40), WithAlpha(a, 0.12)));
+        Set(resources, "Card.RimHot", Gradient(
+            (WithAlpha(Lighten(a, 0.40), 0.42), 0),
+            (WithAlpha(a, 0.30), 0.48),
+            (WithAlpha(a, 0.14), 1)));
 
         Set(resources, "Gold.Brush", Solid(p.Gold));
         Set(resources, "Gold.Gradient", Gradient(
@@ -172,9 +176,9 @@ public static class ThemeService
 
         // ---- surfaces -------------------------------------------------------
         Set(resources, "Titlebar.Gradient", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.10), SurfaceAlpha(250, 236, 206)), 0),
-            (WithAlpha(Blend(plum, ink, 0.38), SurfaceAlpha(246, 226, 192)), 0.66),
-            (WithAlpha(Blend(ink, a, 0.03), SurfaceAlpha(250, 222, 188)), 1)));
+            (WithAlpha(Blend(plum, a, 0.09), SurfaceAlpha(250, 238, 212)), 0),
+            (WithAlpha(Blend(plum, ink, 0.44), SurfaceAlpha(246, 230, 200)), 0.66),
+            (WithAlpha(Blend(ink, a, 0.02), SurfaceAlpha(250, 226, 196)), 1)));
         Set(resources, "App.Background", Solid(WithAlpha(ink, SurfaceAlpha(245, 232, 202))));
         Set(resources, "Backdrop.Base", Solid(WithAlpha(Blend(ink, a, 0.05), SurfaceAlpha(255, 240, 210))));
         Set(resources, "Card.Gradient", VerticalGradient(
@@ -193,9 +197,9 @@ public static class ThemeService
             (WithAlpha(Blend(ink, a, 0.04), 0.10), 0.76),
             (WithAlpha(Blend(ink, a, 0.07), 0.30), 1)));
         Set(resources, "Sidebar.Gradient", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.09), SurfaceAlpha(255, 240, 208)), 0),
-            (WithAlpha(Blend(plum, ink, 0.42), SurfaceAlpha(255, 228, 194)), 0.46),
-            (WithAlpha(Blend(ink, a, 0.03), SurfaceAlpha(255, 218, 184)), 1)));
+            (WithAlpha(Blend(plum, a, 0.08), SurfaceAlpha(255, 242, 214)), 0),
+            (WithAlpha(Blend(plum, ink, 0.48), SurfaceAlpha(255, 232, 200)), 0.46),
+            (WithAlpha(Blend(ink, a, 0.02), SurfaceAlpha(255, 224, 192)), 1)));
 
         // Metric tiles keep one hue each so the dashboard stays legible in every palette.
         var sky = Color.FromRgb(0x6C, 0xC2, 0xFF);
@@ -209,19 +213,19 @@ public static class ThemeService
         Set(resources, "Metric.RimMem", Solid(WithAlpha(lilac, 0.26)));
         Set(resources, "Metric.TileDisk", Solid(WithAlpha(mint, 0.15)));
         Set(resources, "Metric.RimDisk", Solid(WithAlpha(mint, 0.26)));
-        Set(resources, "Surface.Border", Solid(Blend(plum, a, 0.12)));
-        Set(resources, "Surface.Hover", Solid(Blend(plum, a, 0.10)));
-        Set(resources, "Accent.Border", Solid(Blend(a, plum, 0.42)));
-        Set(resources, "Accent.BorderSoft", Solid(Blend(a, plum, 0.64)));
+        Set(resources, "Surface.Border", Solid(Blend(ink, Blend(plum, a, 0.10), 0.72)));
+        Set(resources, "Surface.Hover", Solid(Blend(plum, a, 0.08)));
+        Set(resources, "Accent.Border", Solid(Blend(a, ink, 0.44)));
+        Set(resources, "Accent.BorderSoft", Solid(Blend(a, ink, 0.66)));
         Set(resources, "Track.Background", Solid(WithAlpha(Blend(plum, ink, 0.28), 238)));
 
         // ---- glass ----------------------------------------------------------
         Set(resources, "Glass.Fill", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.18), SurfaceAlpha(247, 234, 204)), 0),
-            (WithAlpha(Blend(plum, ink, 0.26), SurfaceAlpha(235, 220, 190)), 1)));
+            (WithAlpha(Blend(plum, a, 0.14), SurfaceAlpha(247, 236, 208)), 0),
+            (WithAlpha(Blend(plum, ink, 0.34), SurfaceAlpha(235, 224, 196)), 1)));
         Set(resources, "Glass.FillHover", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.28), SurfaceAlpha(252, 240, 212)), 0),
-            (WithAlpha(Blend(plum, ink, 0.16), SurfaceAlpha(242, 226, 196)), 1)));
+            (WithAlpha(Blend(plum, a, 0.24), SurfaceAlpha(252, 242, 216)), 0),
+            (WithAlpha(Blend(plum, ink, 0.22), SurfaceAlpha(242, 230, 202)), 1)));
         Set(resources, "Glass.Stroke", Solid(WithAlpha(Blend(a, Colors.White, 0.60), 92)));
         Set(resources, "Glass.Sheen", VerticalGradient(
             (WithAlpha(Colors.White, 44), 0), (WithAlpha(Colors.White, 8), 0.52),

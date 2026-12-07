@@ -6,6 +6,10 @@ using NexusDebloater.Services;
 
 namespace NexusDebloater.Controls;
 
+/// <summary>
+/// A ring gauge with a lit arc, a soft bloom and — on larger sizes — a tick ring
+/// that gives the dial a machined, instrument feel.
+/// </summary>
 public class RingGauge : FrameworkElement
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -64,7 +68,7 @@ public class RingGauge : FrameworkElement
         }
 
         g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, target,
-            TimeSpan.FromMilliseconds(520))
+            TimeSpan.FromMilliseconds(560))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
@@ -81,8 +85,28 @@ public class RingGauge : FrameworkElement
         if (w < 8 || h < 8) return;
         double size = Math.Min(w, h);
         var c = new Point(w / 2, h / 2);
-        double r = (size - Thickness) / 2 - 3;
+        // Large dials reserve room for the tick ring and arc bloom so nothing
+        // is clipped by the element's own bounds.
+        double r = (size - Thickness) / 2 - (size >= 96 ? 14 : 3);
         if (r <= 2) return;
+
+        // A machined tick ring on dials large enough to carry it.
+        if (size >= 96)
+        {
+            var tickPen = new Pen(TrackBrush, 1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            dc.PushOpacity(0.55);
+            for (var i = 0; i < 72; i++)
+            {
+                var angle = i * Math.PI * 2 / 72;
+                var longTick = i % 6 == 0;
+                var inner = r + Thickness * 0.75;
+                var outer = inner + (longTick ? 4.5 : 2.4);
+                dc.DrawLine(tickPen,
+                    new Point(c.X + inner * Math.Cos(angle), c.Y + inner * Math.Sin(angle)),
+                    new Point(c.X + outer * Math.Cos(angle), c.Y + outer * Math.Sin(angle)));
+            }
+            dc.Pop();
+        }
 
         dc.DrawEllipse(null, new Pen(TrackBrush, Thickness), c, r, r);
 
@@ -96,10 +120,27 @@ public class RingGauge : FrameworkElement
             var fig = new PathFigure { StartPoint = start, IsClosed = false };
             fig.Segments.Add(new ArcSegment(end, new Size(r, r), 0, sweep > 180, SweepDirection.Clockwise, true));
             var geo = new PathGeometry(); geo.Figures.Add(fig); geo.Freeze();
+
+            // Bloom first, then the crisp arc, then the hot cap.
+            dc.PushOpacity(0.20);
+            dc.DrawGeometry(null, new Pen(ArcBrush, Thickness * 2.5)
+            { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
+            dc.Pop();
+
             dc.DrawGeometry(null, new Pen(ArcBrush, Thickness)
             { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
+
+            dc.PushOpacity(0.55);
+            dc.DrawEllipse(Brushes.White, null, end, Thickness * 0.30, Thickness * 0.30);
+            dc.Pop();
             dc.DrawEllipse(ArcBrush, null, end, Thickness * 0.58, Thickness * 0.58);
         }
-        dc.DrawEllipse(null, new Pen(TrackBrush, 1.2), c, 2.6, 2.6);
+
+        if (size >= 96)
+        {
+            dc.PushOpacity(0.5);
+            dc.DrawEllipse(null, new Pen(TrackBrush, 1.2), c, 3, 3);
+            dc.Pop();
+        }
     }
 }

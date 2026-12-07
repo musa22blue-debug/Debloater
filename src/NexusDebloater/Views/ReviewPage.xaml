@@ -38,16 +38,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
-                        BorderBrush="#1FFFFFFF" BorderThickness="1">
-                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="16"
-                               Foreground="{DynamicResource Page.Review}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource PageHeaderIcon}">
+                    <Path Data="{StaticResource Ico.Review}" Width="23" Height="23" Stretch="Uniform"
+                          Stroke="{DynamicResource Page.Review}" StrokeThickness="1.7"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="MEASURED INVENTORY" Style="{StaticResource PageKicker}" Foreground="{DynamicResource Page.Review}" Margin="1,0,0,3"/>
                     <TextBlock Text="The measured picture" Style="{StaticResource H0}"/>
                     <TextBlock x:Name="ReviewSubtitle" Text="Collecting readings…"
-                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
             <Button Grid.Column="1" Content="Rescan system" Style="{StaticResource GhostButton}"
@@ -66,10 +67,11 @@
                     <StackPanel>
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Border Style="{StaticResource IconChip}" Background="#1FF6C86E" BorderBrush="#4DF6C86E">
-                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Page.Review}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource IconChip}" Background="#1FFFC978" BorderBrush="#4DFFC978">
+                                    <Path Data="{StaticResource Ico.Review}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Page.Review}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                                     <TextBlock Text="What Nexus can see" Style="{StaticResource SectionHead}"/>
@@ -92,9 +94,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource IconTile.Accent}" Width="32" Height="32" CornerRadius="8">
-                                    <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Accent.Soft}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource Ico.Apps}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
                                     <TextBlock Text="Installed app packages" FontSize="12"
@@ -116,9 +119,10 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource IconTile.Blue}" Width="32" Height="32" CornerRadius="8">
-                                    <TextBlock Text="&#xE9F3;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Blue.Brush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource Ico.Settings}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Blue.Brush}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="Windows services" FontSize="12"
@@ -138,9 +142,10 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource IconTile.Green}" Width="32" Height="32" CornerRadius="8">
-                                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Green.Brush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource Ico.Disk}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Green.Brush}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="System drive" FontSize="12"
@@ -161,9 +166,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource IconTile.Violet}" Width="32" Height="32" CornerRadius="8">
-                                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Violet.Brush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource Ico.Resources}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Violet.Brush}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
                                     <TextBlock Text="Debloat catalogue" FontSize="12"
@@ -185,9 +191,10 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource IconTile.Gold}" Width="32" Height="32" CornerRadius="8">
-                                    <TextBlock Text="&#xE7F8;" Style="{StaticResource Glyph}" FontSize="12"
-                                               Foreground="{DynamicResource Gold.Brush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource Ico.Machine}" Width="16" Height="16" Stretch="Uniform"
+                                          Stroke="{DynamicResource Gold.Brush}" StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="This machine" FontSize="12"
@@ -259,8 +266,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="8" Background="#22FF85A8"
-                                        BorderBrush="#40FF85A8" BorderThickness="1">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#22FF7FA8"
+                                        BorderBrush="#40FF7FA8" BorderThickness="1">
                                     <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Debloat}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -281,8 +288,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="8" Background="#224CE3B4"
-                                        BorderBrush="#404CE3B4" BorderThickness="1">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#224FE0B2"
+                                        BorderBrush="#404FE0B2" BorderThickness="1">
                                     <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Startup}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -303,8 +310,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="28" Height="28" CornerRadius="8" Background="#226CC2FF"
-                                        BorderBrush="#406CC2FF" BorderThickness="1">
+                                <Border Width="28" Height="28" CornerRadius="8" Background="#2274B8FF"
+                                        BorderBrush="#4074B8FF" BorderThickness="1">
                                     <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="11"
                                                Foreground="{DynamicResource Page.Resources}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>

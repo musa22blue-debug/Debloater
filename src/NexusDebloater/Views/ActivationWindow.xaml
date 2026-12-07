@@ -81,7 +81,7 @@
                                 Padding="14,0" Height="48">
                             <Grid>
                                 <TextBlock x:Name="KeyHint" Text="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
-                                           FontFamily="Cascadia Mono, Consolas" FontSize="15" Foreground="#6A5F7A"
+                                           FontFamily="Cascadia Mono, Consolas" FontSize="15" Foreground="{DynamicResource Text.Faint}"
                                            VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 <TextBox x:Name="KeyBox" Style="{StaticResource KeyInput}" MaxLength="29"
                                          TextChanged="KeyBox_TextChanged" KeyDown="KeyBox_KeyDown"/>
@@ -96,7 +96,7 @@
                             Height="44" Margin="0,18,0,0" Click="Activate_Click" IsDefault="True"/>
 
                     <StackPanel Grid.Row="5" Margin="0,18,0,0">
-                        <Border Height="1" Background="#2C2440" Margin="0,0,0,14"/>
+                        <Border Height="1" Background="#26262F" Margin="0,0,0,14"/>
                         <TextBlock x:Name="DeviceLine" Style="{StaticResource Micro}" FontSize="10"
                                    Margin="0,0,0,8"/>
                         <TextBlock Style="{StaticResource Micro}" FontSize="10" TextWrapping="Wrap" LineHeight="15"

@@ -16,7 +16,9 @@ public partial class WhatsNewDialog : Window
     {
         InitializeComponent();
 
-        VersionLine.Text = $"Nexus Tweaking Utility · {AppInfo.Display} · 5 December 2026";
+        VersionLine.Text = $"{AppInfo.FullDisplay} · built {AppInfo.BuildTimeText}";
+        KickerText.Text = AppInfo.Display + " · EMBER";
+        FooterLine.Text = $"{AppInfo.BuildKind} · {AppInfo.BuildTimeText}";
 
         Loaded += (_, _) =>
         {
@@ -27,6 +29,11 @@ public partial class WhatsNewDialog : Window
                 FillBehavior = FillBehavior.Stop
             });
         };
+    }
+
+    private void BuildInfo_Click(object sender, RoutedEventArgs e)
+    {
+        BuildInfoDialog.Show(this);
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

@@ -4,7 +4,7 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current build: **v1.0.0 — Aurora**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
+Current build: **v1.0.0 — Ember**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
 or the in-app **What's New** dialog for the build log.
 
 ## Build
@@ -46,21 +46,33 @@ If you already have the project folder, open PowerShell **in that folder**
 Double-click **Run-Nexus.cmd** at the repository root on Windows. It now updates
 before it builds:
 
-1. reads the version of the executable already in `bin\Release`;
+1. reads the version **and update stamp** (short commit) of the executable
+   already in `bin\Release`;
 2. fetches the newest source from GitHub — a fast-forward merge when the folder
    is a git checkout, or the `main` source archive when it is a plain download;
-3. prints the old build in **red**, an arrow, and the new build in **green**;
-4. rebuilds, then checks that the fresh executable reports the new version
-   before starting it.
+3. prints the old build in **red**, an arrow, and the new build in **green**,
+   including both update stamps;
+4. rebuilds, then checks that the fresh executable reports the new version and
+   stamp before starting it.
 
 The banner looks like this:
 
 ```
   +--------------------------------------------------------------+
-   OLD   v0.7.0          built 2026-12-02 14:11
+   OLD   v1.0.0 (Update: 1ee2d2b)   built 2026-12-05 21:40
           \
-           +-------------------------->  NEW   v1.0.0   GitHub main @ 11b791c
+           +-------------------------->  NEW   v1.0.0 (Update: 26a1151)   GitHub main @ 26a1151
   +--------------------------------------------------------------+
+```
+
+The semantic version stays **1.0.0**; Git and release builds carry a short
+commit stamp when a revision is available, so two 1.0.0 builds cannot be
+confused. A build with tracked local edits is marked `<commit>-dirty`, and a
+manual build made outside Git shows `Update: local`. To inspect the installed,
+source and GitHub stamps without updating or building anything:
+
+```powershell
+.\Run-Nexus.cmd -Status
 ```
 
 Close any running Nexus window first. If the build fails, the launcher stops and
@@ -94,17 +106,24 @@ git pull --ff-only origin main
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar should read **v1.0.0**, and **Settings → Build** shows the
-version plus the executable's build time. `git log -1 --oneline` should match the
-latest commit on GitHub `main`; if it does not, the pull did not update `main`.
+The title bar shows **v1.0.0** with the update stamp under it, and the sidebar
+footer repeats `v1.0.0 · <short commit>` with the built clock, so two rebuilds
+of the same stamp are distinguishable at a glance. Click either one
+— or press **Ctrl K** and choose **Build info** — for a dialog with the version,
+update stamp, build type (including what `-dirty` means), built time, executable
+path and data folder. **Copy details** puts the whole identity on the clipboard. **Settings →
+Build → Details** and **What's New → Build info** open the same dialog.
+
+`git log -1 --oneline` should match the latest commit on GitHub `main`; if it
+does not, the pull did not update `main`.
 
 If Git refuses the branch switch or the pull because of local changes, run
 `git status` and commit or stash anything you want to keep before retrying.
 
 ## The 1.0 shell
 
-- **Aurora** is the 1.0 design system: deep plum ink, coral heat, champagne gold and one page-identity hue per screen. Panels are 12px tinted glass with a quiet rim; the shell, Home and every page header share one 10–32px type scale, 8px controls and 12px cards. Readings keep fixed metric hues so the four vital signs stay distinct.
-- **Prism**, the palette engine underneath, still ships six complete themes — Signal Coral,
+- **Ember** is the 1.0 design system: carbon-black ink, ember-red heat, champagne gold and one page-identity hue per screen. Panels are 16px tinted glass with a lit top rim and a soft edge bloom; the shell, Home and every page header share one 10–40px type scale, 9px controls and 16px cards. Readings keep fixed metric hues so the four vital signs stay distinct.
+- **Prism**, the palette engine underneath, still ships six complete themes — Ember Signal,
   Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite — rebuild every
   accent, gold, card film, sidebar, hero, glow and chart brush live, with no
   restart. The whole shell reads those brushes dynamically.
@@ -127,12 +146,12 @@ If Git refuses the branch switch or the pull because of local changes, run
   fill, a dashed average guide, and a hover crosshair that reports the value and
   its age. Geometry is frozen after each pass and the measured redraw cost is
   shown in Settings → Diagnostics.
-- The title bar and 224 px sidebar carry the **NEXUS** identity and version
-  lockup, six bespoke stroke icons, an icon-only appearance swatch and a centered
-  command search. The sidebar groups all six destinations without a machine
-  header; the machine name, compact score and profile card sit pinned at the
-  bottom of the rail. The brand mark is a crimson N, with dedicated 16–256 px
-  icon frames for the taskbar, tray, splash and title bar.
+- The title bar and 248 px sidebar carry the **NEXUS** identity, the version
+  and its short update stamp, six bespoke stroke icons, an icon-only appearance
+  swatch and a centered command search. The sidebar groups all six destinations
+  without a machine header; the machine name, compact score and profile card sit
+  pinned at the bottom of the rail. The brand mark is a crimson N, with dedicated
+  16–256 px icon frames for the taskbar, tray, splash and title bar.
 - **Ctrl+K** opens the command palette. It searches every section and action,
   supports arrow keys and Enter, and shows direct shortcuts. **Ctrl+1…6** jump to
   the main surfaces; **F5**, **Ctrl+R**, **Ctrl+E** and **Ctrl+F** remain
@@ -158,6 +177,26 @@ If Git refuses the branch switch or the pull because of local changes, run
   and the interface reset. Theme, glass and ambience are also command-palette
   actions.
 
+## Working on the UI
+
+Three files keep a new session — human or agent — from starting blind:
+
+- [AGENTS.md](AGENTS.md) — build/run commands, hard rules, the file map and the
+  definition of done.
+- [docs/DESIGN-BRIEF.md](docs/DESIGN-BRIEF.md) — the visual brief, why the
+  earlier passes missed, the light/material spec and the phase plan.
+- [docs/HANDOFF-PROMPT.md](docs/HANDOFF-PROMPT.md) — a ready-to-paste prompt for
+  a fresh local chat.
+
+`tools\Capture-Nexus.ps1` builds, launches, resizes and screenshots every
+destination into `screenshots\`, so a visual change can be judged with eyes on
+it instead of a description:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
+powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Pages Home -Width 1080 -Height 700 -Label small
+```
+
 ## Layout
 
 - `src/NexusDebloater/Views/MainWindow.xaml` — shell, navigation, Home dashboard and command palette
@@ -167,7 +206,7 @@ If Git refuses the branch switch or the pull because of local changes, run
 - `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
-- `Run-Nexus.cmd` — double-click launcher; builds the current Release source on every launch, then starts Nexus
+- `Run-Nexus.cmd` — double-click launcher; builds the current Release source on every launch, then starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-Help` lists the other switches.
 - `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `NativeBlur`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue

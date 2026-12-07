@@ -105,7 +105,7 @@ public sealed class Sparkline : FrameworkElement
             dc.DrawGeometry(fill, null, area);
         }
 
-        var pen = new Pen(Stroke, Quiet ? 1.1 : 1.5)
+        var pen = new Pen(Stroke, Quiet ? 1.1 : 1.6)
         {
             LineJoin = PenLineJoin.Round,
             StartLineCap = PenLineCap.Round,
@@ -113,10 +113,29 @@ public sealed class Sparkline : FrameworkElement
         };
         pen.Freeze();
 
+        // A soft bloom under the line makes the trend read as light, not paint.
+        if (!Quiet)
+        {
+            dc.PushOpacity(0.22);
+            dc.DrawGeometry(null, new Pen(Stroke, 5)
+            {
+                LineJoin = PenLineJoin.Round,
+                StartLineCap = PenLineCap.Round,
+                EndLineCap = PenLineCap.Round
+            }, line);
+            dc.Pop();
+        }
+
         if (pen.CanFreeze) dc.DrawGeometry(null, pen, line);
 
         var last = points[count - 1];
-        dc.DrawEllipse(Stroke, null, last, 2.1, 2.1);
+        if (!Quiet)
+        {
+            dc.PushOpacity(0.35);
+            dc.DrawEllipse(Stroke, null, last, 4.6, 4.6);
+            dc.Pop();
+        }
+        dc.DrawEllipse(Stroke, null, last, 2.2, 2.2);
     }
 
     private static Geometry Curve(Point[] points, int count)

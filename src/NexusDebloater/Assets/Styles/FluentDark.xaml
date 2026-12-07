@@ -3,174 +3,186 @@
                     xmlns:ctl="clr-namespace:NexusDebloater.Controls">
 
     <!-- ============================================================================
-         AURORA  ·  Nexus 1.0 visual language
-         Deep plum ink, coral heat, champagne gold, cool counterpoints.
-         Every surface is tinted glass: a soft gradient, a one-pixel light rim and
-         one accent hue per element. No grey boxes, no hard corners.
+         NEXUS  ·  EMBER 1.0 visual language
+         Carbon-black ink, ember heat, warm champagne light.
+         Surfaces are tinted glass with a lit top rim. Accent is used like a
+         signal: one hot colour, used sparingly, with bloom around it.
          ============================================================================ -->
 
     <!-- ============================== ink & type colour ============================== -->
 
-    <SolidColorBrush x:Key="App.Background"     Color="#FF0A0810"/>
-    <SolidColorBrush x:Key="Backdrop.Base"      Color="#FF0A0810"/>
-    <SolidColorBrush x:Key="Surface.Border"     Color="#FF352C4A"/>
-    <SolidColorBrush x:Key="Surface.Hover"      Color="#FF241C36"/>
-    <SolidColorBrush x:Key="Track.Background"   Color="#FF231B31"/>
-    <SolidColorBrush x:Key="Text.Primary"       Color="#FFFCF7F2"/>
-    <SolidColorBrush x:Key="Text.Secondary"     Color="#FFD0C6DB"/>
-    <SolidColorBrush x:Key="Text.Muted"         Color="#FFA79DB6"/>
+    <SolidColorBrush x:Key="App.Background"     Color="#FF07070A"/>
+    <SolidColorBrush x:Key="Backdrop.Base"      Color="#FF09090D"/>
+    <SolidColorBrush x:Key="Surface.Border"     Color="#FF26262F"/>
+    <SolidColorBrush x:Key="Surface.Hover"      Color="#FF1D1D25"/>
+    <SolidColorBrush x:Key="Track.Background"   Color="#FF22222B"/>
+    <SolidColorBrush x:Key="Text.Primary"       Color="#FFF9F8F5"/>
+    <SolidColorBrush x:Key="Text.Secondary"     Color="#FFBDBBC7"/>
+    <SolidColorBrush x:Key="Text.Muted"         Color="#FF86838F"/>
+    <SolidColorBrush x:Key="Text.Faint"         Color="#FF7C7986"/>
 
-    <SolidColorBrush x:Key="Accent.Brush"       Color="#FFFF6B54"/>
-    <SolidColorBrush x:Key="Accent.Soft"        Color="#FFFFB39F"/>
-    <SolidColorBrush x:Key="Gpu.Brush"          Color="#FF6CC2FF"/>
-    <SolidColorBrush x:Key="Blue.Brush"         Color="#FF6CC2FF"/>
-    <SolidColorBrush x:Key="Green.Brush"        Color="#FF4CE3B4"/>
-    <SolidColorBrush x:Key="Violet.Brush"       Color="#FFC0A2FF"/>
-    <SolidColorBrush x:Key="Gold.Brush"         Color="#FFF6CC86"/>
+    <SolidColorBrush x:Key="Accent.Brush"       Color="#FFFF4334"/>
+    <SolidColorBrush x:Key="Accent.Soft"        Color="#FFFFA394"/>
+    <SolidColorBrush x:Key="Gpu.Brush"          Color="#FF74B8FF"/>
+    <SolidColorBrush x:Key="Blue.Brush"         Color="#FF74B8FF"/>
+    <SolidColorBrush x:Key="Green.Brush"        Color="#FF4FE0B2"/>
+    <SolidColorBrush x:Key="Violet.Brush"       Color="#FFC2A6FF"/>
+    <SolidColorBrush x:Key="Gold.Brush"         Color="#FFFFC978"/>
 
     <!-- ============================== accent gradients ============================== -->
 
     <LinearGradientBrush x:Key="Accent.Gradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFFC3AF" Offset="0"/>
-        <GradientStop Color="#FFFF6B54" Offset="0.52"/>
-        <GradientStop Color="#FFC1352D" Offset="1"/>
+        <GradientStop Color="#FFFFB49E" Offset="0"/>
+        <GradientStop Color="#FFFF4334" Offset="0.52"/>
+        <GradientStop Color="#FFC11B10" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Gold.Gradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFFF4D8" Offset="0"/>
-        <GradientStop Color="#FFF6CC86" Offset="0.5"/>
-        <GradientStop Color="#FFC79A4E" Offset="1"/>
+        <GradientStop Color="#FFFFF1D2" Offset="0"/>
+        <GradientStop Color="#FFFFC978" Offset="0.5"/>
+        <GradientStop Color="#FFC99747" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Gold.Tile" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF44331A" Offset="0"/>
-        <GradientStop Color="#FF241B10" Offset="1"/>
+        <GradientStop Color="#FF3A2C16" Offset="0"/>
+        <GradientStop Color="#FF1E170E" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- ThemeService replaces every key below at runtime. Views consume them
          with DynamicResource so a palette change repaints immediately. -->
-    <SolidColorBrush x:Key="Accent.Deep"       Color="#FFC1352D"/>
-    <SolidColorBrush x:Key="Accent.Border"     Color="#FF7E4038"/>
-    <SolidColorBrush x:Key="Accent.BorderSoft" Color="#FF4A3348"/>
-    <Color x:Key="Accent.Color">#FFFF6B54</Color>
-    <Color x:Key="Accent.SoftColor">#FFFFB39F</Color>
-    <SolidColorBrush x:Key="Accent.OnColor"    Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="Gold.OnColor"      Color="#FF2A1F0C"/>
+    <SolidColorBrush x:Key="Accent.Deep"        Color="#FFC11B10"/>
+    <SolidColorBrush x:Key="Accent.Border"      Color="#FF7A3931"/>
+    <SolidColorBrush x:Key="Accent.BorderSoft"  Color="#FF463036"/>
+    <Color x:Key="Accent.Color">#FFFF4334</Color>
+    <Color x:Key="Accent.SoftColor">#FFFFA394</Color>
+    <SolidColorBrush x:Key="Accent.OnColor"     Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Gold.OnColor"       Color="#FF2A1F0C"/>
 
     <LinearGradientBrush x:Key="Titlebar.Gradient" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#FF1D1529" Offset="0"/>
-        <GradientStop Color="#FF141020" Offset="0.66"/>
-        <GradientStop Color="#FF0E0B17" Offset="1"/>
+        <GradientStop Color="#FF181820" Offset="0"/>
+        <GradientStop Color="#FF101016" Offset="0.66"/>
+        <GradientStop Color="#FF0B0B10" Offset="1"/>
     </LinearGradientBrush>
 
-    <SolidColorBrush x:Key="Metric.TileCpu"     Color="#26FF8B76"/>
-    <SolidColorBrush x:Key="Metric.RimCpu"      Color="#40FFB39F"/>
-    <SolidColorBrush x:Key="Metric.TileGpu"     Color="#266CC2FF"/>
-    <SolidColorBrush x:Key="Metric.RimGpu"      Color="#406CC2FF"/>
-    <SolidColorBrush x:Key="Metric.TileMem"     Color="#26C0A2FF"/>
-    <SolidColorBrush x:Key="Metric.RimMem"      Color="#40C0A2FF"/>
-    <SolidColorBrush x:Key="Metric.TileDisk"    Color="#264CE3B4"/>
-    <SolidColorBrush x:Key="Metric.RimDisk"     Color="#404CE3B4"/>
-    <SolidColorBrush x:Key="Focus.Brush"        Color="#FFFFC0AE"/>
+    <SolidColorBrush x:Key="Metric.TileCpu"     Color="#26FF6A55"/>
+    <SolidColorBrush x:Key="Metric.RimCpu"      Color="#4DFFB49E"/>
+    <SolidColorBrush x:Key="Metric.TileGpu"     Color="#2674B8FF"/>
+    <SolidColorBrush x:Key="Metric.RimGpu"      Color="#4074B8FF"/>
+    <SolidColorBrush x:Key="Metric.TileMem"     Color="#26C2A6FF"/>
+    <SolidColorBrush x:Key="Metric.RimMem"      Color="#40C2A6FF"/>
+    <SolidColorBrush x:Key="Metric.TileDisk"    Color="#264FE0B2"/>
+    <SolidColorBrush x:Key="Metric.RimDisk"     Color="#404FE0B2"/>
+    <SolidColorBrush x:Key="Focus.Brush"        Color="#FFFFB49E"/>
 
     <!-- ============================== page identities ============================== -->
     <!-- Saturated and distinctly different: every destination owns a hue. -->
 
-    <SolidColorBrush x:Key="Page.Home"          Color="#FFFF6B54"/>
-    <SolidColorBrush x:Key="Page.Review"        Color="#FFF6C86E"/>
-    <SolidColorBrush x:Key="Page.Resources"     Color="#FF6CC2FF"/>
-    <SolidColorBrush x:Key="Page.Debloat"       Color="#FFFF85A8"/>
-    <SolidColorBrush x:Key="Page.Startup"       Color="#FF4CE3B4"/>
-    <SolidColorBrush x:Key="Page.Settings"      Color="#FFC0A2FF"/>
+    <SolidColorBrush x:Key="Page.Home"          Color="#FFFF4334"/>
+    <SolidColorBrush x:Key="Page.Review"        Color="#FFFFC978"/>
+    <SolidColorBrush x:Key="Page.Resources"     Color="#FF74B8FF"/>
+    <SolidColorBrush x:Key="Page.Debloat"       Color="#FFFF7FA8"/>
+    <SolidColorBrush x:Key="Page.Startup"       Color="#FF4FE0B2"/>
+    <SolidColorBrush x:Key="Page.Settings"      Color="#FFC2A6FF"/>
 
     <!-- ============================== glass & cards ============================== -->
 
-    <LinearGradientBrush x:Key="Card.Gradient" StartPoint="0,0" EndPoint="0.55,1">
-        <GradientStop Color="#FF241C33" Offset="0"/>
-        <GradientStop Color="#FF1B1426" Offset="0.44"/>
-        <GradientStop Color="#FF140F1E" Offset="1"/>
+    <LinearGradientBrush x:Key="Card.Gradient" StartPoint="0,0" EndPoint="0.42,1">
+        <GradientStop Color="#FF191920" Offset="0"/>
+        <GradientStop Color="#FF131319" Offset="0.44"/>
+        <GradientStop Color="#FF0E0E13" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Card.Rim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#30FFFFFF" Offset="0"/>
+        <GradientStop Color="#14FFFFFF" Offset="0.28"/>
+        <GradientStop Color="#08FFFFFF" Offset="0.72"/>
+        <GradientStop Color="#12FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Card.RimHot" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#66FFB49E" Offset="0"/>
+        <GradientStop Color="#33FF4334" Offset="0.48"/>
+        <GradientStop Color="#1AFF4334" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Hero.Gradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF451826" Offset="0"/>
-        <GradientStop Color="#FF2C1526" Offset="0.36"/>
-        <GradientStop Color="#FF1B1020" Offset="0.7"/>
-        <GradientStop Color="#FF110C18" Offset="1"/>
+        <GradientStop Color="#FF351217" Offset="0"/>
+        <GradientStop Color="#FF210F16" Offset="0.36"/>
+        <GradientStop Color="#FF150D14" Offset="0.7"/>
+        <GradientStop Color="#FF0D0A0F" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Hero.Scrim" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#B80C0812" Offset="0"/>
-        <GradientStop Color="#7A0E0A16" Offset="0.44"/>
-        <GradientStop Color="#3D0C0814" Offset="0.76"/>
-        <GradientStop Color="#5C0C0812" Offset="1"/>
+        <GradientStop Color="#B8080609" Offset="0"/>
+        <GradientStop Color="#7A0A070B" Offset="0.44"/>
+        <GradientStop Color="#33080609" Offset="0.76"/>
+        <GradientStop Color="#59080609" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Sidebar.Gradient" StartPoint="0,0" EndPoint="0.35,1">
-        <GradientStop Color="#FF191222" Offset="0"/>
-        <GradientStop Color="#FF100C1A" Offset="0.46"/>
-        <GradientStop Color="#FF0A0812" Offset="1"/>
+        <GradientStop Color="#FF15151C" Offset="0"/>
+        <GradientStop Color="#FF0E0E14" Offset="0.46"/>
+        <GradientStop Color="#FF08080C" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Glass.Fill" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#F22A2140" Offset="0"/>
-        <GradientStop Color="#EE1D1730" Offset="1"/>
+        <GradientStop Color="#F21B1B23" Offset="0"/>
+        <GradientStop Color="#EE111117" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Glass.FillHover" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#FA352A4C" Offset="0"/>
-        <GradientStop Color="#F4241C3A" Offset="1"/>
+        <GradientStop Color="#FA26262F" Offset="0"/>
+        <GradientStop Color="#F41A1A21" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Glass.Stroke"       Color="#4DFFFFFF"/>
+    <SolidColorBrush x:Key="Glass.Stroke"      Color="#40FFFFFF"/>
     <LinearGradientBrush x:Key="Glass.Sheen" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#2EFFFFFF" Offset="0"/>
         <GradientStop Color="#0AFFFFFF" Offset="0.52"/>
         <GradientStop Color="#00FFFFFF" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Glass.Panel"        Color="#F51C1628"/>
+    <SolidColorBrush x:Key="Glass.Panel"        Color="#F514141A"/>
 
     <LinearGradientBrush x:Key="Accent.Button" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFF9C86" Offset="0"/>
-        <GradientStop Color="#FFFF6B54" Offset="0.52"/>
-        <GradientStop Color="#FFFF7E66" Offset="1"/>
+        <GradientStop Color="#FFFF7C63" Offset="0"/>
+        <GradientStop Color="#FFFF4334" Offset="0.5"/>
+        <GradientStop Color="#FFE12A1E" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Avatar.Gradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFF7E66" Offset="0"/>
+        <GradientStop Color="#FFFF6A52" Offset="0"/>
         <GradientStop Color="#FF8A5BC8" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Tile.Accent" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF4A2028" Offset="0"/>
-        <GradientStop Color="#FF2A1620" Offset="1"/>
+        <GradientStop Color="#FF431B1E" Offset="0"/>
+        <GradientStop Color="#FF241316" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Tile.Accent.Border" Color="#FF6D3A38"/>
+    <SolidColorBrush x:Key="Tile.Accent.Border" Color="#FF6A3230"/>
     <LinearGradientBrush x:Key="Tile.Gold" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF40331D" Offset="0"/>
-        <GradientStop Color="#FF241C11" Offset="1"/>
+        <GradientStop Color="#FF3B2D16" Offset="0"/>
+        <GradientStop Color="#FF21190F" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Tile.Gold.Border"   Color="#FF6B5430"/>
+    <SolidColorBrush x:Key="Tile.Gold.Border"   Color="#FF6A5330"/>
 
     <RadialGradientBrush x:Key="Accent.Glow" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#66FF6B54" Offset="0"/>
-        <GradientStop Color="#1FFFFF6B54" Offset="0.55"/>
-        <GradientStop Color="#00FF6B54" Offset="1"/>
+        <GradientStop Color="#66FF4334" Offset="0"/>
+        <GradientStop Color="#1FFFFF4334" Offset="0.55"/>
+        <GradientStop Color="#00FF4334" Offset="1"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Gold.Halo" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#4DF6CC86" Offset="0"/>
-        <GradientStop Color="#18F6CC86" Offset="0.55"/>
-        <GradientStop Color="#00F6CC86" Offset="1"/>
+        <GradientStop Color="#4DFFC978" Offset="0"/>
+        <GradientStop Color="#18FFC978" Offset="0.55"/>
+        <GradientStop Color="#00FFC978" Offset="1"/>
     </RadialGradientBrush>
 
     <LinearGradientBrush x:Key="Spectrum.Line" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#00FF6B54" Offset="0"/>
-        <GradientStop Color="#B3FF6B54" Offset="0.22"/>
-        <GradientStop Color="#8CF6CC86" Offset="0.44"/>
-        <GradientStop Color="#66FF85A8" Offset="0.62"/>
-        <GradientStop Color="#4D6CC2FF" Offset="0.8"/>
-        <GradientStop Color="#00C0A2FF" Offset="1"/>
+        <GradientStop Color="#00FF4334" Offset="0"/>
+        <GradientStop Color="#B3FF4334" Offset="0.22"/>
+        <GradientStop Color="#8CFFC978" Offset="0.44"/>
+        <GradientStop Color="#66FF7FA8" Offset="0.62"/>
+        <GradientStop Color="#4D74B8FF" Offset="0.8"/>
+        <GradientStop Color="#00C2A6FF" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Greeting.Gradient" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FFFFFFFF" Offset="0"/>
-        <GradientStop Color="#FFFFF3EC" Offset="0.46"/>
-        <GradientStop Color="#FFFFC7B4" Offset="1"/>
+        <GradientStop Color="#FFFFF6F1" Offset="0.46"/>
+        <GradientStop Color="#FFFFC3B0" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Display.Gradient" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFFFFFFF" Offset="0"/>
-        <GradientStop Color="#FFFFE9DF" Offset="0.5"/>
-        <GradientStop Color="#FFFFB9A3" Offset="1"/>
+        <GradientStop Color="#FFFFEDE6" Offset="0.5"/>
+        <GradientStop Color="#FFFFB7A1" Offset="1"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Button.Sheen" StartPoint="0,0" EndPoint="0,1">
@@ -180,37 +192,96 @@
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Accent.ChartFill" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#8CFF6B54" Offset="0"/>
-        <GradientStop Color="#26FF6B54" Offset="0.7"/>
-        <GradientStop Color="#00FF6B54" Offset="1"/>
+        <GradientStop Color="#8CFF4334" Offset="0"/>
+        <GradientStop Color="#26FF4334" Offset="0.7"/>
+        <GradientStop Color="#00FF4334" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Gpu.ChartFill" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#7A6CC2FF" Offset="0"/>
-        <GradientStop Color="#1A6CC2FF" Offset="0.7"/>
-        <GradientStop Color="#006CC2FF" Offset="1"/>
+        <GradientStop Color="#7A74B8FF" Offset="0"/>
+        <GradientStop Color="#1A74B8FF" Offset="0.7"/>
+        <GradientStop Color="#0074B8FF" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- Page atmosphere blooms: the colour that makes the shell feel alive. -->
     <RadialGradientBrush x:Key="Aurora.Coral" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#59FF6B54" Offset="0"/>
-        <GradientStop Color="#1FFFFF6B54" Offset="0.5"/>
-        <GradientStop Color="#00FF6B54" Offset="1"/>
+        <GradientStop Color="#59FF4334" Offset="0"/>
+        <GradientStop Color="#1FFFFF4334" Offset="0.5"/>
+        <GradientStop Color="#00FF4334" Offset="1"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Aurora.Violet" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#4DC0A2FF" Offset="0"/>
-        <GradientStop Color="#14C0A2FF" Offset="0.55"/>
-        <GradientStop Color="#00C0A2FF" Offset="1"/>
+        <GradientStop Color="#40C2A6FF" Offset="0"/>
+        <GradientStop Color="#12C2A6FF" Offset="0.55"/>
+        <GradientStop Color="#00C2A6FF" Offset="1"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Aurora.Sky" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#3D6CC2FF" Offset="0"/>
-        <GradientStop Color="#0F6CC2FF" Offset="0.55"/>
-        <GradientStop Color="#006CC2FF" Offset="1"/>
+        <GradientStop Color="#3D74B8FF" Offset="0"/>
+        <GradientStop Color="#0F74B8FF" Offset="0.55"/>
+        <GradientStop Color="#0074B8FF" Offset="1"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Aurora.Mint" GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-        <GradientStop Color="#334CE3B4" Offset="0"/>
-        <GradientStop Color="#0D4CE3B4" Offset="0.55"/>
-        <GradientStop Color="#004CE3B4" Offset="1"/>
+        <GradientStop Color="#334FE0B2" Offset="0"/>
+        <GradientStop Color="#0D4FE0B2" Offset="0.55"/>
+        <GradientStop Color="#004FE0B2" Offset="1"/>
     </RadialGradientBrush>
+
+    <!-- Layout ornament shared by every page: a faint dot lattice and a
+         bottom-edge bloom that grounds floating cards. -->
+    <DrawingBrush x:Key="Dot.Lattice" TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute"
+                  Stretch="None" Opacity="0.5">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="#FFFFFFFF">
+                <GeometryDrawing.Geometry>
+                    <EllipseGeometry Center="1.5,1.5" RadiusX="1" RadiusY="1"/>
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!-- =============================== icons =============================== -->
+    <!-- One 24-unit grid, 1.7px stroke, round caps: drawn for this app. -->
+
+    <PathGeometry x:Key="Ico.Home"
+                  Figures="M3.4,10.4 L12,3.3 L20.6,10.4 M5.9,9.2 L5.9,20.7 L18.1,20.7 L18.1,9.2 M9.6,20.7 L9.6,14.6 L14.4,14.6 L14.4,20.7"/>
+    <PathGeometry x:Key="Ico.Review"
+                  Figures="M3.5,17.8 A8.5,8.5 0 0 1 20.5,17.8 M12,14.6 L16.2,10.2 M10.9,16.6 A1.1,1.1 0 0 1 13.1,16.6 A1.1,1.1 0 0 1 10.9,16.6"/>
+    <PathGeometry x:Key="Ico.Resources"
+                  Figures="M12,3.1 L20.7,7.9 L12,12.7 L3.3,7.9 Z M3.3,12.2 L12,17 L20.7,12.2 M3.3,16.4 L12,21.2 L20.7,16.4"/>
+    <PathGeometry x:Key="Ico.Debloat"
+                  Figures="M3.3,4.3 L20.7,4.3 L14.2,11.9 L14.2,19.4 L9.8,21.3 L9.8,11.9 Z M6.7,7.4 L17.3,7.4"/>
+    <PathGeometry x:Key="Ico.Startup"
+                  Figures="M12,2.8 C15.6,4.9 17,8.6 16.1,12.7 L12,16.8 L7.9,12.7 C7,8.6 8.4,4.9 12,2.8 Z M10.5,8.4 A1.5,1.5 0 0 1 13.5,8.4 A1.5,1.5 0 0 1 10.5,8.4 M8.2,14.9 L5.2,17.9 M15.8,14.9 L18.8,17.9 M12,16.8 L12,21.2"/>
+    <PathGeometry x:Key="Ico.Settings"
+                  Figures="M4,7.2 L20,7.2 M4,16.8 L20,16.8 M3.9,7.2 A2.1,2.1 0 0 1 8.1,7.2 A2.1,2.1 0 0 1 3.9,7.2 M15.9,16.8 A2.1,2.1 0 0 1 20.1,16.8 A2.1,2.1 0 0 1 15.9,16.8"/>
+    <PathGeometry x:Key="Ico.Bolt"
+                  Figures="M13.2,2.6 L4.6,13.5 L11,13.5 L10.8,21.4 L19.4,10.5 L13,10.5 Z"/>
+    <PathGeometry x:Key="Ico.Shield"
+                  Figures="M12,2.6 L19.6,5.7 L19.6,11.4 C19.6,16.1 16.4,19.6 12,21.4 C7.6,19.6 4.4,16.1 4.4,11.4 L4.4,5.7 Z M8.6,11.9 L11.1,14.4 L15.6,9.9"/>
+    <PathGeometry x:Key="Ico.Spark"
+                  Figures="M12,2.5 L13.7,9.4 L20.5,11.2 L13.7,13 L12,20 L10.3,13 L3.5,11.2 L10.3,9.4 Z M18.6,3.4 L19.2,5.6 L21.4,6.2 L19.2,6.8 L18.6,9 L18,6.8 L15.8,6.2 L18,5.6 Z"/>
+    <PathGeometry x:Key="Ico.Arrow"
+                  Figures="M4.6,12 L19,12 M13.4,6.4 L19,12 L13.4,17.6"/>
+    <PathGeometry x:Key="Ico.Check"
+                  Figures="M4.6,12.6 L9.5,17.5 L19.4,6.6"/>
+    <PathGeometry x:Key="Ico.Disk"
+                  Figures="M3.2,5.2 H20.8 V18.8 H3.2 Z M3.2,13 H20.8 M7,15.9 H10.6 M15.4,15.9 H17.4"/>
+    <PathGeometry x:Key="Ico.Cpu"
+                  Figures="M7.4,7.4 H16.6 V16.6 H7.4 Z M9.9,9.9 H14.1 V14.1 H9.9 Z M9.4,3.6 V6.4 M14.6,3.6 V6.4 M9.4,17.6 V20.4 M14.6,17.6 V20.4 M3.6,9.4 H6.4 M3.6,14.6 H6.4 M17.6,9.4 H20.4 M17.6,14.6 H20.4"/>
+    <PathGeometry x:Key="Ico.Gpu"
+                  Figures="M3.4,5.2 H20.6 V16.2 H3.4 Z M12,16.2 V19.4 M8.2,19.4 H15.8 M8,8.6 L10.6,11.2 L8,13.8 M12.4,13.8 H16.2"/>
+    <PathGeometry x:Key="Ico.Ram"
+                  Figures="M3.2,7.2 H20.8 V15.4 H3.2 Z M6.6,15.4 V18.2 M10.4,15.4 V18.2 M14.2,15.4 V18.2 M18,15.4 V18.2 M6.6,9.8 V12.8 M9.8,9.8 V12.8 M13,9.8 V12.8 M16.2,9.8 V12.8"/>
+    <PathGeometry x:Key="Ico.Download"
+                  Figures="M12,3.4 V14.6 M7.6,10.2 L12,14.6 L16.4,10.2 M4.6,20.2 H19.4"/>
+    <PathGeometry x:Key="Ico.Apps"
+                  Figures="M4.2,4.2 H10 V10 H4.2 Z M14,4.2 H19.8 V10 H14 Z M4.2,14 H10 V19.8 H4.2 Z M14,14 H19.8 V19.8 H14 Z"/>
+    <PathGeometry x:Key="Ico.Machine"
+                  Figures="M3.4,5.4 H20.6 V15.6 H3.4 Z M9,19.6 H15 M12,15.6 V19.6"/>
+    <PathGeometry x:Key="Ico.Info"
+                  Figures="M3.4,12 A8.6,8.6 0 0 1 20.6,12 A8.6,8.6 0 0 1 3.4,12 M12,10.8 V16.4 M12,7.2 V7.3"/>
+    <PathGeometry x:Key="Ico.Gauge"
+                  Figures="M3.5,17.8 A8.5,8.5 0 0 1 20.5,17.8 M12,14.6 L16.2,10.2 M10.9,16.6 A1.1,1.1 0 0 1 13.1,16.6 A1.1,1.1 0 0 1 10.9,16.6"/>
+    <PathGeometry x:Key="Ico.Search"
+                  Figures="M3.6,10.8 A7.2,7.2 0 0 1 18,10.8 A7.2,7.2 0 0 1 3.6,10.8 M16.2,16.2 L21,21"/>
 
     <!-- =============================== type =============================== -->
 
@@ -219,29 +290,36 @@
         <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
     </Style>
 
-    <!-- One type scale: 10 / 11 / 12 / 13 / 15 / 21 / 28 / 32. No micro text below 10px. -->
-    <Style x:Key="H0" TargetType="TextBlock">
+    <!-- One type scale: 10.5 / 11.5 / 12.5 / 13 / 16 / 22 / 30. -->
+    <Style x:Key="Display" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontSize" Value="40"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
     </Style>
+    <Style x:Key="H0" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+    </Style>
     <Style x:Key="H1" TargetType="TextBlock" BasedOn="{StaticResource H0}">
-        <Setter Property="FontSize" Value="21"/>
+        <Setter Property="FontSize" Value="22"/>
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontSize" Value="16"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
     </Style>
     <Style x:Key="Body" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Caption" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Eyebrow" TargetType="TextBlock">
@@ -251,94 +329,102 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Micro" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Metric" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontSize" Value="30"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
     </Style>
     <Style x:Key="ValueLg" TargetType="TextBlock" BasedOn="{StaticResource Metric}">
-        <Setter Property="FontSize" Value="32"/>
+        <Setter Property="FontSize" Value="34"/>
     </Style>
     <Style x:Key="ScoreValue" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-        <Setter Property="FontSize" Value="32"/>
+        <Setter Property="FontSize" Value="38"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
     </Style>
     <Style x:Key="Glyph" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+    </Style>
+    <Style x:Key="Mono" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
 
     <!-- =============================== cards =============================== -->
 
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card.Gradient}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Card.Rim}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="Padding" Value="16"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="18"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
     </Style>
-    <Style x:Key="SectionCard" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Card.Gradient}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="Padding" Value="16"/>
-        <Setter Property="Margin" Value="0,0,0,12"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+    <Style x:Key="CardBorder.Tight" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="14"/>
+    </Style>
+    <Style x:Key="SectionCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="18"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
     </Style>
 
     <Style x:Key="SectionHead" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
     <Style x:Key="SectionNote" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="LineHeight" Value="16"/>
+        <Setter Property="LineHeight" Value="17"/>
     </Style>
 
     <Style x:Key="Hairline" TargetType="Border">
         <Setter Property="Height" Value="1"/>
-        <Setter Property="Background" Value="#1FFFFFFF"/>
-        <Setter Property="Margin" Value="0,12,0,12"/>
+        <Setter Property="Background" Value="#14FFFFFF"/>
+        <Setter Property="Margin" Value="0,14,0,14"/>
     </Style>
 
     <Style x:Key="IconChip" TargetType="Border">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="28"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="CornerRadius" Value="9"/>
         <Setter Property="Background" Value="#12FFFFFF"/>
         <Setter Property="BorderBrush" Value="#22FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
     <Style x:Key="DataRow" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="12,9"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#0AFFFFFF"/>
+                <Setter Property="Background" Value="#0CFFFFFF"/>
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style x:Key="Tile" TargetType="Border">
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="Background" Value="#0CFFFFFF"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Background" Value="#0AFFFFFF"/>
         <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="14"/>
@@ -351,16 +437,16 @@
     </Style>
 
     <Style x:Key="TileValue" TargetType="TextBlock" BasedOn="{StaticResource Metric}">
-        <Setter Property="FontSize" Value="21"/>
-        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="Margin" Value="0,7,0,0"/>
     </Style>
 
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="CornerRadius" Value="999"/>
-        <Setter Property="Background" Value="#10FFFFFF"/>
+        <Setter Property="Background" Value="#12FFFFFF"/>
         <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="7,2,8,2"/>
+        <Setter Property="Padding" Value="8,2,9,3"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
@@ -370,27 +456,35 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
     </Style>
 
+    <Style x:Key="Kbd" TargetType="Border">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Background" Value="#14FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#24FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
 
     <!-- A lighter film for floating surfaces: command palette, dialogs, chips. -->
     <Style x:Key="GlassPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Glass.Fill}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Glass.Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
     <Style x:Key="IconTile" TargetType="Border">
-        <Setter Property="Width" Value="34"/>
-        <Setter Property="Height" Value="34"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="#FF3B3252"/>
+        <Setter Property="BorderBrush" Value="#FF34343E"/>
         <Setter Property="Background">
             <Setter.Value>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FF2C2440" Offset="0"/>
-                    <GradientStop Color="#FF1A1528" Offset="1"/>
+                    <GradientStop Color="#FF24242D" Offset="0"/>
+                    <GradientStop Color="#FF14141A" Offset="1"/>
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>
@@ -401,23 +495,23 @@
         <Setter Property="Background" Value="{DynamicResource Tile.Accent}"/>
     </Style>
     <Style x:Key="IconTile.Blue" TargetType="Border" BasedOn="{StaticResource IconTile}">
-        <Setter Property="BorderBrush" Value="#FF33597A"/>
+        <Setter Property="BorderBrush" Value="#FF2C4A66"/>
         <Setter Property="Background">
             <Setter.Value>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FF1D3852" Offset="0"/>
-                    <GradientStop Color="#FF111F2E" Offset="1"/>
+                    <GradientStop Color="#FF16283A" Offset="0"/>
+                    <GradientStop Color="#FF0D1620" Offset="1"/>
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>
     </Style>
     <Style x:Key="IconTile.Green" TargetType="Border" BasedOn="{StaticResource IconTile}">
-        <Setter Property="BorderBrush" Value="#FF2C5E4D"/>
+        <Setter Property="BorderBrush" Value="#FF235246"/>
         <Setter Property="Background">
             <Setter.Value>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FF164033" Offset="0"/>
-                    <GradientStop Color="#FF0D211C" Offset="1"/>
+                    <GradientStop Color="#FF10312A" Offset="0"/>
+                    <GradientStop Color="#FF0A1B18" Offset="1"/>
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>
@@ -427,15 +521,42 @@
         <Setter Property="Background" Value="{DynamicResource Tile.Gold}"/>
     </Style>
     <Style x:Key="IconTile.Violet" TargetType="Border" BasedOn="{StaticResource IconTile}">
-        <Setter Property="BorderBrush" Value="#FF4C3E6E"/>
+        <Setter Property="BorderBrush" Value="#FF443766"/>
         <Setter Property="Background">
             <Setter.Value>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FF2E2547" Offset="0"/>
-                    <GradientStop Color="#FF1B162D" Offset="1"/>
+                    <GradientStop Color="#FF271F3C" Offset="0"/>
+                    <GradientStop Color="#FF171226" Offset="1"/>
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Page header: icon tile, kicker, display title, trailing actions. -->
+    <Style x:Key="PageHeaderIcon" TargetType="Border">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="#2EFFFFFF"/>
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FF1E1E26" Offset="0"/>
+                    <GradientStop Color="#FF121218" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.45"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PageKicker" TargetType="TextBlock" BasedOn="{StaticResource Eyebrow}">
+        <Setter Property="FontSize" Value="9.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource Accent.Soft}"/>
     </Style>
 
     <!-- ============================== buttons ============================== -->
@@ -443,30 +564,84 @@
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Accent.OnColor}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Padding" Value="16,8"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" CornerRadius="8" BorderBrush="#33FFFFFF" BorderThickness="1"
-                            Background="{DynamicResource Accent.Brush}"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="Press"/>
+                        </Grid.RenderTransform>
+                        <Border x:Name="Root" CornerRadius="9" BorderBrush="#38FFFFFF" BorderThickness="1"
+                                Background="{DynamicResource Accent.Button}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border CornerRadius="8" Background="{DynamicResource Button.Sheen}"
+                                        IsHitTestVisible="False"/>
+                                <Border x:Name="HoverWash" CornerRadius="8" Background="#FFFFFFFF"
+                                        Opacity="0" IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Border x:Name="FocusRing" CornerRadius="11" Margin="-3"
+                                BorderBrush="{DynamicResource Focus.Brush}" BorderThickness="1.4"
+                                Opacity="0" IsHitTestVisible="False"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="#66FFFFFF"/>
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Accent.Deep}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash"
+                                                         Storyboard.TargetProperty="Opacity" To="0.10"
+                                                         Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash"
+                                                         Storyboard.TargetProperty="Opacity" To="0"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.82"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="0.975"
+                                                         Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="0.975"
+                                                         Duration="0:0:0.09"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="1"
+                                                         Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="1"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="#E6FFFFFF"/>
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.38"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -478,29 +653,81 @@
     <Style x:Key="GoldButtonStyle" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Gold.OnColor}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Padding" Value="16,8"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" CornerRadius="8" Padding="{TemplateBinding Padding}"
-                            BorderBrush="#33FFFFFF" BorderThickness="1"
-                            Background="{DynamicResource Gold.Gradient}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="Press"/>
+                        </Grid.RenderTransform>
+                        <Border x:Name="Root" CornerRadius="9" Padding="{TemplateBinding Padding}"
+                                BorderBrush="#40FFFFFF" BorderThickness="1"
+                                Background="{DynamicResource Gold.Gradient}">
+                            <Grid>
+                                <Border CornerRadius="8" Background="{DynamicResource Button.Sheen}"
+                                        IsHitTestVisible="False"/>
+                                <Border x:Name="HoverWash" CornerRadius="8" Background="#FFFFFFFF"
+                                        Opacity="0" IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="#FFFFFFFF"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="#B3FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash"
+                                                         Storyboard.TargetProperty="Opacity" To="0.14"
+                                                         Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverWash"
+                                                         Storyboard.TargetProperty="Opacity" To="0"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.85"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="0.975"
+                                                         Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="0.975"
+                                                         Duration="0:0:0.09"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="1"
+                                                         Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="1"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="#FFFFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.38"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -514,29 +741,111 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="Padding" Value="13,7"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
-                            CornerRadius="8" Background="#10FFFFFF" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="Press"/>
+                        </Grid.RenderTransform>
+                        <Border x:Name="Root" BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
+                                CornerRadius="9" Background="#0EFFFFFF" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border x:Name="Wash" CornerRadius="8" Background="#FFFFFFFF" Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#1AFFFFFF"/>
                             <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Border}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Wash"
+                                                         Storyboard.TargetProperty="Opacity" To="0.07"
+                                                         Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Wash"
+                                                         Storyboard.TargetProperty="Opacity" To="0"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#0CFFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="0.98"
+                                                         Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="0.98"
+                                                         Duration="0:0:0.09"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleX" To="1"
+                                                         Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="Press"
+                                                         Storyboard.TargetProperty="ScaleY" To="1"
+                                                         Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Soft}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.38"/>
                             <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Transparent click target used by the always-visible build identity in the title bar and sidebar. -->
+    <Style x:Key="BuildChipButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="4,3"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" CornerRadius="7" Background="Transparent"
+                            BorderBrush="Transparent" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#0CFFFFFF"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="#1AFFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Accent.Border}"/>
+                            <Setter TargetName="Root" Property="Background" Value="#0AFFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#14FFFFFF"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -547,13 +856,13 @@
     <Style x:Key="MicroButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="7,3"/>
+        <Setter Property="Padding" Value="9,4"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="B" CornerRadius="6" Background="#12FFFFFF"
+                    <Border x:Name="B" CornerRadius="7" Background="#10FFFFFF"
                             BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -565,7 +874,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource Accent.Soft}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="B" Property="Background" Value="#FF1B1428"/>
+                            <Setter TargetName="B" Property="Background" Value="#FF1A1A22"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>
@@ -584,17 +893,17 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="6">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="8">
                         <Grid>
                             <Border x:Name="ActiveFill" Background="{DynamicResource Accent.Brush}"
-                                    BorderBrush="{DynamicResource Accent.Border}"
-                                    BorderThickness="1" CornerRadius="6" Opacity="0"/>
-                            <ContentPresenter Margin="10,4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    BorderBrush="{DynamicResource Accent.Soft}"
+                                    BorderThickness="1" CornerRadius="8" Opacity="0"/>
+                            <ContentPresenter Margin="12,5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Accent.Soft}"/>
+                            <Setter Property="Foreground" Value="#FFFFFFFF"/>
                             <Setter TargetName="ActiveFill" Property="Opacity" Value="0.22"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -607,18 +916,18 @@
     </Style>
 
     <Style x:Key="ToggleSwitch" TargetType="ToggleButton">
-        <Setter Property="Width" Value="40"/>
-        <Setter Property="Height" Value="22"/>
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="24"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid Background="Transparent">
-                        <Border x:Name="Track" CornerRadius="11" Background="#FF221B30"
-                                BorderBrush="#FF3B3252" BorderThickness="1"/>
-                        <Border x:Name="Thumb" Width="16" Height="16" CornerRadius="8"
-                                Background="#FFA79CB8" HorizontalAlignment="Left" Margin="3,0,0,0">
+                        <Border x:Name="Track" CornerRadius="12" Background="#FF1E1E26"
+                                BorderBrush="#FF36363F" BorderThickness="1"/>
+                        <Border x:Name="Thumb" Width="18" Height="18" CornerRadius="9"
+                                Background="#FF8C8994" HorizontalAlignment="Left" Margin="3,0,0,0">
                             <Border.RenderTransform>
                                 <TranslateTransform/>
                             </Border.RenderTransform>
@@ -634,10 +943,10 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Thumb"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                         To="18"
-                                                         Duration="0:0:0.18">
+                                                         To="20"
+                                                         Duration="0:0:0.2">
                                             <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
+                                                <BackEase EasingMode="EaseOut" Amplitude="0.35"/>
                                             </DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
@@ -649,7 +958,7 @@
                                         <DoubleAnimation Storyboard.TargetName="Thumb"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
                                                          To="0"
-                                                         Duration="0:0:0.16">
+                                                         Duration="0:0:0.18">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut"/>
                                             </DoubleAnimation.EasingFunction>
@@ -676,12 +985,12 @@
     <Style x:Key="ChromeButton" TargetType="Button">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="30"/>
-        <Setter Property="Foreground" Value="#FFB6ACC6"/>
+        <Setter Property="Foreground" Value="#FFB6B2BE"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="6" Margin="1"
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="7" Margin="1"
                             BorderBrush="Transparent" BorderThickness="1">
                         <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Glyph}" FontSize="10"
                                    Foreground="{TemplateBinding Foreground}"
@@ -705,7 +1014,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="6" Margin="1"
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="7" Margin="1"
                             BorderBrush="Transparent" BorderThickness="1">
                         <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Glyph}" FontSize="10"
                                    Foreground="{TemplateBinding Foreground}"
@@ -713,7 +1022,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#FFE0453A"/>
+                            <Setter TargetName="Root" Property="Background" Value="#FFD93A30"/>
                             <Setter Property="Foreground" Value="#FFFFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -728,8 +1037,8 @@
     <!-- ================================ misc ================================ -->
 
     <Style x:Key="StatPill" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Background" Value="#12FFFFFF"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Background" Value="#10FFFFFF"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="9,4"/>
@@ -737,7 +1046,7 @@
     </Style>
 
     <Style x:Key="SampleChip" TargetType="Border">
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="7"/>
         <Setter Property="Padding" Value="7,3"/>
         <Setter Property="Background" Value="#14FFFFFF"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
@@ -747,10 +1056,10 @@
     </Style>
 
     <Style x:Key="EmptyNotice" TargetType="Border">
-        <Setter Property="Background" Value="#FF1A1426"/>
-        <Setter Property="BorderBrush" Value="#FF352C4A"/>
+        <Setter Property="Background" Value="#FF14141A"/>
+        <Setter Property="BorderBrush" Value="#FF2C2C36"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="14,12"/>
     </Style>
 
@@ -765,9 +1074,10 @@
                         <Grid>
                             <Border x:Name="PART_Track"/>
                             <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3"
-                                    Background="{TemplateBinding Foreground}"/>
-                            <Border Height="1" VerticalAlignment="Top" Background="#40FFFFFF" Margin="0,1,0,0"
-                                    CornerRadius="1" IsHitTestVisible="False"/>
+                                    Background="{TemplateBinding Foreground}">
+                                <Border Height="1" VerticalAlignment="Top" Background="#66FFFFFF" Margin="0,1"
+                                        CornerRadius="1"/>
+                            </Border>
                         </Grid>
                     </Border>
                 </ControlTemplate>
@@ -783,8 +1093,8 @@
         <Setter Property="Background">
             <Setter.Value>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#FF33294A" Offset="0"/>
-                    <GradientStop Color="#FF211A32" Offset="1"/>
+                    <GradientStop Color="#FF292932" Offset="0"/>
+                    <GradientStop Color="#FF191920" Offset="1"/>
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>
@@ -793,13 +1103,13 @@
     <Style TargetType="ToolTip">
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="HasDropShadow" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="{DynamicResource Glass.Panel}" BorderBrush="{DynamicResource Glass.Stroke}"
-                            BorderThickness="1" CornerRadius="8"
+                            BorderThickness="1" CornerRadius="9"
                             Padding="12,8" MaxWidth="380">
                         <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" LineHeight="17"/>
                     </Border>
@@ -810,14 +1120,14 @@
 
     <Style TargetType="ContextMenu">
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
-        <Setter Property="Background" Value="#FF1A1428"/>
+        <Setter Property="Background" Value="#FF14141A"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
                     <Border Background="{DynamicResource Glass.Panel}" BorderBrush="{DynamicResource Glass.Stroke}"
-                            BorderThickness="1" CornerRadius="10"
-                            Padding="6" MinWidth="184">
+                            BorderThickness="1" CornerRadius="12"
+                            Padding="6" MinWidth="188">
                         <StackPanel IsItemsHost="True"/>
                     </Border>
                 </ControlTemplate>
@@ -832,7 +1142,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}">
                         <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -849,7 +1159,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
-                    <Border Height="1" Background="#FF2C2440" Margin="6,5"/>
+                    <Border Height="1" Background="#FF26262F" Margin="6,5"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -863,10 +1173,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
-                    <Border x:Name="Thumb" Background="#FF4A3F63" CornerRadius="4" Margin="2,4"/>
+                    <Border x:Name="Thumb" Background="#FF3C3C48" CornerRadius="4" Margin="2,4"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Thumb" Property="Background" Value="#FF6B5F8A"/>
+                            <Setter TargetName="Thumb" Property="Background" Value="#FF565664"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
                             <Setter TargetName="Thumb" Property="Background" Value="{DynamicResource Accent.Brush}"/>
@@ -879,8 +1189,8 @@
 
     <Style TargetType="{x:Type ScrollBar}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Width" Value="9"/>
-        <Setter Property="MinWidth" Value="9"/>
+        <Setter Property="Width" Value="10"/>
+        <Setter Property="MinWidth" Value="10"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ScrollBar}">
@@ -914,7 +1224,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Orientation" Value="Horizontal">
-                            <Setter Property="Height" Value="9"/>
+                            <Setter Property="Height" Value="10"/>
                             <Setter Property="Width" Value="Auto"/>
                             <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
                             <Setter TargetName="DecreaseButton" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}"/>

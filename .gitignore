@@ -5,3 +5,10 @@ obj/
 
 # local scratch image: never publish
 icon-preview.png
+
+# screenshot runs from tools/Capture-Nexus.ps1
+screenshots/
+
+# local-only safety net: never commit the owner's backups
+NexusDebloater_backup_*.zip
+Backup-NexusDebloater.ps1

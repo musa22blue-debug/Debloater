@@ -60,6 +60,8 @@ public partial class MainWindow : Window
     private int _scoreShown;
     private DispatcherTimer? _scoreTimer;
     private string _grade = "-";
+    private string _page = "Home";
+    private double _washShown;
     private bool _startMaximized;
     private bool _pauseWhenInactive;
     private bool _reduceMotion;
@@ -72,7 +74,7 @@ public partial class MainWindow : Window
     private bool _ambientMotion = true;
     private double _nebulaShown = 0.42;
     private double _emberShown;
-    private const double AmbientOpacity = 0.30;
+    private const double AmbientOpacity = 0.18;
     private double _lastChartMs;
     private int _chartDraws;
     private bool _checkingUpdate;
@@ -87,7 +89,8 @@ public partial class MainWindow : Window
 
         CacheNavRows();
         ApplyPreferences();
-        AppVersionText.Text = AppInfo.Display;
+        Title = "Nexus Tweaking Utility · " + AppInfo.FullDisplay;
+        ApplyBuildIdentity();
 
         for (var i = 0; i < HistoryLength; i++)
         {
@@ -281,8 +284,7 @@ public partial class MainWindow : Window
 
     // --------------------------------------------------------------- geometry --
 
-    private static string GeometryFile => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater", "window.txt");
+    private static string GeometryFile => Path.Combine(AppInfo.DataFolder, "window.txt");
 
     private void RestoreGeometry()
     {
@@ -361,11 +363,11 @@ public partial class MainWindow : Window
 
     private void AnnounceUpdate()
     {
-        var version = AppInfo.VersionText;
-        if (AppState.Read("seenVersion") == version) return;
+        var token = AppInfo.BuildToken;
+        if (AppState.Read("seenVersion") == token) return;
 
-        AppState.Write("seenVersion", version);
-        ShowToast($"v{version} is ready - open What's New for the release log");
+        AppState.Write("seenVersion", token);
+        ShowToast($"Running {AppInfo.ShortDisplay} - built {AppInfo.BuildClock}");
     }
 
     // ---------------------------------------------------------------- hardware --
@@ -672,6 +674,9 @@ public partial class MainWindow : Window
     private static readonly Brush ErrorAccent = Frozen(Color.FromRgb(0xF0, 0x7A, 0x6A));
     private static readonly Brush ErrorBorder = Frozen(Color.FromRgb(0x5A, 0x2E, 0x27));
     private static readonly Brush ToastBorder = Frozen(Color.FromRgb(0x3A, 0x34, 0x3C));
+    private static readonly Brush BuildCleanDot = Frozen(Color.FromRgb(0x6F, 0xD6, 0xA0));
+    private static readonly Brush BuildDirtyDot = Frozen(Color.FromRgb(0xFF, 0xC9, 0x78));
+    private static readonly Brush BuildLocalDot = Frozen(Color.FromRgb(0x8F, 0xBC, 0xFF));
 
     private void AnimateScore(int target)
     {
@@ -1018,9 +1023,10 @@ public partial class MainWindow : Window
 
         if (last is Point newest)
         {
-            var x = Math.Clamp(newest.X, 4, Math.Max(4, w - 4));
-            var y = Math.Clamp(newest.Y, 4, Math.Max(4, h - 4));
-            ChartDot.Margin = new Thickness(x - 3.5, y - 3.5, 0, 0);
+            var dotRadius = ChartDot.Width / 2;
+            var x = Math.Clamp(newest.X, dotRadius, Math.Max(dotRadius, w - dotRadius));
+            var y = Math.Clamp(newest.Y, dotRadius, Math.Max(dotRadius, h - dotRadius));
+            ChartDot.Margin = new Thickness(x - dotRadius, y - dotRadius, 0, 0);
             ChartDot.Visibility = Visibility.Visible;
         }
         else
@@ -1265,6 +1271,10 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BuildInfo_Click(object sender, RoutedEventArgs e) => ShowBuildInfo();
+
+    private void ShowBuildInfo() => BuildInfoDialog.Show(this);
+
     private void WhatsNew_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1288,6 +1298,8 @@ public partial class MainWindow : Window
         }
 
         PlayPageBeam();
+        _page = title;
+        ApplyPageWash(title);
 
         var isHome = title == "Home";
         var isReview = title == "Review";
@@ -1408,7 +1420,7 @@ public partial class MainWindow : Window
         if (_update is null)
         {
             _settingsPage.SetUpdateStatus(
-                $"You are running v{UpdateService.CurrentText}. Not checked yet.", false, false);
+                $"You are running {AppInfo.FullDisplay}. Not checked yet.", false, false);
         }
         else
         {
@@ -1438,14 +1450,13 @@ public partial class MainWindow : Window
     private void ConfigureSettingsPage()
     {
         if (_settingsPage is null) return;
-        var version = AppInfo.VersionText;
         var chartReadout = FrameBudget();
         _settingsPage.Configure(
             _pauseWhenInactive,
             _reduceMotion,
             _rememberPage,
             _showGpu,
-            $"v{version} · built {BuildTimestamp()} · Windows {Environment.OSVersion.Version}",
+            $"{AppInfo.FullDisplay} · built {AppInfo.BuildTimeText} · Windows {Environment.OSVersion.Version}",
             $"{Environment.MachineName} · {Environment.UserName}",
             IsElevated() ? "Administrator / elevated" : "Standard user / not elevated",
             DataFolder,
@@ -1461,22 +1472,29 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Write time of the running executable. It is the fastest way for the user to
-    /// tell a fresh build from a stale one that Windows launched instead.
+    /// Every visible build identity comes from here, so the title bar, sidebar
+    /// and tooltips cannot disagree.
     /// </summary>
-    private static string BuildTimestamp()
+    private void ApplyBuildIdentity()
     {
-        try
-        {
-            var path = Environment.ProcessPath;
-            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
-                return File.GetLastWriteTime(path).ToString("dd MMM yyyy HH:mm");
-        }
-        catch
-        {
-        }
+        AppVersionText.Text = AppInfo.Display;
+        AppUpdateText.Text = AppInfo.StampValue;
+        AppBuildClockText.Text = AppInfo.BuildClock;
+        SidebarBuildText.Text = AppInfo.ShortDisplay;
+        SidebarBuildClock.Text = "built " + AppInfo.BuildClock;
 
-        return "unknown";
+        var tip = $"{AppInfo.FullDisplay}\nBuilt {AppInfo.BuildTimeText} · {AppInfo.BuildKind}\nClick for build details";
+        BuildInfoButton.ToolTip = tip;
+        SidebarBuildButton.ToolTip = tip;
+
+        var dot = AppInfo.State switch
+        {
+            BuildState.Local => BuildLocalDot,
+            BuildState.Dirty => BuildDirtyDot,
+            _ => BuildCleanDot
+        };
+        BuildStateDot.Fill = dot;
+        SidebarBuildDot.Fill = dot;
     }
 
     private string FrameBudget()
@@ -1562,7 +1580,7 @@ public partial class MainWindow : Window
         {
             if (!MotionPolicy.Enabled) return;
             element.Opacity = 0;
-            element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
+            element.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(210))
             {
                 BeginTime = delay,
                 EasingFunction = EaseOut
@@ -1571,15 +1589,15 @@ public partial class MainWindow : Window
             var offset = FindOffset(element.RenderTransform);
             if (offset is null)
             {
-                offset = new TranslateTransform(0, 8);
+                offset = new TranslateTransform(0, 12);
                 AttachTransform(element, offset);
             }
 
             offset.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(200))
+                new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(280))
                 {
                     BeginTime = delay,
-                    EasingFunction = EaseOut
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 });
         }
         catch
@@ -1623,14 +1641,14 @@ public partial class MainWindow : Window
 
         FrameworkElement?[] sequence = { HeaderBlock, ScoreHost, GaugeGrid, LowerGrid };
         for (var i = 0; i < sequence.Length; i++)
-            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 40));
+            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 55));
     }
 
     private static void StaggerChildren(StackPanel page)
     {
         for (var i = 0; i < page.Children.Count; i++)
             if (page.Children[i] is FrameworkElement child)
-                RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 25));
+                RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 30));
     }
 
     private static void StaggerPageContent(FrameworkElement page)
@@ -1651,32 +1669,31 @@ public partial class MainWindow : Window
         {
             for (var i = 0; i < grid.Children.Count; i++)
                 if (grid.Children[i] is FrameworkElement child)
-                    RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 25));
+                    RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 30));
         }
     }
 
     private static void SlideIn(FrameworkElement page)
     {
-        var offset = new TranslateTransform(0, 6);
+        var offset = new TranslateTransform(0, 12);
 
         page.RenderTransform = offset;
         page.Opacity = 1;
 
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
+        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
         {
             EasingFunction = EaseOut,
             FillBehavior = FillBehavior.Stop
         });
-        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(180))
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(260))
         {
-            EasingFunction = EaseOut
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
     }
 
     // ---------------------------------------------------------------- settings --
 
-    private static string DataFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
+    private static string DataFolder => AppInfo.DataFolder;
 
     private void ApplyPreferences()
     {
@@ -1711,6 +1728,56 @@ public partial class MainWindow : Window
     /// The ember textures are baked crimson, so cool palettes only carry a
     /// trace of them and let the accent wash own the surface.
     /// </summary>
+    /// <summary>
+    /// Each destination washes the page corner in its own hue, so screens feel
+    /// like different rooms instead of the same list in a new heading.
+    /// </summary>
+    private void ApplyPageWash(string page)
+    {
+        if (PageWash is null) return;
+
+        var key = page switch
+        {
+            "Review" => "Page.Review",
+            "Resources" => "Page.Resources",
+            "Debloating" => "Page.Debloat",
+            "Startup" => "Page.Startup",
+            "Settings" => "Page.Settings",
+            _ => "Page.Home"
+        };
+
+        if (TryFindResource(key) is not SolidColorBrush brush) return;
+        var colour = brush.Color;
+
+        var wash = new RadialGradientBrush
+        {
+            GradientOrigin = new Point(0.5, 0.5),
+            Center = new Point(0.5, 0.5),
+            RadiusX = 0.5,
+            RadiusY = 0.5
+        };
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(80, colour.R, colour.G, colour.B), 0));
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(24, colour.R, colour.G, colour.B), 0.52));
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(0, colour.R, colour.G, colour.B), 1));
+        wash.Freeze();
+        PageWash.Background = wash;
+
+        const double target = 0.72;
+        PageWash.BeginAnimation(OpacityProperty, null);
+        PageWash.Opacity = _washShown;
+
+        if (!MotionPolicy.Enabled)
+        {
+            PageWash.Opacity = target;
+            _washShown = target;
+            return;
+        }
+
+        PageWash.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(_washShown, target, TimeSpan.FromMilliseconds(420)) { EasingFunction = EaseOut });
+        _washShown = target;
+    }
+
     private void ApplyTextureTint()
     {
         var warm = ThemeService.Current.Key is "signal" or "paragon";
@@ -1731,6 +1798,7 @@ public partial class MainWindow : Window
         AppearanceChipButton.ToolTip = $"Appearance — {ThemeService.Current.Name}";
         ApplyChartSeriesColor();
         ApplyTextureTint();
+        ApplyPageWash(_page);
         DrawChart();
 
         try { NativeBlur.Apply(this, ThemeService.Glass); } catch { }
@@ -1942,10 +2010,10 @@ public partial class MainWindow : Window
     {
         try
         {
-            var version = AppInfo.VersionText;
             var lines = new[]
             {
-                $"Nexus Tweaking Utility v{version}",
+                $"Nexus Tweaking Utility {AppInfo.FullDisplay}",
+                $"Built: {AppInfo.BuildTimeText}",
                 $"Device: {Environment.MachineName} · {Environment.UserName}",
                 $"Windows: {Environment.OSVersion.Version}",
                 $"Profile: {SessionWindows.Text}",
@@ -2045,7 +2113,7 @@ public partial class MainWindow : Window
 
         if (check.Unpublished)
         {
-            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · not published yet", false, busy);
+            _settingsPage?.SetUpdateStatus($"{AppInfo.FullDisplay} · not published yet", false, busy);
             _settingsPage?.SetUpdateNote(
                 "Nexus is not published yet, so there is nothing to install. Builds come from main while it is being polished.");
             SetUpdateChip(false, "UPDATE");
@@ -2054,7 +2122,7 @@ public partial class MainWindow : Window
 
         if (check.Error is not null)
         {
-            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, busy);
+            _settingsPage?.SetUpdateStatus($"{AppInfo.FullDisplay} · check failed", false, busy);
             _settingsPage?.SetUpdateNote(check.Error);
             SetUpdateChip(false, "UPDATE");
             if (announce) ShowToast(check.Error, true);
@@ -2064,7 +2132,7 @@ public partial class MainWindow : Window
         if (check.HasUpdate)
         {
             _settingsPage?.SetUpdateStatus(
-                $"{check.Tag} is available · you are running v{UpdateService.CurrentText}", true, busy);
+                $"{check.Tag} is available · you are running {AppInfo.FullDisplay}", true, busy);
             _settingsPage?.SetUpdateNote(string.IsNullOrWhiteSpace(check.Notes)
                 ? "Click Install update to download the new build and restart into it."
                 : FirstLine(check.Notes!));
@@ -2074,7 +2142,7 @@ public partial class MainWindow : Window
         }
 
         _settingsPage?.SetUpdateStatus(
-            $"v{UpdateService.CurrentText} is the latest published build.", false, busy);
+            $"{AppInfo.FullDisplay} is the latest published build.", false, busy);
         _settingsPage?.SetUpdateNote("You are up to date. Nexus checks again on the next launch.");
         SetUpdateChip(false, "UPDATE");
     }
@@ -2147,14 +2215,14 @@ public partial class MainWindow : Window
         try
         {
             _settingsPage?.SetUpdateStatus(
-                $"Checking GitHub for the newest release (you are on v{UpdateService.CurrentText})...", false, true);
+                $"Checking GitHub for the newest release (you are on {AppInfo.FullDisplay})...", false, true);
 
             ApplyUpdateResult(await UpdateService.CheckAsync(), !silent);
         }
         catch (Exception ex)
         {
             failed = true;
-            _settingsPage?.SetUpdateStatus($"v{UpdateService.CurrentText} · check failed", false, false);
+            _settingsPage?.SetUpdateStatus($"{AppInfo.FullDisplay} · check failed", false, false);
             _settingsPage?.SetUpdateNote("Update check failed: " + ex.Message);
             if (!silent) ShowToast("Update check failed", true);
         }
@@ -2428,6 +2496,8 @@ public partial class MainWindow : Window
         AddAction("Open data folder", "Show scans, logs and remembered UI state", "\uE838", string.Empty, OpenDataFolder);
         AddAction("What's new", "Open the release log", "\uE946", string.Empty,
             () => WhatsNew_Click(this, new RoutedEventArgs()));
+        AddAction("Build info", $"Running {AppInfo.FullDisplay} · copy the exact identity", "\uE946", string.Empty,
+            ShowBuildInfo);
         AddAction("Clear cached profile", "Make the next profile scan start fresh", "\uE74D", string.Empty, ClearScanCache);
 
         foreach (var preset in ThemePreset.All)
@@ -2447,10 +2517,10 @@ public partial class MainWindow : Window
         AddAction("Backdrop · Bare", "No atmosphere layer", "\uE81E",
             _backdrop == "plain" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("plain"));
         AddAction(_ambientGlow ? "Turn ambient glow off" : "Turn ambient glow on",
-            "Tint the window with the palette's slow aurora", "\uE706", string.Empty,
+            "Tint the window with the palette's slow ambient wash", "\uE706", string.Empty,
             () => SetAmbientGlow(!_ambientGlow));
         AddAction(_ambientMotion ? "Freeze ambient drift" : "Animate ambient drift",
-            "Keep the aurora still while leaving the glow on", "\uE706", string.Empty,
+            "Keep the ambient wash still while leaving the glow on", "\uE706", string.Empty,
             () => SetAmbientMotion(!_ambientMotion));
         AddAction("Appearance settings", "Theme, glass, backdrop and ambience", "\uE713", string.Empty,
             () => ShowPage("Settings", FindNavButton("Settings")));

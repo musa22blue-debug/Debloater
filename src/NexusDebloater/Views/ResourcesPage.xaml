@@ -38,16 +38,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
-                        BorderBrush="#1FFFFFFF" BorderThickness="1">
-                    <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="16"
-                               Foreground="{DynamicResource Page.Resources}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource PageHeaderIcon}">
+                    <Path Data="{StaticResource Ico.Resources}" Width="23" Height="23" Stretch="Uniform"
+                          Stroke="{DynamicResource Page.Resources}" StrokeThickness="1.7"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="LIVE TELEMETRY" Style="{StaticResource PageKicker}" Foreground="{DynamicResource Page.Resources}" Margin="1,0,0,3"/>
                     <TextBlock Text="Process census" Style="{StaticResource H0}"/>
                     <TextBlock Text="Measured process memory and CPU share · refreshes while visible"
-                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
@@ -62,11 +63,12 @@
             <Border Style="{StaticResource Tile}" Margin="0,0,7,0">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="24" Height="24" CornerRadius="7" Background="#226CC2FF"
-                                BorderBrush="#406CC2FF" BorderThickness="1">
-                            <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{DynamicResource Blue.Brush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="24" Height="24" CornerRadius="7" Background="#2274B8FF"
+                                BorderBrush="#4074B8FF" BorderThickness="1">
+                            <Path Data="{StaticResource Ico.Ram}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{DynamicResource Blue.Brush}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="MEMORY IN USE" Style="{StaticResource TileLabel}" Margin="9,0,0,0"
                                    VerticalAlignment="Center"/>
@@ -79,11 +81,12 @@
             <Border Style="{StaticResource Tile}" Margin="3,0">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="24" Height="24" CornerRadius="7" Background="#224CE3B4"
-                                BorderBrush="#404CE3B4" BorderThickness="1">
-                            <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{DynamicResource Green.Brush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="24" Height="24" CornerRadius="7" Background="#224FE0B2"
+                                BorderBrush="#404FE0B2" BorderThickness="1">
+                            <Path Data="{StaticResource Ico.Check}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{DynamicResource Green.Brush}" StrokeThickness="1.9"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="AVAILABLE" Style="{StaticResource TileLabel}" Margin="9,0,0,0"
                                    VerticalAlignment="Center"/>
@@ -98,9 +101,10 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Width="24" Height="24" CornerRadius="7" Background="#22A98BF5"
                                 BorderBrush="#40A98BF5" BorderThickness="1">
-                            <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{DynamicResource Violet.Brush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Path Data="{StaticResource Ico.Apps}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource Violet.Brush}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="PROCESSES" Style="{StaticResource TileLabel}" Margin="9,0,0,0"
                                    VerticalAlignment="Center"/>
@@ -113,11 +117,12 @@
             <Border Style="{StaticResource Tile}" Margin="7,0,0,0">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="24" Height="24" CornerRadius="7" Background="#22FF6B54"
-                                BorderBrush="#40FF6B54" BorderThickness="1">
-                            <TextBlock Text="&#xE945;" Style="{StaticResource Glyph}" FontSize="10"
-                                       Foreground="{DynamicResource Accent.Soft}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="24" Height="24" CornerRadius="7" Background="#26FF4334"
+                                BorderBrush="#40FF7A63" BorderThickness="1">
+                            <Path Data="{StaticResource Ico.Spark}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="NEXUS ITSELF" Style="{StaticResource TileLabel}" Margin="9,0,0,0"
                                    VerticalAlignment="Center"/>
@@ -133,10 +138,11 @@
             <StackPanel>
                 <Grid>
                     <StackPanel Orientation="Horizontal">
-                        <Border Style="{StaticResource IconChip}" Background="#226CC2FF" BorderBrush="#4D6CC2FF">
-                            <TextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" FontSize="12"
-                                       Foreground="{DynamicResource Page.Resources}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource IconChip}" Background="#2274B8FF" BorderBrush="#4D74B8FF">
+                            <Path Data="{StaticResource Ico.Gauge}" Width="15" Height="15" Stretch="Uniform"
+                                  Stroke="{DynamicResource Page.Resources}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="11,0,12,0" VerticalAlignment="Center">
                             <TextBlock Text="Top processes by memory" Style="{StaticResource SectionHead}"/>

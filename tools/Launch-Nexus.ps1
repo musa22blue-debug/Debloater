@@ -2,20 +2,24 @@
 #  NEXUS LAUNCHER
 #
 #  What this does, in order:
-#    1. reads the version of the build that is currently sitting in bin\
+#    1. reads the version and update stamp (short commit) of the build that is
+#       currently sitting in bin\
 #    2. pulls the newest source from GitHub (git when possible, zip otherwise)
-#    3. prints the version you had in red, an arrow, and the version you are
-#       about to run in green
+#    3. prints the build you had in red, an arrow, and the build you are about
+#       to run in green — including the update stamp, because the semantic
+#       version stays 1.0.0 while main moves
 #    4. rebuilds, then verifies the fresh executable really reports the new
-#       version before launching anything
+#       version and stamp before launching anything
 #
 #  A failed build never falls through to an old executable.
 #
-#  Switches: -NoUpdate  -NoBuild  -NoLaunch  -Offline
+#  Switches: -Status  -Help  -NoUpdate  -NoBuild  -NoLaunch  -Offline
 # ===========================================================================
 
 [CmdletBinding()]
 param(
+    [switch]$Status,
+    [switch]$Help,
     [switch]$NoUpdate,
     [switch]$NoBuild,
     [switch]$NoLaunch,
@@ -73,15 +77,16 @@ function Show-Header {
     Write-Host '  +--------------------------------------------------------------+' -ForegroundColor DarkGray
 }
 
-function Show-VersionBanner([string]$OldVersion, [string]$OldWhere, [string]$NewVersion, [string]$NewWhere) {
+function Show-VersionBanner([string]$OldVersion, [string]$OldStamp, [string]$OldWhere,
+    [string]$NewVersion, [string]$NewStamp, [string]$NewWhere) {
     $oldDisplay = 'no build yet'
-    if ($OldVersion) { $oldDisplay = 'v' + $OldVersion }
-    $newDisplay = 'v' + $NewVersion
+    if ($OldVersion) { $oldDisplay = Format-BuildLabel $OldVersion $OldStamp }
+    $newDisplay = Format-BuildLabel $NewVersion $NewStamp
 
     Write-Host ''
     Write-Host '  +--------------------------------------------------------------+' -ForegroundColor DarkGray
     Write-Host '   OLD   ' -NoNewline -ForegroundColor DarkGray
-    Write-Host ($oldDisplay.PadRight(18)) -NoNewline -ForegroundColor Red
+    Write-Host ($oldDisplay.PadRight(32)) -NoNewline -ForegroundColor Red
     Write-Host $OldWhere -ForegroundColor DarkGray
     Write-Host '          \' -ForegroundColor DarkGray
     Write-Host '           +-------------------------->  ' -NoNewline -ForegroundColor DarkGray
@@ -108,6 +113,101 @@ function Format-VersionText([string]$Value) {
     return $clean
 }
 
+function Get-ShortStamp([string]$Value) {
+    if ([string]::IsNullOrWhiteSpace($Value)) { return $null }
+
+    $text = $Value.Trim()
+    $plus = $text.IndexOf('+')
+    if ($plus -ge 0 -and $plus -lt ($text.Length - 1)) {
+        $text = $text.Substring($plus + 1)
+    }
+
+    $match = [regex]::Match($text, '^([0-9a-fA-F]{4,40})(-dirty)?')
+    if (-not $match.Success) { return $null }
+
+    $stamp = $match.Groups[1].Value.ToLowerInvariant()
+    if ($stamp.Length -gt 7) { $stamp = $stamp.Substring(0, 7) }
+    if ($match.Groups[2].Success) { $stamp += '-dirty' }
+    return $stamp
+}
+
+function Format-BuildLabel([string]$Version, [string]$Stamp) {
+    $label = 'v?'
+    if ($Version) { $label = 'v' + $Version }
+    if ($Stamp) { return ($label + ' (Update: ' + $Stamp + ')') }
+    return ($label + ' (Update: local)')
+}
+
+function Get-GitRevision {
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if (-not $git) { return $null }
+    if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) { return $null }
+
+    $stamp = & git -C $Root rev-parse --short=7 HEAD 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
+
+    $clean = ([string]$stamp).Trim()
+    if ($clean -match '^[0-9a-fA-F]{4,40}$') { return (Get-ShortStamp $clean) }
+    return $null
+}
+
+function Test-GitDirty {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) { return $false }
+
+    try {
+        # Only source-bearing folders count. The user's backup scripts and notes
+        # at the repository root must not make every build look dirty.
+        $changes = @(& git -C $Root status --porcelain --untracked-files=normal -- src vendor tools 2>$null)
+        return ($changes.Count -gt 0)
+    }
+    catch {
+        return $false
+    }
+}
+
+function Get-SourceStamp {
+    $gitStamp = Get-GitRevision
+    if ($gitStamp) {
+        if (Test-GitDirty) { return ($gitStamp + '-dirty') }
+        return $gitStamp
+    }
+
+    # A downloaded source archive has no .git. The launcher records the commit
+    # it unpacked there, so the next build still has a real update stamp.
+    $stampFile = Join-Path $Root '.nexus-source'
+    if (Test-Path -LiteralPath $stampFile) {
+        try {
+            $raw = [string](Get-Content -LiteralPath $stampFile -Raw)
+            $stamp = Get-ShortStamp $raw
+            if ($stamp) { return $stamp }
+        }
+        catch {
+        }
+    }
+
+    return $null
+}
+
+function Get-BuildStamp {
+    if (-not (Test-Path -LiteralPath $ExePath)) { return $null }
+
+    try {
+        $info = (Get-Item -LiteralPath $ExePath).VersionInfo
+        $stamp = Get-ShortStamp ([string]$info.ProductVersion)
+        if ($stamp) { return $stamp }
+
+        # If the apphost has no product version, the managed DLL beside it does.
+        $dll = [IO.Path]::ChangeExtension($ExePath, '.dll')
+        if (Test-Path -LiteralPath $dll) {
+            return (Get-ShortStamp ([string](Get-Item -LiteralPath $dll).VersionInfo.ProductVersion))
+        }
+    }
+    catch {
+    }
+
+    return $null
+}
+
 function Get-SourceVersion {
     if (-not (Test-Path -LiteralPath $ProjectPath)) { return $null }
 
@@ -129,6 +229,18 @@ function Get-BuildVersion {
         $info = (Get-Item -LiteralPath $ExePath).VersionInfo
         $raw = $info.FileVersion
         if ([string]::IsNullOrWhiteSpace($raw)) { $raw = $info.ProductVersion }
+
+        # The managed DLL carries the same version and is available even when a
+        # freshly generated apphost has no readable version resource yet.
+        if ([string]::IsNullOrWhiteSpace($raw)) {
+            $dll = [IO.Path]::ChangeExtension($ExePath, '.dll')
+            if (Test-Path -LiteralPath $dll) {
+                $dllInfo = (Get-Item -LiteralPath $dll).VersionInfo
+                $raw = $dllInfo.FileVersion
+                if ([string]::IsNullOrWhiteSpace($raw)) { $raw = $dllInfo.ProductVersion }
+            }
+        }
+
         return (Format-VersionText $raw)
     }
     catch {
@@ -237,20 +349,17 @@ function Invoke-GitUpdate {
     }
 }
 
-function Get-RemoteVersion {
-    $raw = 'https://raw.githubusercontent.com/musa22blue-debug/Debloater/main/src/NexusDebloater/NexusDebloater.csproj'
+function Get-RemoteGitRevision {
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if (-not $git) { return $null }
 
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    }
-    catch {
-    }
+    $env:GIT_TERMINAL_PROMPT = '0'
+    $refs = & git -c credential.interactive=never ls-remote https://github.com/musa22blue-debug/Debloater.git refs/heads/main 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
 
-    try {
-        $text = (Invoke-WebRequest -UseBasicParsing -Uri $raw -TimeoutSec 25).Content
-        if ($text -match '<Version>\s*([0-9]+\.[0-9]+\.[0-9]+)') { return $Matches[1] }
-    }
-    catch {
+    $line = ([string](@($refs)[0])).Trim()
+    if ($line -match '^([0-9a-fA-F]{40})\s+refs/heads/main$') {
+        return (Get-ShortStamp $Matches[1])
     }
 
     return $null
@@ -273,7 +382,9 @@ function Get-RemoteStamp {
     catch {
     }
 
-    return $null
+    # The REST API is rate-limited per IP. A plain git read needs no checkout
+    # and gives the same commit, so a ZIP install can still identify its source.
+    return (Get-RemoteGitRevision)
 }
 
 # A renamed or deleted source file must not survive in a downloaded copy, or the
@@ -331,25 +442,20 @@ function Invoke-ZipUpdate {
     # a launcher-only fix is collected even when the app version did not change.
     $stampFile = Join-Path $Root '.nexus-source'
     $remoteStamp = Get-RemoteStamp
+    $remoteShort = Get-ShortStamp $remoteStamp
 
-    if ($remoteStamp -and (Test-Path -LiteralPath $stampFile)) {
-        $localStamp = ([string](Get-Content -LiteralPath $stampFile -Raw)).Trim()
-        if ($localStamp -eq $remoteStamp) {
-            $short = $remoteStamp.Substring(0, [Math]::Min(7, $remoteStamp.Length))
-            $script:SourceWhere = 'GitHub main @ ' + $short + ' (already current)'
+    if ($remoteShort -and (Test-Path -LiteralPath $stampFile)) {
+        $localStamp = Get-ShortStamp ([string](Get-Content -LiteralPath $stampFile -Raw))
+        if ($localStamp -eq $remoteShort) {
+            $script:SourceWhere = 'GitHub main @ ' + $remoteShort + ' (already current)'
             return 'current'
         }
     }
 
-    # Commit API unavailable? Fall back to the published version.
-    if (-not $remoteStamp) {
-        $remote = Get-RemoteVersion
-        $localVersion = Get-SourceVersion
-        if ($remote -and $localVersion -and (Compare-AppVersion $remote $localVersion) -le 0) {
-            $script:SourceWhere = 'GitHub main (already current)'
-            return 'current'
-        }
-    }
+    # Do not compare semantic versions here: the version is deliberately pinned
+    # at 1.0.0 while main moves. Without a commit stamp the archive is downloaded
+    # and any old .nexus-source record is cleared, so it cannot claim an older
+    # commit than the files it just unpacked.
 
     $stage = $null
 
@@ -398,8 +504,16 @@ function Invoke-ZipUpdate {
         if ($remoteStamp) {
             Set-Content -LiteralPath $stampFile -Value $remoteStamp -Encoding ascii
         }
+        else {
+            Remove-Item -LiteralPath $stampFile -Force -ErrorAction SilentlyContinue
+        }
 
-        $script:SourceWhere = 'GitHub main (downloaded archive)'
+        if ($remoteShort) {
+            $script:SourceWhere = 'GitHub main @ ' + $remoteShort + ' (downloaded)'
+        }
+        else {
+            $script:SourceWhere = 'GitHub main (downloaded, stamp unavailable)'
+        }
         return 'updated'
     }
     catch {
@@ -418,10 +532,90 @@ $script:SourceWhere = 'local source'
 try {
     Show-Header
 
+    if ($Help) {
+        Write-Host ''
+        Write-Host '  Run-Nexus.cmd              update from GitHub main, build, verify, start'
+        Write-Host '  Run-Nexus.cmd -Status      show installed, source and GitHub update stamps'
+        Write-Host '  Run-Nexus.cmd -NoUpdate    build the source already on disk'
+        Write-Host '  Run-Nexus.cmd -NoBuild     verify and start the existing executable'
+        Write-Host '  Run-Nexus.cmd -NoLaunch    build and verify, but do not start Nexus'
+        Write-Host '  Run-Nexus.cmd -Offline     same as -NoUpdate'
+        Write-Host ''
+        exit $script:ExitOk
+    }
+
     if (-not (Test-Path -LiteralPath $ProjectPath)) {
         Write-Fail 'src\NexusDebloater\NexusDebloater.csproj was not found next to this launcher.'
         Write-Plain '        Run Run-Nexus.cmd from the repository root.' 'Gray'
         exit $script:ExitError
+    }
+
+    if ($Status) {
+        $installedVersion = Get-BuildVersion
+        $installedStamp = Get-BuildStamp
+        $installedWhere = 'no build in bin\Release'
+        $installedDisplay = 'no build yet'
+        if ($installedVersion) {
+            $installedDisplay = Format-BuildLabel $installedVersion $installedStamp
+            $installedWhere = Get-BuildAge
+        }
+
+        $sourceVersion = Get-SourceVersion
+        $sourceStamp = Get-SourceStamp
+        $sourceLabel = Format-BuildLabel $sourceVersion $sourceStamp
+        $sourceWhere = 'source on disk'
+        if (Test-Path -LiteralPath (Join-Path $Root '.git')) { $sourceWhere = 'git checkout' }
+        elseif (Test-Path -LiteralPath (Join-Path $Root '.nexus-source')) { $sourceWhere = 'downloaded source' }
+
+        $remote = Get-ShortStamp (Get-RemoteStamp)
+
+        Write-Host ''
+        Write-Host '  BUILD STATUS' -ForegroundColor Cyan
+        Write-Host ('   Installed  ' + $installedDisplay) -ForegroundColor White
+        Write-Host ('              ' + $installedWhere) -ForegroundColor DarkGray
+        if ($installedVersion) { Write-Host ('              ' + $ExePath) -ForegroundColor DarkGray }
+        Write-Host ('   Source     ' + $sourceLabel + '   (' + $sourceWhere + ')') -ForegroundColor Gray
+        if ($remote) {
+            Write-Host ('   GitHub     Update: ' + $remote + '   (main)') -ForegroundColor Gray
+        }
+        else {
+            Write-Host '   GitHub     could not be read (offline or rate-limited)' -ForegroundColor DarkGray
+        }
+        Write-Host ''
+
+        if (-not $installedVersion) {
+            Write-Plain '   No installed build yet. Run Run-Nexus.cmd to create one.' 'Yellow'
+        }
+        elseif ($sourceVersion -and $installedVersion -and
+            (Compare-AppVersion $sourceVersion $installedVersion) -eq 0 -and
+            $sourceStamp -and $installedStamp -and $sourceStamp -eq $installedStamp) {
+            Write-Plain ('   Installed build matches the source on disk (Update: ' + $sourceStamp + ').') 'Green'
+        }
+        elseif (($sourceVersion -and $installedVersion -and
+            (Compare-AppVersion $sourceVersion $installedVersion) -ne 0) -or
+            ($sourceStamp -and $installedStamp -and $sourceStamp -ne $installedStamp)) {
+            Write-Plain ('   Installed build is stale: source is ' + $sourceLabel + '. Run Run-Nexus.cmd to rebuild.') 'Yellow'
+        }
+        elseif ($sourceStamp -and -not $installedStamp) {
+            Write-Plain '   Installed build has no update stamp. Run Run-Nexus.cmd to rebuild it.' 'Yellow'
+        }
+        elseif (-not $sourceStamp) {
+            Write-Plain '   Source has no update stamp (no git checkout and no .nexus-source record).' 'Yellow'
+        }
+        else {
+            Write-Plain '   Build stamps match the source.' 'Green'
+        }
+
+        if ($sourceStamp -match '-dirty$') {
+            Write-Plain '   Local tracked edits are included in this build (dirty update stamp).' 'Yellow'
+        }
+
+        $installedCleanStamp = $installedStamp -replace '-dirty$', ''
+        if ($remote -and $installedCleanStamp -and $remote -ne $installedCleanStamp) {
+            Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); the launcher will fetch it.') 'Yellow'
+        }
+        Write-Host ''
+        exit $script:ExitOk
     }
 
     if (Test-NexusRunning) {
@@ -431,6 +625,7 @@ try {
     }
 
     $oldVersion = Get-BuildVersion
+    $oldStamp = Get-BuildStamp
     $oldWhere = Get-BuildAge
     $sourceBefore = Get-SourceVersion
 
@@ -456,18 +651,19 @@ try {
 
         switch ($result) {
             'updated'  {
+                $newLabel = Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp)
                 if ($oldVersion) {
-                    Write-Ok ('Source updated: v' + $oldVersion + ' -> v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')')
+                    Write-Ok ('Source updated: ' + (Format-BuildLabel $oldVersion $oldStamp) + ' -> ' + $newLabel + '  (' + $script:SourceWhere + ')')
                 }
                 else {
-                    Write-Ok ('Source ready: v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')')
+                    Write-Ok ('Source ready: ' + $newLabel + '  (' + $script:SourceWhere + ')')
                 }
             }
-            'current'  { Write-Ok ('Source already current: v' + (Get-SourceVersion) + '  (' + $script:SourceWhere + ')') }
-            'dirty'    { Write-Info ('Building your working copy: v' + (Get-SourceVersion)) }
-            'diverged' { Write-Info ('Building your local branch: v' + (Get-SourceVersion)) }
-            'offline'  { Write-Info ('Building the source already on disk: v' + (Get-SourceVersion)) }
-            default    { Write-Info ('Building the source already on disk: v' + (Get-SourceVersion)) }
+            'current'  { Write-Ok ('Source already current: ' + (Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp)) + '  (' + $script:SourceWhere + ')') }
+            'dirty'    { Write-Info ('Building your working copy: ' + (Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp))) }
+            'diverged' { Write-Info ('Building your local branch: ' + (Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp))) }
+            'offline'  { Write-Info ('Building the source already on disk: ' + (Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp))) }
+            default    { Write-Info ('Building the source already on disk: ' + (Format-BuildLabel (Get-SourceVersion) (Get-SourceStamp))) }
         }
     }
 
@@ -476,12 +672,24 @@ try {
     # ---- 2. banner ---------------------------------------------------------
     $newVersion = Get-SourceVersion
     if ($null -eq $newVersion) { $newVersion = '0.0.0' }
+    $newStamp = Get-SourceStamp
+    $newDisplay = Format-BuildLabel $newVersion $newStamp
 
-    Show-VersionBanner $oldVersion $oldWhere $newVersion $script:SourceWhere
+    Show-VersionBanner $oldVersion $oldStamp $oldWhere $newVersion $newStamp $script:SourceWhere
 
     if ($sourceBefore -and $newVersion -and (Compare-AppVersion $sourceBefore $newVersion) -eq 0 -and
         $oldVersion -and (Compare-AppVersion $oldVersion $newVersion) -eq 0) {
-        Write-Plain '  Same version on disk and in the source; the build below refreshes the executable.' 'DarkGray'
+        if ($oldStamp -and $newStamp -and $oldStamp -ne $newStamp) {
+            Write-Plain ('  Update stamp moved: ' + $oldStamp + ' -> ' + $newStamp + '.') 'DarkGray'
+            if (-not $NoBuild) { Write-Plain '  The build below refreshes the executable.' 'DarkGray' }
+        }
+        elseif ($oldStamp -and $newStamp) {
+            Write-Plain ('  Version and update stamp are already current (' + $newStamp + ').') 'DarkGray'
+            if (-not $NoBuild) { Write-Plain '  The build below refreshes the executable.' 'DarkGray' }
+        }
+        else {
+            Write-Plain '  Same version; the update stamp above identifies which source this build contains.' 'DarkGray'
+        }
     }
 
     # ---- 3. build ----------------------------------------------------------
@@ -489,7 +697,7 @@ try {
         Write-Step $number $total 'Skipping the build (-NoBuild).'
     }
     else {
-        Write-Step $number $total ('Building v' + $newVersion + ' in Release...')
+        Write-Step $number $total ('Building ' + $newDisplay + ' in Release...')
 
         $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
         if (-not $dotnet) {
@@ -501,9 +709,15 @@ try {
         $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
         $env:DOTNET_NOLOGO = '1'
 
+        $buildArgs = @($ProjectPath, '-c', 'Release', '--nologo', '-v', 'minimal')
+        if ($newStamp) {
+            $buildArgs += ('-p:SourceRevisionId=' + $newStamp)
+            $buildArgs += ('-p:NexusBuildStamp=' + $newStamp)
+        }
+
         Push-Location -LiteralPath $Root
         try {
-            & dotnet build $ProjectPath -c Release --nologo -v minimal
+            & dotnet build @buildArgs
             $buildCode = $LASTEXITCODE
         }
         finally {
@@ -539,13 +753,37 @@ try {
     }
 
     if ($newVersion -and (Compare-AppVersion $builtVersion $newVersion) -ne 0) {
-        Write-Fail ('The new executable reports v' + $builtVersion + ' but the source says v' + $newVersion + '.')
-        Write-Plain '        Windows kept an older binary. Close every Nexus window, delete' 'Gray'
-        Write-Plain ('        ' + $BinPath + ' and obj, then run this again.') 'Gray'
+        Write-Fail ('The executable reports v' + $builtVersion + ' but the source says v' + $newVersion + '.')
+        if ($NoBuild) {
+            Write-Plain '        -NoBuild was used, so the existing executable was not rebuilt.' 'Gray'
+            Write-Plain '        Run Run-Nexus.cmd without -NoBuild to produce the current source.' 'Gray'
+        }
+        else {
+            Write-Plain '        Windows kept an older binary. Close every Nexus window, delete' 'Gray'
+            Write-Plain ('        ' + $BinPath + ' and obj, then run this again.') 'Gray'
+        }
         exit $script:ExitError
     }
 
-    Write-Step $number $total ('Verified executable: v' + $builtVersion)
+    $builtStamp = Get-BuildStamp
+    if ($newStamp -and $builtStamp -and $builtStamp -ne $newStamp) {
+        Write-Fail ('The executable reports Update: ' + $builtStamp + ' but the source is Update: ' + $newStamp + '.')
+        if ($NoBuild) {
+            Write-Plain '        -NoBuild was used, so the existing executable was not rebuilt.' 'Gray'
+            Write-Plain '        Run Run-Nexus.cmd without -NoBuild to produce the current source.' 'Gray'
+        }
+        else {
+            Write-Plain '        Windows kept an older binary. Close every Nexus window, delete' 'Gray'
+            Write-Plain ('        ' + $BinPath + ' and obj, then run this again.') 'Gray'
+        }
+        exit $script:ExitError
+    }
+    if ($newStamp -and -not $builtStamp) {
+        Write-Warn 'The executable has no readable update stamp; the version is correct, so Nexus will still start.'
+    }
+
+    $builtDisplay = Format-BuildLabel $builtVersion $builtStamp
+    Write-Step $number $total ('Verified executable: ' + $builtDisplay)
 
     if ($NoLaunch) {
         Write-Ok ('Ready: ' + $ExePath)
@@ -554,7 +792,7 @@ try {
 
     Write-Host ''
     Write-Host '  RUNNING  ' -NoNewline -ForegroundColor DarkGray
-    Write-Host ('v' + $builtVersion) -NoNewline -ForegroundColor Green
+    Write-Host $builtDisplay -NoNewline -ForegroundColor Green
     Write-Host ('   ' + $ExePath) -ForegroundColor DarkGray
 
     $started = Start-Process -FilePath $ExePath -WorkingDirectory (Split-Path -Parent $ExePath) -PassThru

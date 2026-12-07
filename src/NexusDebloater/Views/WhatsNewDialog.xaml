@@ -42,8 +42,8 @@
                 <Rectangle RadiusX="20" RadiusY="20" IsHitTestVisible="False">
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#F0151022" Offset="0"/>
-                            <GradientStop Color="#E61A1228" Offset="0.44"/>
+                            <GradientStop Color="#F016161D" Offset="0"/>
+                            <GradientStop Color="#E61C1C24" Offset="0.44"/>
                             <GradientStop Color="#F40C0916" Offset="1"/>
                         </LinearGradientBrush>
                     </Rectangle.Fill>
@@ -77,8 +77,8 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="What's New" Style="{StaticResource H0}" FontSize="21"/>
                                 <Border CornerRadius="5" Padding="7,2" Margin="9,4,0,0" VerticalAlignment="Top"
-                                        Background="#33F6CC86" BorderBrush="#66F6CC86" BorderThickness="1">
-                                    <TextBlock Text="POLISHING" FontSize="10" FontWeight="Bold"
+                                        Background="#33FFC978" BorderBrush="#66FFC978" BorderThickness="1">
+                                    <TextBlock Text="EMBER" FontSize="10" FontWeight="Bold"
                                                Foreground="{DynamicResource Gold.Brush}"/>
                                 </Border>
                             </StackPanel>
@@ -100,18 +100,18 @@
                                     BorderThickness="1" BorderBrush="{DynamicResource Accent.Border}">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#40FF8B76" Offset="0"/>
-                                        <GradientStop Color="#E6221830" Offset="0.6"/>
-                                        <GradientStop Color="#F00B0814" Offset="1"/>
+                                        <GradientStop Color="#40FF6A55" Offset="0"/>
+                                        <GradientStop Color="#E6222229" Offset="0.6"/>
+                                        <GradientStop Color="#F00B0B10" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <StackPanel>
-                                    <TextBlock Text="v1.0.0 · AURORA" Style="{StaticResource Eyebrow}"
+                                    <TextBlock x:Name="KickerText" Text="v1.0.0 · EMBER" Style="{StaticResource Eyebrow}"
                                                Foreground="{DynamicResource Gold.Brush}"/>
-                                    <TextBlock Text="A new design language for every screen."
+                                    <TextBlock Text="A hotter, sharper Nexus."
                                                Style="{StaticResource H0}" FontSize="21" Margin="0,6,0,5"
                                                TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left"/>
-                                    <TextBlock Text="A calmer, sharper Nexus: plum ink, coral light and a colour identity for every screen. Same measurements underneath."
+                                    <TextBlock Text="Carbon-black surfaces, ember light and a rebuilt dashboard. The measurements underneath are unchanged."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="18"
                                                MaxWidth="520" HorizontalAlignment="Left"/>
                                 </StackPanel>
@@ -133,25 +133,25 @@
                                         <TextBlock Text="What changed in this build" Style="{StaticResource H2}" FontSize="13"/>
                                         <StackPanel Margin="0,10,0,0">
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  New Aurora design language. Deep plum glass instead of charcoal, 12px cards, champagne-gold rims, coral heat and one page-identity hue, with fixed metric hues for readings.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Ember design language: carbon ink, one ember accent, champagne gold and a fixed identity hue for every page. Cards carry a lit top rim and a soft edge bloom instead of flat grey strokes.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a compact brand mark, a centered glass search pill, a flat sidebar with all six destinations in one group, and a compact score/profile footer.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The shell was rebuilt: a grouped sidebar with a glowing active pill, a ticked hero dial, four reading cards with corner glow and sparkline bloom, and a deeper load monitor.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Review, Resources, Debloating, Startup and Settings were rebuilt, not recoloured: section cards with a glyph chip and one caption, glass signal tiles, rounded hover rows and a rail on every page. All six screens share one header grammar.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Navigation, page headers, Home readings and the Review/Resources rows now share one 24-unit stroke icon set; every destination also washes its corner in its own hue.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  The Home hero is tighter: a deeper scrim and full-strength secondary text keep every line readable on the coral. Every neutral surface moved from grey to plum.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Motion was retuned: pages rise 12px over 260ms, content staggers in 30ms steps and reading cards lift on hover. Reduced motion turns all of it off.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  A clean pass across the app: one 10–32px type scale, 40px page icons, no card hover scale or lift, and 160–200ms transitions.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Build identity is now visible: click the version chip in the title bar or the stamp in the sidebar footer for version, update stamp, build type, built time, executable and data folder. Details can be copied.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  A quieter top bar and sidebar: no breadcrumb or machine header, page headers lead with the title, one appearance swatch, Settings in the main nav, and a content-sized score card.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Review, Resources, Debloating, Startup and Settings carry the new header grammar, page hues and Ember surfaces; their body layouts, behaviour and remaining platform glyphs are unchanged.
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource ReleaseBullet}">
-                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Nexus updates itself now. On launch it checks GitHub, verifies the SHA-256, copies a newer build over the app folder and reopens into it. Settings → Updates can switch that off.
+                                                <Run Foreground="{DynamicResource Gold.Brush}">—</Run>  Nexus still updates itself on launch when a newer published build exists, verifies its SHA-256 and reopens into it. Settings → Updates can switch that off.
                                             </TextBlock>
                                         </StackPanel>
                                     </StackPanel>
@@ -164,10 +164,14 @@
                     </ScrollViewer>
 
                     <Grid Grid.Row="2" Margin="24,12,24,20">
-                        <TextBlock Text="Nexus Tweaking Utility · notes for this build"
+                        <TextBlock x:Name="FooterLine" Text="Nexus Tweaking Utility · notes for this build"
                                    Style="{StaticResource Micro}" VerticalAlignment="Center"/>
-                        <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
-                                HorizontalAlignment="Right" Click="Close_Click"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Build info" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
+                                    Click="BuildInfo_Click" AutomationProperties.Name="Open build details"/>
+                            <Button Content="Close" Style="{StaticResource GoldButtonStyle}" MinWidth="96"
+                                    Click="Close_Click"/>
+                        </StackPanel>
                     </Grid>
                 </Grid>
             </Grid>

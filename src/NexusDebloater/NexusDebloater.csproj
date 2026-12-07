@@ -24,6 +24,11 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
   </ItemGroup>
+  <ItemGroup Condition="'$(NexusBuildStamp)' != ''">
+    <!-- Run-Nexus.cmd passes the source revision here so a ZIP build still
+         shows an update stamp even though it has no .git folder. -->
+    <AssemblyMetadata Include="NexusBuildStamp" Value="$(NexusBuildStamp)" />
+  </ItemGroup>
   <ItemGroup>
     <!-- Ship the Win11Debloat catalogue next to the executable so a published
          build also works outside a repo checkout. -->
@@ -40,4 +45,45 @@
     <Resource Include="Assets\nexus-atmosphere.jpg" />
     <Resource Include="Assets\nexus-ember.jpg" />
   </ItemGroup>
+
+  <!-- A normal `dotnet build`/`dotnet run` gets the same update stamp as the
+       launcher, including a -dirty suffix for uncommitted source edits. The
+       launcher passes NexusBuildStamp explicitly, so this target is skipped
+       there and for source archives without a .git folder. -->
+  <Target Name="NexusBuildStampFromGit" BeforeTargets="GetAssemblyAttributes"
+          Condition="'$(NexusBuildStamp)' == '' and Exists('$(MSBuildProjectDirectory)/../../.git')">
+    <Exec Command="git rev-parse --short=7 HEAD" WorkingDirectory="$(MSBuildProjectDirectory)/../.."
+          ConsoleToMSBuild="true" IgnoreExitCode="true"
+          StandardOutputImportance="Low" StandardErrorImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="NexusGitRevision" />
+      <Output TaskParameter="ExitCode" PropertyName="NexusGitExit" />
+    </Exec>
+
+    <PropertyGroup Condition="'$(NexusGitExit)' == '0' and '$(NexusGitRevision)' != ''">
+      <NexusBuildStamp>$(NexusGitRevision.Trim())</NexusBuildStamp>
+    </PropertyGroup>
+
+    <Exec Command="git status --porcelain --untracked-files=normal -- src vendor tools"
+          WorkingDirectory="$(MSBuildProjectDirectory)/../.."
+          ConsoleToMSBuild="true" IgnoreExitCode="true"
+          StandardOutputImportance="Low" StandardErrorImportance="Low"
+          Condition="'$(NexusBuildStamp)' != ''">
+      <Output TaskParameter="ConsoleOutput" PropertyName="NexusGitStatus" />
+    </Exec>
+
+    <PropertyGroup Condition="'$(NexusBuildStamp)' != '' and '$(NexusGitStatus)' != ''">
+      <NexusBuildStamp>$(NexusBuildStamp)-dirty</NexusBuildStamp>
+    </PropertyGroup>
+
+    <!-- Setting InformationalVersion here runs before GetAssemblyAttributes'
+         cache is written, so a normal build gets the dirty suffix even though
+         AddSourceRevisionToInformationalVersion already appended the commit. -->
+    <PropertyGroup Condition="'$(NexusBuildStamp)' != ''">
+      <InformationalVersion>$(Version)+$(NexusBuildStamp)</InformationalVersion>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(NexusBuildStamp)' != ''">
+      <AssemblyMetadata Include="NexusBuildStamp" Value="$(NexusBuildStamp)" />
+    </ItemGroup>
+  </Target>
 </Project>

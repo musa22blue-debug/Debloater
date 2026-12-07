@@ -1,0 +1,87 @@
+# Handoff — start the local chat here
+
+The cloud chat could compile Nexus but never run it. A local Windows chat can run
+it, screenshot it and fix what is actually wrong. This file carries the memory
+across so the new chat does not start from zero.
+
+## 1. Get the code (once, on Windows)
+
+The work is on the `ember-1.0` branch. Clone it, or switch to it in an existing
+checkout:
+
+```powershell
+git clone https://github.com/musa22blue-debug/Debloater.git Nexus
+cd Nexus
+git switch ember-1.0
+
+# build the current source without pulling main over it
+.\Run-Nexus.cmd -NoUpdate
+```
+
+If `Run-Nexus.cmd` complains that Nexus is running, close the app first. If the
+folder is not a git checkout, use `-NoUpdate` as above anyway; the app still
+builds from what is on disk.
+
+## 2. Paste this prompt into the new local chat
+
+```text
+You are taking over Nexus Tweaking Utility (WPF, .NET 8) in this local Windows
+checkout. I am the owner. The previous agent could compile the app but never saw
+it run, so the UI still reads as flat and unfinished to me.
+
+Before you touch code:
+1. Read AGENTS.md, docs/DESIGN-BRIEF.md and docs/ARCHITECTURE.md, in that order.
+   AGENTS.md is the project memory. docs/DESIGN-BRIEF.md is the visual contract:
+   it contains my complaint, the diagnosis, the light/material spec and the
+   phase plan. Do not invent a different direction and do not restart Ember.
+2. Build it:
+   dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
+3. Capture the real UI:
+   powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
+   Then OPEN every PNG it writes. Describe honestly what is wrong: focal point,
+   contrast, spacing, type sizes, material, light direction, motion cues. No
+   compliments, no guessing.
+4. Work through the phases in docs/DESIGN-BRIEF.md one at a time, starting with
+   Phase 1 (environment and elevation). After each phase, capture again and put
+   the before/after screenshots side by side before saying anything is better.
+
+Rules:
+- Never say "looks good", "smooth", "immersive" or "fixed" without a screenshot
+  you actually looked at in this conversation.
+- Keep the build at 0 warnings / 0 errors. A duplicate x:Key crashes WPF at
+  startup, so scan keys after every XAML edit.
+- Keep Ember and the six-palette contract. Remove hues and effects; do not add
+  more. One accent, one light direction, two elevations.
+- Motion must go through MotionPolicy and must still snap with reduced motion.
+- Do not commit or push until I say so. Version stays 1.0.0; the build stamp
+  identifies builds.
+- If a change needs hardware or DPI you cannot verify, say so instead of
+  claiming it works.
+
+What I care about, in order:
+1. It must feel like one lit room, not a black web page with coloured fog.
+2. Premium type and spacing: fewer, bigger, better aligned.
+3. Motion that feels expensive, not decorative.
+4. Zero visual noise: one focal point per screen, no stray glow, no mixed icons.
+
+Start with Phase 1 now. Show me Home at 1440x900 and at 1080x700 before you move
+to Phase 2.
+```
+
+## 3. What already exists (do not rebuild it)
+
+- v1.0.0 **Ember** shell: 248 px grouped sidebar, title bar, Home hero dial,
+  metric cards, load monitor, six secondary pages, splash, six dialogs.
+- Build identity: clickable title and sidebar chips with the update stamp and
+  build clock, a Build info dialog, Settings → Build → Details, What's New →
+  Build info, Ctrl K → Build info, and a per-build launch toast.
+- Six palettes (Ember Signal, Paragon Gold, Cyber Mint, Violet Storm, Ice Blue,
+  Selenite), three glass modes, three backdrops, reduced-motion gate.
+- Measured-only data policy with `n/a` sentinels.
+
+## 4. What is still unverified
+
+- Every visual claim in the README. The cloud agent wrote them as intent.
+- 1080×700 layout, 125 % display scaling, dialog overflow, live glass.
+- The capture script itself has never been run against a live window; if it
+  fails, fix the script first (it is a dev tool, not app code).

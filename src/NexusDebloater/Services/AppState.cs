@@ -19,15 +19,7 @@ public static class AppState
     private static Timer? _timer;
     private static bool _dirty;
 
-    private static string FilePath
-    {
-        get
-        {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
-            return Path.Combine(dir, "state.txt");
-        }
-    }
+    private static string FilePath => Path.Combine(AppInfo.DataFolder, "state.txt");
 
     public static string? Read(string key)
     {

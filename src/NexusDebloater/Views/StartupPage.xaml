@@ -26,8 +26,8 @@
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                                 VerticalAlignment="Center">
-                        <Border CornerRadius="999" Padding="8,2,9,3" Margin="0,0,6,0" Background="#14FF6B54"
-                                BorderBrush="#40FF6B54" BorderThickness="1">
+                        <Border CornerRadius="999" Padding="8,2,9,3" Margin="0,0,6,0" Background="#14FF7A63"
+                                BorderBrush="#40FF7A63" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -45,8 +45,8 @@
                                 VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#144CE3B4"/>
-                                    <Setter Property="BorderBrush" Value="#404CE3B4"/>
+                                    <Setter Property="Background" Value="#144FE0B2"/>
+                                    <Setter Property="BorderBrush" Value="#404FE0B2"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Enabled}" Value="False">
@@ -85,16 +85,17 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="8" Background="#10FFFFFF"
-                        BorderBrush="#1FFFFFFF" BorderThickness="1">
-                    <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="16"
-                               Foreground="{DynamicResource Page.Startup}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource PageHeaderIcon}">
+                    <Path Data="{StaticResource Ico.Startup}" Width="23" Height="23" Stretch="Uniform"
+                          Stroke="{DynamicResource Page.Startup}" StrokeThickness="1.7"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="BOOT SURFACE" Style="{StaticResource PageKicker}" Foreground="{DynamicResource Page.Startup}" Margin="1,0,0,3"/>
                     <TextBlock Text="Startup" Style="{StaticResource H0}"/>
                     <TextBlock x:Name="StartupSubtitle" Text="Reading startup entries..."
-                               Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                               Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
             <Button Grid.Column="1" Content="Refresh inventory" Style="{StaticResource GhostButton}"
@@ -106,7 +107,7 @@
             <Grid>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Style="{StaticResource IconChip}" Background="#224CE3B4" BorderBrush="#4D4CE3B4">
+                        <Border Style="{StaticResource IconChip}" Background="#224FE0B2" BorderBrush="#4D4FE0B2">
                             <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="12"
                                        Foreground="{DynamicResource Page.Startup}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -188,7 +189,7 @@
             <StackPanel>
                 <Grid>
                     <StackPanel Orientation="Horizontal">
-                        <Border Style="{StaticResource IconChip}" Background="#224CE3B4" BorderBrush="#4D4CE3B4">
+                        <Border Style="{StaticResource IconChip}" Background="#224FE0B2" BorderBrush="#4D4FE0B2">
                             <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="12"
                                        Foreground="{DynamicResource Page.Startup}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -241,7 +242,7 @@
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Tile}" Margin="5,0,0,0" Padding="13,11"
-                            Background="#14FF6B54" BorderBrush="#40FF6B54">
+                            Background="#14FF7A63" BorderBrush="#40FF7A63">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="4" Height="4" Fill="{DynamicResource Accent.Brush}" VerticalAlignment="Center"/>
