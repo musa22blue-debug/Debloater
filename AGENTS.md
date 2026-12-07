@@ -124,6 +124,7 @@ consistency**, **motion continuity**, and finally whether it still holds at
 | `src/NexusDebloater/Services/Detection/` | WMI inventory, live CPU/GPU/RAM/disk, processes, Appx + winget scan |
 | `vendor/Win11Debloat/` | Unmodified upstream catalogue and scripts (see `docs/ATTRIBUTION.md`) |
 | `tools/Capture-Nexus.ps1` | Windows screenshot harness used for visual QA |
+| `tools/Find-NexusCopies.ps1` | Read-only disk report: every Nexus folder, its size, branch and duplicates |
 | `docs/DESIGN-BRIEF.md` | The visual brief, diagnosis, spec and phase plan |
 | `docs/HANDOFF-PROMPT.md` | Ready-to-paste prompt for a fresh local chat |
 

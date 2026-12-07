@@ -41,6 +41,28 @@ If you already have the project folder, open PowerShell **in that folder**
 (`Shift` + right-click inside it → *Open PowerShell window here*) and run
 `git pull --ff-only origin main` there. Running it from `system32` can only fail.
 
+## Where your copies are, and what they cost
+
+A clone is about 60 MB, but every checkout grows its own `bin\`, `obj\` and
+`screenshots\` on top, so two copies can easily cost a gigabyte. If you are not
+sure where a clone landed, or you think you downloaded the source twice, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Detailed
+```
+
+It walks your profile (or `-Root D:\`), prints every `Nexus`, `Nexus-*` and
+`Debloater` folder with its size, git branch and origin, flags folders that are
+checkouts of the same repository, and lists stray `Nexus*.zip` files. It is
+read-only: nothing is deleted, moved or built. Keep one clone on `ember-1.0`;
+`bin\` and `obj\` can be deleted at any time and rebuilt.
+
+Without a clone yet, the same report runs from GitHub:
+
+```powershell
+irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/ember-1.0/tools/Find-NexusCopies.ps1 | iex
+```
+
 ## One-click launch (recommended)
 
 Double-click **Run-Nexus.cmd** at the repository root on Windows. It now updates

@@ -1,0 +1,299 @@
+# ===========================================================================
+#  NEXUS DISK CHECK - where every copy is, how big it is, what is a duplicate
+#
+#  Read-only. It prints folders, sizes, git branches, duplicate checkouts and
+#  stray Nexus zip files. It never deletes, moves, builds or downloads.
+#
+#  Usage:
+#    powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1
+#    powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Detailed
+#    powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Root D:\ -MaxDepth 3
+#
+#  Or, without a clone:
+#    irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/ember-1.0/tools/Find-NexusCopies.ps1 | iex
+# ===========================================================================
+
+[CmdletBinding()]
+param(
+    [string[]]$Root,
+    [ValidateRange(1, 8)][int]$MaxDepth = 4,
+    [switch]$Detailed
+)
+
+$ErrorActionPreference = 'Continue'
+
+function Format-Size {
+    param([double]$Bytes)
+
+    if ($Bytes -ge 1GB) { return ('{0:N2} GB' -f ($Bytes / 1GB)) }
+    if ($Bytes -ge 1MB) { return ('{0:N1} MB' -f ($Bytes / 1MB)) }
+    if ($Bytes -ge 1KB) { return ('{0:N0} KB' -f ($Bytes / 1KB)) }
+    return ('{0:N0} B' -f $Bytes)
+}
+
+function Get-FolderSize {
+    param([string]$LiteralPath)
+
+    $files = @(Get-ChildItem -LiteralPath $LiteralPath -Recurse -File -Force -ErrorAction SilentlyContinue)
+    if ($files.Count -eq 0) { return [double]0 }
+
+    $sum = ($files | Measure-Object -Property Length -Sum).Sum
+    if ($null -eq $sum) { return [double]0 }
+    return [double]$sum
+}
+
+function Get-ChildFolderSize {
+    param([string]$Parent, [string]$Name)
+
+    $path = [IO.Path]::Combine($Parent, $Name)
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    return (Get-FolderSize $path)
+}
+
+function Get-GitValue {
+    param([string]$Repo, [string[]]$Arguments)
+
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return '' }
+
+    $value = & git -C $Repo @Arguments 2>$null
+    if ($LASTEXITCODE -ne 0 -or $null -eq $value) { return '' }
+    return ([string]$value).Trim()
+}
+
+# ------------------------------------------------------------------- roots --
+
+$roots = @()
+if ($Root -and $Root.Count -gt 0) {
+    $roots = @($Root)
+}
+elseif ($env:USERPROFILE) {
+    $roots = @($env:USERPROFILE)
+}
+elseif ($env:HOME) {
+    $roots = @($env:HOME)
+}
+
+if ($roots.Count -eq 0) {
+    Write-Host 'Could not work out your home folder. Pass one explicitly, for example:' -ForegroundColor Red
+    Write-Host '  powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Root C:\Users\you' -ForegroundColor Gray
+    exit 1
+}
+
+Write-Host ''
+Write-Host '  +--------------------------------------------------------------+' -ForegroundColor DarkGray
+Write-Host '  |  N E X U S   -   disk check                                   |' -ForegroundColor White
+Write-Host '  |  read-only: nothing is deleted, moved or built               |' -ForegroundColor DarkGray
+Write-Host '  +--------------------------------------------------------------+' -ForegroundColor DarkGray
+
+# ------------------------------------------------------------------- scan --
+
+# Walk one level at a time so huge machine-only folders are never entered:
+# descending into AppData or a package cache would make this take minutes.
+$skipNames = @('AppData', 'node_modules', '.git', '$Recycle.Bin', 'Windows', 'ProgramData',
+    'Microsoft', 'Packages', 'Temp', '.nuget', '.dotnet', 'bin', 'obj')
+$names = New-Object System.Collections.Generic.List[string]
+
+foreach ($rootPath in $roots) {
+    if (-not (Test-Path -LiteralPath $rootPath)) {
+        Write-Host ('  skipping missing folder: ' + $rootPath) -ForegroundColor DarkGray
+        continue
+    }
+
+    $resolved = (Resolve-Path -LiteralPath $rootPath).Path
+    Write-Host ('  scanning ' + $resolved + ' (depth ' + $MaxDepth + ') ...') -ForegroundColor DarkGray
+
+    $queue = New-Object System.Collections.Generic.Queue[object]
+    $queue.Enqueue([pscustomobject]@{ Path = $resolved; Depth = 0 })
+
+    while ($queue.Count -gt 0) {
+        $current = $queue.Dequeue()
+        if ($current.Depth -ge $MaxDepth) { continue }
+
+        $children = @(Get-ChildItem -LiteralPath $current.Path -Directory -Force -ErrorAction SilentlyContinue |
+            Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+
+        foreach ($child in $children) {
+            if ($child.Name -match '^(Nexus$|Nexus-|Debloater$)') {
+                if (-not $names.Contains($child.FullName)) {
+                    $names.Add($child.FullName) | Out-Null
+                }
+            }
+
+            if ($skipNames -contains $child.Name) { continue }
+            $queue.Enqueue([pscustomobject]@{ Path = $child.FullName; Depth = ($current.Depth + 1) })
+        }
+    }
+}
+
+# ------------------------------------------------------------------ report --
+
+$copies = @()
+
+foreach ($path in $names) {
+    $hasAgents = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'AGENTS.md'))
+    $hasBrief = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'docs', 'DESIGN-BRIEF.md'))
+    $hasProject = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'src', 'NexusDebloater', 'NexusDebloater.csproj'))
+    $hasRunner = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'Run-Nexus.cmd'))
+    $hasGit = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.git'))
+    $hasSourceRecord = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.nexus-source'))
+
+    $kind = 'folder'
+    if ($hasAgents -and $hasBrief) { $kind = 'handoff clone' }
+    elseif ($hasProject) { $kind = 'source copy' }
+    elseif ($hasRunner) { $kind = 'installer copy' }
+    elseif ($hasSourceRecord) { $kind = 'downloaded source' }
+
+    $branch = ''
+    $remote = ''
+    if ($hasGit) {
+        $branch = Get-GitValue -Repo $path -Arguments @('rev-parse', '--abbrev-ref', 'HEAD')
+        $remote = Get-GitValue -Repo $path -Arguments @('config', '--get', 'remote.origin.url')
+    }
+
+    $modified = [datetime]::MinValue
+    $item = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+    if ($null -ne $item) { $modified = $item.LastWriteTime }
+
+    $copies += [pscustomobject]@{
+        Path = $path
+        Kind = $kind
+        Branch = $branch
+        Remote = $remote
+        HasGit = $hasGit
+        Size = [double](Get-FolderSize $path)
+        Modified = $modified
+    }
+}
+
+$copies = @($copies | Sort-Object -Property Size -Descending)
+
+Write-Host ''
+Write-Host ('NEXUS FOLDERS  (' + $copies.Count + ' found)') -ForegroundColor Cyan
+Write-Host ''
+
+if ($copies.Count -eq 0) {
+    Write-Host '  Nothing named Nexus, Nexus-* or Debloater was found.' -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host ('  The clone may be on another drive or deeper than ' + $MaxDepth + ' folders:') -ForegroundColor Gray
+    Write-Host '    -Root D:\ -MaxDepth 5' -ForegroundColor Gray
+    Write-Host '    -Root C:\Users\you\Projects -MaxDepth 6' -ForegroundColor Gray
+    Write-Host '  If you never ran the git clone, Nexus-Ember does not exist yet; only' -ForegroundColor Gray
+    Write-Host '  %USERPROFILE%\Nexus from the one-line installer would be there.' -ForegroundColor Gray
+}
+
+foreach ($copy in $copies) {
+    $sizeText = ('{0,10}' -f (Format-Size $copy.Size))
+    $kindText = $copy.Kind.PadRight(16)
+    $branchText = 'no git'
+    if ($copy.Branch) { $branchText = $copy.Branch }
+    $modifiedText = ''
+    if ($copy.Modified -ne [datetime]::MinValue) { $modifiedText = $copy.Modified.ToString('yyyy-MM-dd HH:mm') }
+
+    Write-Host ('  ' + $sizeText + '  ' + $kindText + '  ' + $branchText.PadRight(14) + '  ' + $modifiedText) -ForegroundColor White
+    Write-Host ('            ' + $copy.Path) -ForegroundColor Gray
+
+    if ($Detailed) {
+        $parts = @(
+            @{ Label = '.git'; Parent = $copy.Path; Name = '.git' },
+            @{ Label = 'src\NexusDebloater\bin'; Parent = [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater'); Name = 'bin' },
+            @{ Label = 'src\NexusDebloater\obj'; Parent = [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater'); Name = 'obj' },
+            @{ Label = 'screenshots'; Parent = $copy.Path; Name = 'screenshots' },
+            @{ Label = 'vendor'; Parent = $copy.Path; Name = 'vendor' },
+            @{ Label = 'src'; Parent = $copy.Path; Name = 'src' }
+        )
+
+        foreach ($part in $parts) {
+            $partSize = Get-ChildFolderSize -Parent $part.Parent -Name $part.Name
+            if ($null -eq $partSize) { continue }
+            Write-Host ('              ' + $part.Label.PadRight(24) + (Format-Size $partSize)) -ForegroundColor DarkGray
+        }
+    }
+}
+
+if ($copies.Count -gt 0) {
+    $total = ($copies | Measure-Object -Property Size -Sum).Sum
+    Write-Host ''
+    Write-Host ('  TOTAL  ' + (Format-Size ([double]$total))) -ForegroundColor White
+}
+
+# -------------------------------------------------------------- duplicates --
+
+Write-Host ''
+Write-Host 'DUPLICATES' -ForegroundColor Cyan
+
+$duplicates = @($copies | Where-Object { $_.Remote } |
+    Group-Object -Property Remote | Where-Object { $_.Count -gt 1 })
+
+if ($duplicates.Count -eq 0) {
+    Write-Host '  No two folders share the same GitHub origin.' -ForegroundColor DarkGray
+}
+else {
+    foreach ($group in $duplicates) {
+        Write-Host ('  ' + $group.Count + ' checkouts of ' + $group.Name) -ForegroundColor Yellow
+        foreach ($copy in $group.Group) {
+            Write-Host ('    ' + $copy.Path + '   (' + (Format-Size $copy.Size) + ', ' + $copy.Branch + ')') -ForegroundColor Gray
+        }
+    }
+    Write-Host '  Keep one. Delete the other only after git status in it is clean.' -ForegroundColor DarkGray
+}
+
+$noGit = @($copies | Where-Object { -not $_.HasGit -and $_.Kind -ne 'folder' })
+if ($noGit.Count -gt 0) {
+    Write-Host ''
+    Write-Host '  Without .git: these cannot be updated with git; Run-Nexus downloads' -ForegroundColor DarkGray
+    Write-Host '  the source archive again on every update.' -ForegroundColor DarkGray
+}
+
+# --------------------------------------------------------------- leftovers --
+
+Write-Host ''
+Write-Host 'ZIPS AND LEFTOVERS' -ForegroundColor Cyan
+
+$leftoverDirs = @()
+foreach ($rootPath in $roots) {
+    $leftoverDirs += $rootPath
+    $leftoverDirs += [IO.Path]::Combine($rootPath, 'Downloads')
+    $leftoverDirs += [IO.Path]::Combine($rootPath, 'Desktop')
+    $leftoverDirs += [IO.Path]::Combine($rootPath, 'Documents')
+}
+$leftoverDirs = @($leftoverDirs | Select-Object -Unique)
+
+$zips = @()
+foreach ($dirPath in $leftoverDirs) {
+    if (-not (Test-Path -LiteralPath $dirPath)) { continue }
+
+    $found = @(Get-ChildItem -LiteralPath $dirPath -File -Filter 'Nexus*.zip' -Force -ErrorAction SilentlyContinue)
+    if ($found.Count -gt 0) { $zips += $found }
+}
+
+if ($zips.Count -eq 0) {
+    Write-Host '  No Nexus zip files in your profile, Downloads, Desktop or Documents.' -ForegroundColor DarkGray
+}
+else {
+    $zipTotal = [double]0
+    foreach ($zip in ($zips | Sort-Object -Property Length -Descending)) {
+        $zipTotal += $zip.Length
+        Write-Host ('  ' + ('{0,10}' -f (Format-Size ([double]$zip.Length))) + '  ' + $zip.FullName) -ForegroundColor Gray
+    }
+    Write-Host ('  ' + ('{0,10}' -f (Format-Size $zipTotal)) + '  total in zip files') -ForegroundColor White
+    Write-Host '  Keep at most one backup; the rest are duplicates of source you have.' -ForegroundColor DarkGray
+}
+
+if ($env:LOCALAPPDATA) {
+    $runtime = [IO.Path]::Combine($env:LOCALAPPDATA, 'NexusDebloater')
+    if (Test-Path -LiteralPath $runtime) {
+        Write-Host ''
+        Write-Host ('  Runtime data  ' + $runtime) -ForegroundColor Gray
+        Write-Host ('                ' + (Format-Size (Get-FolderSize $runtime)) + '  (state, logs, scan cache, reports)') -ForegroundColor DarkGray
+    }
+}
+
+# -------------------------------------------------------------------- tips --
+
+Write-Host ''
+Write-Host 'WHAT TO KEEP' -ForegroundColor Cyan
+Write-Host '  One clone: the folder with AGENTS.md and docs\DESIGN-BRIEF.md, on ember-1.0.' -ForegroundColor Gray
+Write-Host '  bin\ and obj\ are rebuilt from source; deleting them reclaims space safely.' -ForegroundColor Gray
+Write-Host '  One backup zip at most. Everything else here is a duplicate.' -ForegroundColor Gray
+Write-Host '  This script changed nothing.' -ForegroundColor DarkGray
+Write-Host ''
