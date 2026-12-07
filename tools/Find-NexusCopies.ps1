@@ -246,7 +246,7 @@ foreach ($copy in $copies) {
     Write-Host ('            ' + $copy.Path) -ForegroundColor Gray
 
     if ($env:SystemRoot -and $copy.Path.StartsWith($env:SystemRoot, [StringComparison]::OrdinalIgnoreCase)) {
-        Write-Host '              inside Windows - move this folder to your profile before building.' -ForegroundColor Yellow
+        Write-Host '              inside Windows - do not build here; re-clone into your profile.' -ForegroundColor Yellow
     }
 
     if ($Detailed) {
