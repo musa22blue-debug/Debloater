@@ -47,7 +47,17 @@ A clean `ember-1.0` checkout is about 9 MB; a built copy adds roughly 50 MB of
 `bin\` and `obj\` and grows `screenshots\` on top. NuGet packages are stored
 once in `%USERPROFILE%\.nuget\packages` and shared, not copied per clone. If you
 are not sure where a clone landed, or you think you downloaded the source twice,
-run:
+check these two first, then run the report (one-liner below):
+
+- `%USERPROFILE%\Nexus-Ember` — clone run from your home folder
+- `%USERPROFILE%\Nexus\Nexus-Ember` — clone run from inside the installed copy
+
+```powershell
+Get-ChildItem $env:USERPROFILE -Directory -Filter 'Nexus-Ember' -Recurse -Depth 3 `
+  -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
+```
+
+For the full report:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Detailed

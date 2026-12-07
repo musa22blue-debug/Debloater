@@ -10,8 +10,9 @@ The work is on the `ember-1.0` branch. Clone it, or switch to it in an existing
 checkout:
 
 ```powershell
-git clone https://github.com/musa22blue-debug/Debloater.git Nexus-Ember
-cd Nexus-Ember
+$target = Join-Path $env:USERPROFILE 'Nexus-Ember'
+git clone https://github.com/musa22blue-debug/Deboater.git $target
+Set-Location $target
 git switch ember-1.0
 
 # build the current source without pulling main over it
@@ -19,7 +20,10 @@ git switch ember-1.0
 ```
 
 The one-line installer (`Get-Nexus.ps1`) already uses `%USERPROFILE%\Nexus`, so
-clone into `Nexus-Ember`; cloning over that existing folder fails.
+clone into `Nexus-Ember`; cloning over that existing folder fails. The absolute
+`$target` is deliberate: a relative `git clone ... Nexus-Ember` run from inside
+`%USERPROFILE%\Nexus` creates `%USERPROFILE%\Nexus\Nexus-Ember`, which is easy
+to lose. With `$target` the clone is always `%USERPROFILE%\Nexus-Ember`.
 
 If `Run-Nexus.cmd` complains that Nexus is running, close the app first. On a
 non-`main` branch the launcher builds the source on disk and never switches
@@ -41,9 +45,10 @@ copy. Open the **new clone** — the one that contains `AGENTS.md` and
    It should print the Nexus-Ember folder and `ember-1.0`.
 4. Paste the prompt from section 3.
 
-If you cannot find the folder, run `tools\Find-NexusCopies.ps1` (read-only; it
-lists every Nexus folder with its size and branch) or read "Where your copies
-are" in README.md.
+If you cannot find the folder, check `%USERPROFILE%\Nexus-Ember` and
+`%USERPROFILE%\Nexus\Nexus-Ember` first, then run
+`tools\Find-NexusCopies.ps1` (read-only; it lists every Nexus folder with its
+size and branch) or read "Where your copies are" in README.md.
 
 Freebuff keeps its project database and settings in `.freebuff\` inside the
 project; git ignores that folder.
