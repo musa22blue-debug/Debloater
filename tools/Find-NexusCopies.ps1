@@ -160,7 +160,7 @@ if (-not $Root -and $env:OS -eq 'Windows_NT') {
         $system32 = [IO.Path]::Combine($env:SystemRoot, 'System32')
         if (Test-Path -LiteralPath $system32) {
             Write-Host ('  checking ' + $system32 + ' ...') -ForegroundColor DarkGray
-            Find-NexusUnder -Start $system32 -Depth 1 -Skip $skipNames -Into $names
+            Find-NexusUnder -Start $system32 -Depth 2 -Skip $skipNames -Into $names
         }
     }
 }
@@ -244,6 +244,10 @@ foreach ($copy in $copies) {
 
     Write-Host ('  ' + $sizeText + '  ' + $kindText + '  ' + $branchText.PadRight(14) + '  ' + $modifiedText) -ForegroundColor White
     Write-Host ('            ' + $copy.Path) -ForegroundColor Gray
+
+    if ($env:SystemRoot -and $copy.Path.StartsWith($env:SystemRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        Write-Host '              inside Windows - move this folder to your profile before building.' -ForegroundColor Yellow
+    }
 
     if ($Detailed) {
         $detailPaths = @(

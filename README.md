@@ -52,7 +52,10 @@ check these three first, then run the report (one-liner below):
 - `%USERPROFILE%\Nexus-Ember` — clone run from your home folder
 - `%USERPROFILE%\Nexus\Nexus-Ember` — clone run from inside the installed copy
 - `C:\Windows\System32\Nexus-Ember` — clone run from an administrator PowerShell
-  (the `system32` start the section above warns about)
+  (the `system32` start the section above warns about), or deeper under
+  `System32`, for example `System32\Nexus\Nexus-Ember`
+
+Never build in place under `C:\Windows`; move the folder to your profile first.
 
 What is `%USERPROFILE%\Nexus` itself? Ask git:
 `git -C "$env:USERPROFILE\Nexus" status -sb`. If it answers with a branch, that
