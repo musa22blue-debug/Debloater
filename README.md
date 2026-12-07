@@ -55,8 +55,9 @@ It walks your profile (or `-Root D:\`), prints every `Nexus`, `Nexus-*` and
 `Debloater` folder with its size, git branch and origin, flags folders that are
 checkouts of the same repository, and lists stray `Nexus*.zip` files. For the
 folder it prints, `explorer.exe "<path>"` opens it. It is read-only: nothing is
-deleted, moved or built. Keep one clone on `ember-1.0`; `bin\` and `obj\` can be
-deleted at any time and rebuilt.
+deleted, moved or built. Keep one clone on `ember-1.0`; to remove another, check
+`git status` in it is clean and delete the folder (Recycle Bin is fine). `bin\`
+and `obj\` can be deleted from the one you keep at any time; they are rebuilt.
 
 Without a clone yet, the same report runs from GitHub:
 

@@ -34,6 +34,10 @@ function Format-Size {
 function Get-FolderSize {
     param([string]$LiteralPath)
 
+    if (Test-Path -LiteralPath $LiteralPath -PathType Leaf) {
+        return [double](Get-Item -LiteralPath $LiteralPath -ErrorAction SilentlyContinue).Length
+    }
+
     $files = @(Get-ChildItem -LiteralPath $LiteralPath -Recurse -File -Force -ErrorAction SilentlyContinue)
     if ($files.Count -eq 0) { return [double]0 }
 
@@ -42,12 +46,18 @@ function Get-FolderSize {
     return [double]$sum
 }
 
-function Get-ChildFolderSize {
-    param([string]$Parent, [string]$Name)
+# https://github.com/org/repo, git@github.com:org/repo and ssh://git@... are
+# the same checkout; compare them without the transport.
+function Get-OriginKey {
+    param([string]$Remote)
 
-    $path = [IO.Path]::Combine($Parent, $Name)
-    if (-not (Test-Path -LiteralPath $path)) { return $null }
-    return (Get-FolderSize $path)
+    if (-not $Remote) { return '' }
+    $key = $Remote.Trim().ToLowerInvariant()
+    $key = $key -replace '^git@([^:]+):', '$1/'
+    $key = $key -replace '^(https?|ssh)://', ''
+    $key = $key -replace '^[^@/]+@', ''
+    $key = $key -replace '\.git$', ''
+    return $key
 }
 
 function Get-GitValue {
@@ -93,6 +103,32 @@ $skipNames = @('AppData', 'node_modules', '.git', '$Recycle.Bin', 'Windows', 'Pr
     'Microsoft', 'Packages', 'Temp', '.nuget', '.dotnet', 'bin', 'obj')
 $names = New-Object System.Collections.Generic.List[string]
 
+function Find-NexusUnder {
+    param([string]$Start, [int]$Depth, [string[]]$Skip, [System.Collections.Generic.List[string]]$Into)
+
+    $queue = New-Object System.Collections.Generic.Queue[object]
+    $queue.Enqueue([pscustomobject]@{ Path = $Start; Depth = 0 })
+
+    while ($queue.Count -gt 0) {
+        $current = $queue.Dequeue()
+        if ($current.Depth -ge $Depth) { continue }
+
+        $children = @(Get-ChildItem -LiteralPath $current.Path -Directory -Force -ErrorAction SilentlyContinue |
+            Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+
+        foreach ($child in $children) {
+            if ($child.Name -match '^(Nexus$|Nexus-|Debloater$)') {
+                if (-not $Into.Contains($child.FullName)) {
+                    $Into.Add($child.FullName) | Out-Null
+                }
+            }
+
+            if ($Skip -contains $child.Name) { continue }
+            $queue.Enqueue([pscustomobject]@{ Path = $child.FullName; Depth = ($current.Depth + 1) })
+        }
+    }
+}
+
 foreach ($rootPath in $roots) {
     if (-not (Test-Path -LiteralPath $rootPath)) {
         Write-Host ('  skipping missing folder: ' + $rootPath) -ForegroundColor DarkGray
@@ -101,27 +137,21 @@ foreach ($rootPath in $roots) {
 
     $resolved = (Resolve-Path -LiteralPath $rootPath).Path
     Write-Host ('  scanning ' + $resolved + ' (depth ' + $MaxDepth + ') ...') -ForegroundColor DarkGray
+    Find-NexusUnder -Start $resolved -Depth $MaxDepth -Skip $skipNames -Into $names
+}
 
-    $queue = New-Object System.Collections.Generic.Queue[object]
-    $queue.Enqueue([pscustomobject]@{ Path = $resolved; Depth = 0 })
+# A clone made from C:\ or D:\ is outside the profile. Check the top of each
+# fixed drive as well, so "nothing found" really means nothing found.
+if (-not $Root -and $env:OS -eq 'Windows_NT') {
+    $driveSkip = @($skipNames + @('Users', 'Program Files', 'Program Files (x86)'))
 
-    while ($queue.Count -gt 0) {
-        $current = $queue.Dequeue()
-        if ($current.Depth -ge $MaxDepth) { continue }
+    # Fixed disks only: a disconnected mapped drive must not stall the scan.
+    foreach ($drive in @([IO.DriveInfo]::GetDrives())) {
+        if ($drive.DriveType -ne [IO.DriveType]::Fixed) { continue }
 
-        $children = @(Get-ChildItem -LiteralPath $current.Path -Directory -Force -ErrorAction SilentlyContinue |
-            Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
-
-        foreach ($child in $children) {
-            if ($child.Name -match '^(Nexus$|Nexus-|Debloater$)') {
-                if (-not $names.Contains($child.FullName)) {
-                    $names.Add($child.FullName) | Out-Null
-                }
-            }
-
-            if ($skipNames -contains $child.Name) { continue }
-            $queue.Enqueue([pscustomobject]@{ Path = $child.FullName; Depth = ($current.Depth + 1) })
-        }
+        $driveRoot = $drive.RootDirectory.FullName
+        Write-Host ('  checking ' + $driveRoot + ' ...') -ForegroundColor DarkGray
+        Find-NexusUnder -Start $driveRoot -Depth 2 -Skip $driveSkip -Into $names
     }
 }
 
@@ -170,6 +200,7 @@ foreach ($path in $names) {
         Kind = $kind
         Branch = $branch
         Remote = $remote
+        Origin = (Get-OriginKey $remote)
         Stamp = $stamp
         HasGit = $hasGit
         Size = [double](Get-FolderSize $path)
@@ -236,8 +267,8 @@ Write-Host 'DUPLICATES' -ForegroundColor Cyan
 
 $duplicateSets = @()
 
-foreach ($group in @($copies | Where-Object { $_.Remote } |
-        Group-Object -Property Remote | Where-Object { $_.Count -gt 1 })) {
+foreach ($group in @($copies | Where-Object { $_.Origin } |
+        Group-Object -Property Origin | Where-Object { $_.Count -gt 1 })) {
     $duplicateSets += [pscustomobject]@{
         Label = ('checkouts of ' + $group.Name)
         Copies = @($group.Group)
@@ -293,7 +324,9 @@ $zips = @()
 foreach ($dirPath in $leftoverDirs) {
     if (-not (Test-Path -LiteralPath $dirPath)) { continue }
 
-    $found = @(Get-ChildItem -LiteralPath $dirPath -File -Filter 'Nexus*.zip' -Force -ErrorAction SilentlyContinue)
+    # GitHub names the archive after the repository: Debloater-main.zip.
+    $found = @(Get-ChildItem -LiteralPath $dirPath -File -Filter '*.zip' -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(Nexus|Debloater)' })
     if ($found.Count -gt 0) { $zips += $found }
 }
 
