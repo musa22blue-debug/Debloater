@@ -10,13 +10,16 @@ The work is on the `ember-1.0` branch. Clone it, or switch to it in an existing
 checkout:
 
 ```powershell
-git clone https://github.com/musa22blue-debug/Debloater.git Nexus
-cd Nexus
+git clone https://github.com/musa22blue-debug/Debloater.git Nexus-Ember
+cd Nexus-Ember
 git switch ember-1.0
 
 # build the current source without pulling main over it
 .\Run-Nexus.cmd -NoUpdate
 ```
+
+The one-line installer (`Get-Nexus.ps1`) already uses `%USERPROFILE%\Nexus`, so
+clone into `Nexus-Ember`; cloning over that existing folder fails.
 
 If `Run-Nexus.cmd` complains that Nexus is running, close the app first. On a
 non-`main` branch the launcher builds the source on disk and never switches
@@ -29,22 +32,23 @@ Freebuff Desktop works on the folder it is given; a Cloud chat only sees its own
 copy. Open the **new clone** — the one that contains `AGENTS.md` and
 `docs\DESIGN-BRIEF.md`, not an older checkout:
 
-1. Press **Ctrl+O** (**Open project**) and choose that `Nexus` folder.
+1. Press **Ctrl+O** (**Open project**) — or use the project selector above the
+   composer — and choose that `Nexus-Ember` folder.
 2. Press **Ctrl+T** for a new chat. In the composer, the Local/Cloud selector
    next to the model picker must read **Local**.
 3. Have it prove where it is before anything else:
    `pwd; git branch --show-current; git status -sb`
-   It should print the Nexus folder and `ember-1.0`.
+   It should print the Nexus-Ember folder and `ember-1.0`.
 4. Paste the prompt from section 3.
 
-Freebuff keeps its chat state in `.freebuff\` inside the project; git ignores
-that folder.
+Freebuff keeps its project database and settings in `.freebuff\` inside the
+project; git ignores that folder.
 
 Terminal alternative (the same agent, started in the folder; needs Node 16+):
 
 ```powershell
 npm install -g freebuff
-cd C:\path\to\Nexus
+cd C:\path\to\Nexus-Ember
 freebuff
 ```
 
@@ -54,7 +58,7 @@ freebuff
 You are taking over Nexus Tweaking Utility (WPF, .NET 8) in this local Windows
 checkout. I am the owner. The previous agent could compile the app but never saw
 it run, so the UI still reads as flat and unfinished to me. Confirm you are in
-the Nexus folder on branch ember-1.0 before starting.
+the Nexus-Ember folder on branch ember-1.0 before starting.
 
 Before you touch code:
 1. Read AGENTS.md, docs/DESIGN-BRIEF.md and docs/ARCHITECTURE.md, in that order.
