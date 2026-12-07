@@ -51,6 +51,13 @@ check these two first, then run the report (one-liner below):
 
 - `%USERPROFILE%\Nexus-Ember` — clone run from your home folder
 - `%USERPROFILE%\Nexus\Nexus-Ember` — clone run from inside the installed copy
+- `C:\Windows\System32\Nexus-Ember` — clone run from an administrator PowerShell
+  (the `system32` start the section above warns about)
+
+What is `%USERPROFILE%\Nexus` itself? Ask git:
+`git -C "$env:USERPROFILE\Nexus" status -sb`. If it answers with a branch, that
+folder is a checkout and `git -C "$env:USERPROFILE\Nexus" switch ember-1.0` uses
+it; if it says "not a git repository", it is the installer copy.
 
 ```powershell
 Get-ChildItem $env:USERPROFILE -Directory -Filter 'Nexus-Ember' -Recurse -Depth 3 `
@@ -66,8 +73,8 @@ powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Detailed
 It walks your profile (or `-Root D:\`), prints every `Nexus`, `Nexus-*` and
 `Debloater` folder with its size, git branch and origin, flags folders that are
 checkouts of the same repository, and lists stray `Nexus*.zip` / `Debloater*.zip`
-files. For the
-folder it prints, `explorer.exe "<path>"` opens it. It is read-only: nothing is
+files. For the folder it prints, `explorer.exe "<path>"` opens it. It is
+read-only: nothing is
 deleted, moved or built. Keep one clone on `ember-1.0`; to remove another, check
 `git status` in it is clean and delete the folder (Recycle Bin is fine). `bin\`
 and `obj\` can be deleted from the one you keep at any time; they are rebuilt.

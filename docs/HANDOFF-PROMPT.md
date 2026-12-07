@@ -11,7 +11,7 @@ checkout:
 
 ```powershell
 $target = Join-Path $env:USERPROFILE 'Nexus-Ember'
-git clone https://github.com/musa22blue-debug/Deboater.git $target
+git clone https://github.com/musa22blue-debug/Debloater.git $target
 Set-Location $target
 git switch ember-1.0
 
