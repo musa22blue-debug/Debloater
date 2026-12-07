@@ -57,7 +57,9 @@ check these three first, then run the report (one-liner below):
 
 Never build in place under `C:\Windows`. Re-clone into your profile instead: a
 folder created under `System32` inherits permissions a normal, non-admin build
-cannot write to, and moving it keeps them.
+cannot write to, and moving it keeps them. Deleting the old copy needs an
+elevated PowerShell; list the parent folder with `-Force` before removing
+anything, and keep `%USERPROFILE%\Nexus` (the installer copy).
 
 What is `%USERPROFILE%\Nexus` itself? Ask git:
 `git -C "$env:USERPROFILE\Nexus" status -sb`. If it answers with a branch, that
