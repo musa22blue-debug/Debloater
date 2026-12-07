@@ -46,7 +46,7 @@ copy. Open the **new clone** — the one that contains `AGENTS.md` and
 2. Press **Ctrl+T** for a new chat. In the composer, the Local/Cloud selector
    next to the model picker must read **Local**.
 3. Have it prove where it is before anything else:
-   `pwd; git branch --show-current; git status -sb`
+   `git rev-parse --show-toplevel; git branch --show-current; git status -sb`
    It should print the Nexus-Ember folder and `ember-1.0`.
 4. Paste the prompt from section 3.
 
@@ -85,12 +85,14 @@ Do this now, in order — real commands and edits, not a plan:
    phase plan. Do not invent a different direction and do not restart Ember.
 2. Build it:
    dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
-   If it fails, fix the build before any visual work.
+   Close Nexus first if it is open; a running exe blocks the build. If the build
+   fails, fix it before any visual work.
 3. Capture the real UI:
    powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1
    powershell -ExecutionPolicy Bypass -File tools\Capture-Nexus.ps1 -Pages Home -Width 1080 -Height 700 -Label small
    If the harness fails, fix tools\Capture-Nexus.ps1 first; it has never run on
-   this machine. Do not guess and do not skip the screenshots.
+   this machine. If it still fails, report the exact error and stop. Do not
+   guess and do not skip the screenshots.
    Then OPEN every PNG it writes with your image tool. Describe honestly what is
    wrong: focal point, contrast, spacing, type sizes, material, light direction,
    motion cues. No compliments, no guessing. If you cannot open the images, say
