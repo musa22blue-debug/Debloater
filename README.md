@@ -53,9 +53,10 @@ powershell -ExecutionPolicy Bypass -File tools\Find-NexusCopies.ps1 -Detailed
 
 It walks your profile (or `-Root D:\`), prints every `Nexus`, `Nexus-*` and
 `Debloater` folder with its size, git branch and origin, flags folders that are
-checkouts of the same repository, and lists stray `Nexus*.zip` files. It is
-read-only: nothing is deleted, moved or built. Keep one clone on `ember-1.0`;
-`bin\` and `obj\` can be deleted at any time and rebuilt.
+checkouts of the same repository, and lists stray `Nexus*.zip` files. For the
+folder it prints, `explorer.exe "<path>"` opens it. It is read-only: nothing is
+deleted, moved or built. Keep one clone on `ember-1.0`; `bin\` and `obj\` can be
+deleted at any time and rebuilt.
 
 Without a clone yet, the same report runs from GitHub:
 

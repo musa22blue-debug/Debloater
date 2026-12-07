@@ -137,17 +137,28 @@ foreach ($path in $names) {
     $hasGit = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.git'))
     $hasSourceRecord = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.nexus-source'))
 
+    # Order matters: a downloaded install has both .nexus-source and src\, so
+    # the record has to win or the installer copy is misread as a source copy.
     $kind = 'folder'
     if ($hasAgents -and $hasBrief) { $kind = 'handoff clone' }
+    elseif ($hasSourceRecord) { $kind = 'downloaded install' }
     elseif ($hasProject) { $kind = 'source copy' }
     elseif ($hasRunner) { $kind = 'installer copy' }
-    elseif ($hasSourceRecord) { $kind = 'downloaded source' }
 
     $branch = ''
     $remote = ''
     if ($hasGit) {
         $branch = Get-GitValue -Repo $path -Arguments @('rev-parse', '--abbrev-ref', 'HEAD')
         $remote = Get-GitValue -Repo $path -Arguments @('config', '--get', 'remote.origin.url')
+    }
+
+    $stamp = ''
+    if ($hasSourceRecord) {
+        $stampFile = [IO.Path]::Combine($path, '.nexus-source')
+        if (Test-Path -LiteralPath $stampFile) {
+            $rawStamp = Get-Content -LiteralPath $stampFile -Raw -ErrorAction SilentlyContinue
+            if ($rawStamp) { $stamp = ([string]$rawStamp).Trim() }
+        }
     }
 
     $modified = [datetime]::MinValue
@@ -159,6 +170,7 @@ foreach ($path in $names) {
         Kind = $kind
         Branch = $branch
         Remote = $remote
+        Stamp = $stamp
         HasGit = $hasGit
         Size = [double](Get-FolderSize $path)
         Modified = $modified
@@ -183,7 +195,7 @@ if ($copies.Count -eq 0) {
 
 foreach ($copy in $copies) {
     $sizeText = ('{0,10}' -f (Format-Size $copy.Size))
-    $kindText = $copy.Kind.PadRight(16)
+    $kindText = $copy.Kind.PadRight(18)
     $branchText = 'no git'
     if ($copy.Branch) { $branchText = $copy.Branch }
     $modifiedText = ''
@@ -193,19 +205,20 @@ foreach ($copy in $copies) {
     Write-Host ('            ' + $copy.Path) -ForegroundColor Gray
 
     if ($Detailed) {
-        $parts = @(
-            @{ Label = '.git'; Parent = $copy.Path; Name = '.git' },
-            @{ Label = 'src\NexusDebloater\bin'; Parent = [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater'); Name = 'bin' },
-            @{ Label = 'src\NexusDebloater\obj'; Parent = [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater'); Name = 'obj' },
-            @{ Label = 'screenshots'; Parent = $copy.Path; Name = 'screenshots' },
-            @{ Label = 'vendor'; Parent = $copy.Path; Name = 'vendor' },
-            @{ Label = 'src'; Parent = $copy.Path; Name = 'src' }
+        $detailPaths = @(
+            [IO.Path]::Combine($copy.Path, '.git'),
+            [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater', 'bin'),
+            [IO.Path]::Combine($copy.Path, 'src', 'NexusDebloater', 'obj'),
+            [IO.Path]::Combine($copy.Path, 'screenshots'),
+            [IO.Path]::Combine($copy.Path, 'vendor'),
+            [IO.Path]::Combine($copy.Path, 'src')
         )
 
-        foreach ($part in $parts) {
-            $partSize = Get-ChildFolderSize -Parent $part.Parent -Name $part.Name
-            if ($null -eq $partSize) { continue }
-            Write-Host ('              ' + $part.Label.PadRight(24) + (Format-Size $partSize)) -ForegroundColor DarkGray
+        foreach ($detailPath in $detailPaths) {
+            if (-not (Test-Path -LiteralPath $detailPath)) { continue }
+            $label = $detailPath.Substring($copy.Path.Length).TrimStart(
+                [IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
+            Write-Host ('              ' + $label.PadRight(24) + (Format-Size (Get-FolderSize $detailPath))) -ForegroundColor DarkGray
         }
     }
 }
@@ -221,17 +234,35 @@ if ($copies.Count -gt 0) {
 Write-Host ''
 Write-Host 'DUPLICATES' -ForegroundColor Cyan
 
-$duplicates = @($copies | Where-Object { $_.Remote } |
-    Group-Object -Property Remote | Where-Object { $_.Count -gt 1 })
+$duplicateSets = @()
 
-if ($duplicates.Count -eq 0) {
-    Write-Host '  No two folders share the same GitHub origin.' -ForegroundColor DarkGray
+foreach ($group in @($copies | Where-Object { $_.Remote } |
+        Group-Object -Property Remote | Where-Object { $_.Count -gt 1 })) {
+    $duplicateSets += [pscustomobject]@{
+        Label = ('checkouts of ' + $group.Name)
+        Copies = @($group.Group)
+    }
+}
+
+foreach ($group in @($copies | Where-Object { -not $_.Remote -and $_.Stamp } |
+        Group-Object -Property Stamp | Where-Object { $_.Count -gt 1 })) {
+    $duplicateSets += [pscustomobject]@{
+        Label = ('downloads from ' + $group.Name)
+        Copies = @($group.Group)
+    }
+}
+
+if ($duplicateSets.Count -eq 0) {
+    Write-Host '  No two folders hold the same source. A copied folder without' -ForegroundColor DarkGray
+    Write-Host '  .nexus-source has no record to compare, so check sizes by eye.' -ForegroundColor DarkGray
 }
 else {
-    foreach ($group in $duplicates) {
-        Write-Host ('  ' + $group.Count + ' checkouts of ' + $group.Name) -ForegroundColor Yellow
-        foreach ($copy in $group.Group) {
-            Write-Host ('    ' + $copy.Path + '   (' + (Format-Size $copy.Size) + ', ' + $copy.Branch + ')') -ForegroundColor Gray
+    foreach ($set in $duplicateSets) {
+        Write-Host ('  ' + $set.Copies.Count + ' ' + $set.Label) -ForegroundColor Yellow
+        foreach ($copy in $set.Copies) {
+            $copyBranch = 'no git'
+            if ($copy.Branch) { $copyBranch = $copy.Branch }
+            Write-Host ('    ' + $copy.Path + '   (' + (Format-Size $copy.Size) + ', ' + $copyBranch + ')') -ForegroundColor Gray
         }
     }
     Write-Host '  Keep one. Delete the other only after git status in it is clean.' -ForegroundColor DarkGray
@@ -240,8 +271,8 @@ else {
 $noGit = @($copies | Where-Object { -not $_.HasGit -and $_.Kind -ne 'folder' })
 if ($noGit.Count -gt 0) {
     Write-Host ''
-    Write-Host '  Without .git: these cannot be updated with git; Run-Nexus downloads' -ForegroundColor DarkGray
-    Write-Host '  the source archive again on every update.' -ForegroundColor DarkGray
+    Write-Host '  Without .git: Run-Nexus compares the .nexus-source stamp and only' -ForegroundColor DarkGray
+    Write-Host '  downloads when GitHub has moved.' -ForegroundColor DarkGray
 }
 
 # --------------------------------------------------------------- leftovers --
@@ -293,6 +324,10 @@ if ($env:LOCALAPPDATA) {
 Write-Host ''
 Write-Host 'WHAT TO KEEP' -ForegroundColor Cyan
 Write-Host '  One clone: the folder with AGENTS.md and docs\DESIGN-BRIEF.md, on ember-1.0.' -ForegroundColor Gray
+$keep = @($copies | Where-Object { $_.Kind -eq 'handoff clone' } | Sort-Object -Property Size -Descending)
+if ($keep.Count -gt 0 -and $env:OS -eq 'Windows_NT') {
+    Write-Host ('  Open it: explorer.exe "' + $keep[0].Path + '"') -ForegroundColor Gray
+}
 Write-Host '  bin\ and obj\ are rebuilt from source; deleting them reclaims space safely.' -ForegroundColor Gray
 Write-Host '  One backup zip at most. Everything else here is a duplicate.' -ForegroundColor Gray
 Write-Host '  This script changed nothing.' -ForegroundColor DarkGray
