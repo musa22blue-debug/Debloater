@@ -374,7 +374,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Reduce motion" Style="{StaticResource SettingTitle}"/>
-                                <TextBlock Text="Stops page, hover, gauge, toast and ambience motion. Static styling and focus cues remain, so the interface never feels disabled."
+                                <TextBlock x:Name="MotionHint" Text="Stops page, hover, gauge, toast and ambience motion. Static styling and focus cues remain, so the interface never feels disabled."
                                            Style="{StaticResource SettingHint}"/>
                             </StackPanel>
                             <ToggleButton x:Name="ReduceMotionToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"

@@ -238,7 +238,7 @@
         </Style>
 
         <Style x:Key="MetricCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-            <Setter Property="Padding" Value="16,15"/>
+            <Setter Property="Padding" Value="18,16"/>
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="ClipToBounds" Value="True"/>
         </Style>
@@ -397,7 +397,7 @@
                     </Border>
                     <Rectangle Fill="{DynamicResource Aurora.Coral}" HorizontalAlignment="Left"
                                VerticalAlignment="Bottom" Width="260" Height="300" Margin="-30,0,0,-60"
-                               Opacity="0.35" IsHitTestVisible="False"/>
+                               Opacity="0.18" IsHitTestVisible="False"/>
 
                     <Grid>
                         <Grid.RowDefinitions>
@@ -532,12 +532,9 @@
                 <Image x:Name="BackdropEmber" Source="/Assets/nexus-ember.jpg" Stretch="UniformToFill"
                        Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False"/>
 
+                <!-- One bloom, not three. The page wash below carries the hue. -->
                 <Rectangle Fill="{DynamicResource Aurora.Coral}" HorizontalAlignment="Left" VerticalAlignment="Top"
-                           Width="820" Height="620" Margin="-260,-240,0,0" Opacity="0.40" IsHitTestVisible="False"/>
-                <Rectangle Fill="{DynamicResource Aurora.Sky}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                           Width="620" Height="540" Margin="0,-220,-200,0" Opacity="0.30" IsHitTestVisible="False"/>
-                <Rectangle Fill="{DynamicResource Aurora.Violet}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                           Width="700" Height="560" Margin="0,0,-240,-260" Opacity="0.22" IsHitTestVisible="False"/>
+                           Width="820" Height="620" Margin="-260,-240,0,0" Opacity="0.14" IsHitTestVisible="False"/>
                 <Border x:Name="PageWash" IsHitTestVisible="False" Opacity="0"
                         HorizontalAlignment="Right" VerticalAlignment="Top"
                         Width="780" Height="640" Margin="0,-280,-220,0">
@@ -548,22 +545,18 @@
                         </RadialGradientBrush>
                     </Border.Background>
                 </Border>
-                <Rectangle Fill="{StaticResource Dot.Lattice}" Opacity="0.045" IsHitTestVisible="False"/>
-                <Image Source="/Assets/nexus-glyph.png" Width="440" Height="440"
-                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-70,-90"
-                       Opacity="0.035" IsHitTestVisible="False"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Rectangle Fill="{StaticResource Dot.Lattice}" Opacity="0.022" IsHitTestVisible="False"/>
 
                 <Border IsHitTestVisible="False">
                     <Border.Background>
                         <RadialGradientBrush GradientOrigin="0.5,0.42" Center="0.5,0.42" RadiusX="0.72" RadiusY="0.72">
                             <GradientStop Color="#00000000" Offset="0.5"/>
-                            <GradientStop Color="#8C000000" Offset="1"/>
+                            <GradientStop Color="#59000000" Offset="1"/>
                         </RadialGradientBrush>
                     </Border.Background>
                 </Border>
 
-                <ctl:AuroraField x:Name="AmbientLayer" Intensity="0.5" Opacity="0.22"
+                <ctl:AuroraField x:Name="AmbientLayer" Intensity="0.5" Opacity="0.10"
                                  TintA="{DynamicResource Accent.Brush}"
                                  TintB="{DynamicResource Gold.Brush}"
                                  TintC="{DynamicResource Page.Resources}"/>
@@ -651,11 +644,11 @@
 
                             <!-- score hero -->
                             <Grid x:Name="ScoreHost" Margin="0,0,0,16">
-                                <Border x:Name="ScoreCard" CornerRadius="18" BorderThickness="1"
+                                <Border x:Name="ScoreCard" CornerRadius="16" BorderThickness="1"
                                         BorderBrush="{DynamicResource Card.RimHot}" ClipToBounds="True"
                                         Background="{DynamicResource Hero.Gradient}">
                                     <Border.Effect>
-                                        <DropShadowEffect Color="#000000" BlurRadius="30" ShadowDepth="10" Opacity="0.45"/>
+                                        <DropShadowEffect Color="#000000" BlurRadius="48" ShadowDepth="18" Opacity="0.48"/>
                                     </Border.Effect>
                                     <Grid>
                                         <Rectangle x:Name="HeroTexture" Opacity="0.10" IsHitTestVisible="False">
@@ -666,7 +659,7 @@
                                         <Border IsHitTestVisible="False" Background="{DynamicResource Hero.Scrim}"/>
                                         <Rectangle Fill="{DynamicResource Accent.Glow}" Width="430" Height="430"
                                                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-100,0,0,0"
-                                                   IsHitTestVisible="False" Opacity="0.7"/>
+                                                   IsHitTestVisible="False" Opacity="0.45"/>
                                         <Border Height="1" VerticalAlignment="Top" Margin="24,0"
                                                 Background="{DynamicResource Accent.Gradient}" Opacity="0.55"/>
 
@@ -805,9 +798,7 @@
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Processor" FontSize="11.5" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource Text.Primary}"
-                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="Processor" Style="{StaticResource MetricTitle}"/>
                                                     <TextBlock x:Name="CpuSub" Text="reading…" Style="{StaticResource Caption}"
                                                                FontSize="10" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
@@ -852,9 +843,7 @@
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Graphics" FontSize="11.5" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource Text.Primary}"
-                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="Graphics" Style="{StaticResource MetricTitle}"/>
                                                     <TextBlock x:Name="GpuSub" Text="reading…" Style="{StaticResource Caption}"
                                                                FontSize="10" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
@@ -899,9 +888,7 @@
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Memory" FontSize="11.5" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource Text.Primary}"
-                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="Memory" Style="{StaticResource MetricTitle}"/>
                                                     <TextBlock x:Name="MemSub" Text="reading…" Style="{StaticResource Caption}"
                                                                FontSize="10" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
@@ -952,9 +939,7 @@
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="System drive" FontSize="11.5" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource Text.Primary}"
-                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="Disk" Style="{StaticResource MetricTitle}"/>
                                                     <TextBlock x:Name="DiskSub" Text="reading…" Style="{StaticResource Caption}"
                                                                FontSize="10" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>

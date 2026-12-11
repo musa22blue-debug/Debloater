@@ -161,6 +161,9 @@ every themed key at runtime. Do not hardcode a hex that a theme should own.
   toast keyed to `BuildToken` so every rebuild announces itself.
 - Known visual debt is written down in `docs/DESIGN-BRIEF.md` ("Diagnosis" and
   "Phase plan"). Do not treat that list as optional polish; it is the work.
+- The Phase 1 atmosphere/elevation pass (one bloom, quieter wash, E1 rim, E2
+  hero) is in the tree but has never been seen on Windows. Verify it with the
+  capture loop before calling it done.
 - The cloud agent that produced this tree **never saw it run**. Every visual
   claim in the README is a design intent, not a verified result.
 

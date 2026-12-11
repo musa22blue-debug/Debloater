@@ -74,7 +74,7 @@ public partial class MainWindow : Window
     private bool _ambientMotion = true;
     private double _nebulaShown = 0.42;
     private double _emberShown;
-    private const double AmbientOpacity = 0.18;
+    private const double AmbientOpacity = 0.10;
     private double _lastChartMs;
     private int _chartDraws;
     private bool _checkingUpdate;
@@ -1641,7 +1641,7 @@ public partial class MainWindow : Window
 
         FrameworkElement?[] sequence = { HeaderBlock, ScoreHost, GaugeGrid, LowerGrid };
         for (var i = 0; i < sequence.Length; i++)
-            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 55));
+            if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 36));
     }
 
     private static void StaggerChildren(StackPanel page)
@@ -1756,13 +1756,13 @@ public partial class MainWindow : Window
             RadiusX = 0.5,
             RadiusY = 0.5
         };
-        wash.GradientStops.Add(new GradientStop(Color.FromArgb(80, colour.R, colour.G, colour.B), 0));
-        wash.GradientStops.Add(new GradientStop(Color.FromArgb(24, colour.R, colour.G, colour.B), 0.52));
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(64, colour.R, colour.G, colour.B), 0));
+        wash.GradientStops.Add(new GradientStop(Color.FromArgb(16, colour.R, colour.G, colour.B), 0.52));
         wash.GradientStops.Add(new GradientStop(Color.FromArgb(0, colour.R, colour.G, colour.B), 1));
         wash.Freeze();
         PageWash.Background = wash;
 
-        const double target = 0.72;
+        const double target = 0.38;
         PageWash.BeginAnimation(OpacityProperty, null);
         PageWash.Opacity = _washShown;
 

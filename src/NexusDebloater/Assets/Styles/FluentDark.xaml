@@ -89,11 +89,13 @@
         <GradientStop Color="#FF131319" Offset="0.44"/>
         <GradientStop Color="#FF0E0E13" Offset="1"/>
     </LinearGradientBrush>
+    <!-- Neutral by design: no palette changes this rim, so it is not rebuilt in
+         ThemeService.Push(). Only the hot hero rim follows the page hue. -->
     <LinearGradientBrush x:Key="Card.Rim" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#30FFFFFF" Offset="0"/>
-        <GradientStop Color="#14FFFFFF" Offset="0.28"/>
+        <GradientStop Color="#1CFFFFFF" Offset="0"/>
+        <GradientStop Color="#0EFFFFFF" Offset="0.28"/>
         <GradientStop Color="#08FFFFFF" Offset="0.72"/>
-        <GradientStop Color="#12FFFFFF" Offset="1"/>
+        <GradientStop Color="#10FFFFFF" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Card.RimHot" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#66FFB49E" Offset="0"/>
@@ -319,17 +321,17 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Caption" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Eyebrow" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Micro" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontSize" Value="11"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
     <Style x:Key="Metric" TargetType="TextBlock">
@@ -340,11 +342,11 @@
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
     </Style>
     <Style x:Key="ValueLg" TargetType="TextBlock" BasedOn="{StaticResource Metric}">
-        <Setter Property="FontSize" Value="34"/>
+        <Setter Property="FontSize" Value="36"/>
     </Style>
     <Style x:Key="ScoreValue" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
-        <Setter Property="FontSize" Value="38"/>
+        <Setter Property="FontSize" Value="44"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
@@ -378,6 +380,13 @@
         <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="18"/>
         <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+
+    <Style x:Key="MetricTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
     <Style x:Key="SectionHead" TargetType="TextBlock">
@@ -431,7 +440,7 @@
     </Style>
 
     <Style x:Key="TileLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Muted}"/>
     </Style>
@@ -451,7 +460,7 @@
     </Style>
 
     <Style x:Key="PillText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
     </Style>

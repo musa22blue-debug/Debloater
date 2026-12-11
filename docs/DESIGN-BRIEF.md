@@ -190,6 +190,9 @@ five read as a template.
 
 ### Phase 1 — Environment and elevation (biggest win)
 
+**Status 2026-12-11:** the atmosphere/elevation pass is in the tree on
+`ember-1.0`. It has not been seen on Windows yet; no screenshot exists.
+
 Files: `Views/MainWindow.xaml` atmosphere block, `Assets/Styles/FluentDark.xaml`
 card styles, `Controls/AuroraField.cs` defaults, backdrop JPEG.
 
@@ -286,3 +289,64 @@ Files: `MainWindow.xaml.cs` transitions, `Controls/HoverMotion.cs`, `Curves.cs`.
 - **Arc** — confidence with a single hue; colour used as identity, not decoration.
 
 Borrow the discipline. Do not import another product's layout or brand.
+
+---
+
+## 12. Reference teardown: Paragon Tweaks (PTU) and EXM Tweaks
+
+The owner named both products on 2026-12-11. Seen at the time of writing: the
+PTU desktop dashboard (paragontweaks.net/utilities) and EXM's in-app carousel
+screens (exmtweaks.com). These notes are about layout and craft, not assets.
+
+What PTU does that Nexus should copy:
+
+- **The room is charcoal, not black.** One soft red bloom sits behind the
+  content; the cards are 6–8 % lighter than the page. Nexus had three blooms at
+  0.22–0.40 plus a 0.72 page wash. That is the coloured fog the owner keeps
+  naming.
+- **One status strip, then data.** PTU's hero is a wide, low banner: score,
+  last cleanup, driver status, review button, one progress bar. The three live
+  cards below lead with a big measured number, a small ring and a chart. The eye
+  reads value → unit → trend without hunting.
+- **Red is signal, gold is status, everything else is neutral.** Page identity
+  never becomes surface paint. This matches Ember's one-accent rule.
+- **Cards have a lit top edge and a quiet interior.** No gradient noise inside;
+  the colour is around the data (ring, chart, number), not behind the text.
+- **The sidebar is dense but calm.** Group labels, 16 px icons, one active bar,
+  a user card at the bottom. No decorative texture behind the labels.
+
+What EXM does:
+
+- **Near-black page, one card film, one accent (pink).** Toggles, dots and small
+  icons carry the colour; the card surface stays flat and calm.
+- **Huge, confident type** (30–40 px card titles) and 20–24 px padding. It reads
+  as premium because it is not afraid of empty space.
+- **Dot grid at very low contrast**, not a visible pattern. Nexus already has
+  this; keep it at 2–3 %.
+
+What not to copy:
+
+- PTU's full information density. It fits a 1480 px window; at 1080×700 it would
+  crowd. Nexus keeps fewer rows and one chart.
+- EXM's mobile-scale titles in the desktop shell. A 40 px card title steals the
+  focus from the measured number.
+- Marketing renders, game logos, glass reflections and multicolour pills. They
+  belong to the sales page, not the utility.
+
+Changes made from this teardown (2026-12-11, unverified on Windows):
+
+- Atmosphere collapsed from three blooms to one 0.14 coral bloom; the page wash
+  dropped from 0.72 to 0.38 with lower alphas; vignette 0.55 → 0.35; lattice
+  0.045 → 0.022; corner glyph removed; ambient field 0.22 → 0.10.
+- Card rim lowered to the E1 spec (10 % top, 4–5 % sides), so cards separate by
+  fill and rim instead of glow.
+- Hero radius 18 → 16 to join the card system; its shadow set to E2
+  (48/18/0.48).
+- Metric cards gained 2 px more padding and a shared `MetricTitle` style (12 px);
+  values 34 → 36, score 38 → 44, captions/micro labels +0.5–1 px. This is an
+  early slice of Phase 2, listed here so it is not mistaken for drift.
+- The Home entrance stagger tightened from 55 ms to 36 ms.
+
+The remaining PTU gap is not another effect. It is **card hierarchy at a
+glance**: one number per card, one unit, one trend, and air around them. Judge
+the next screenshot against that, not against the number of glows.
