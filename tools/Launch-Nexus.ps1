@@ -288,6 +288,10 @@ function Invoke-GitUpdate {
     if (-not $git) { return $null }
     if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) { return $null }
 
+    # Windows PowerShell 5.1 turns native stderr into a terminating error while
+    # ErrorActionPreference is Stop. A blocked merge writes to stderr, so this
+    # function judges every git call by $LASTEXITCODE and lets stderr be captured.
+    $ErrorActionPreference = 'Continue'
     $env:GIT_TERMINAL_PROMPT = '0'
 
     try {
@@ -315,15 +319,6 @@ function Invoke-GitUpdate {
         # update. Only edits to tracked files can, and git itself refuses a
         # fast-forward it would have to overwrite, so the merge is the guard.
         $tracked = @(& git -C $Root status --porcelain --untracked-files=no 2>$null)
-        if ($tracked.Count -gt 0) {
-            if ($SaveLocalEdits) {
-                Write-Info 'Tracked files have local edits; -SaveLocalEdits keeps them in a stash if the update needs it.'
-            }
-            else {
-                Write-Warn 'Tracked files have local edits. Trying the fast-forward anyway;'
-                Write-Warn 'git refuses rather than overwrite them.'
-            }
-        }
 
         & git -C $Root fetch --quiet --prune origin $branch 2>$null
         if ($LASTEXITCODE -ne 0) {
@@ -332,6 +327,17 @@ function Invoke-GitUpdate {
         }
 
         $before = ([string](& git -C $Root rev-parse HEAD 2>$null)).Trim()
+        $stashed = $false
+
+        # A fast-forward needs HEAD to be behind the remote. If this branch has
+        # its own commits, no stash can make the update apply, so leave every
+        # edit in place and build the local branch.
+        & git -C $Root merge-base --is-ancestor HEAD ('origin/' + $branch) 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warn 'This branch has local commits that are not on GitHub, so it cannot fast-forward.'
+            Write-Warn 'Building the local branch; your files are not touched.'
+            return 'diverged'
+        }
 
         # Update the branch that is checked out, and only by fast-forward. The
         # launcher never switches branches and never resets local work.
@@ -347,6 +353,7 @@ function Invoke-GitUpdate {
             if ($LASTEXITCODE -eq 0) {
                 Write-Ok ('Saved ' + $tracked.Count + ' edited file(s) in a git stash: "' + $stashName + '"')
                 $tracked = @()
+                $stashed = $true
                 $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $branch) 2>&1)
                 $mergeCode = $LASTEXITCODE
             }
@@ -365,6 +372,10 @@ function Invoke-GitUpdate {
                     Write-Warn 'To keep those edits in a git stash and still update, run: Nexus.bat -SaveLocalEdits'
                 }
                 return 'dirty'
+            }
+
+            if ($stashed) {
+                Write-Warn 'Your edits are safe in a git stash, but the update still did not apply.'
             }
 
             $detail = ''

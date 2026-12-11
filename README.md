@@ -39,7 +39,9 @@ every launch.
 
 If you already have the project folder, open PowerShell **in that folder**
 (`Shift` + right-click inside it → *Open PowerShell window here*) and run
-`git pull --ff-only origin main` there. Running it from `system32` can only fail.
+`git pull --ff-only` there; it updates the branch that is checked out. The Ember
+work lives on `ember-1.0`, not on `main`. Running it from `system32` can only
+fail.
 
 ## Where your copies are, and what they cost
 
@@ -168,12 +170,12 @@ From the repository root on Windows. Close any running Nexus window first so the
 build can replace the binaries:
 
 ```powershell
-git switch main
-git pull --ff-only origin main
+git pull --ff-only
 dotnet run --project src\NexusDebloater
 ```
 
-The title bar shows **v1.0.0** with the update stamp under it, and the sidebar
+That updates the branch you are on. `main` is the older quiet UI; the Ember
+redesign is on `ember-1.0`. The title bar shows **v1.0.0** with the update stamp under it, and the sidebar
 footer repeats `v1.0.0 · <short commit>` with the built clock, so two rebuilds
 of the same stamp are distinguishable at a glance. Click either one
 — or press **Ctrl K** and choose **Build info** — for a dialog with the version,
@@ -181,8 +183,8 @@ update stamp, build type (including what `-dirty` means), built time, executable
 path and data folder. **Copy details** puts the whole identity on the clipboard. **Settings →
 Build → Details** and **What's New → Build info** open the same dialog.
 
-`git log -1 --oneline` should match the latest commit on GitHub `main`; if it
-does not, the pull did not update `main`.
+`git log -1 --oneline` should match the latest commit on GitHub for your branch;
+if it does not, the pull did not update that branch.
 
 If Git refuses the pull because tracked files have local changes, keep those
 edits in a stash, then pull:
