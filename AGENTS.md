@@ -65,8 +65,9 @@ dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
 .\Run-Nexus.cmd -Status
 ```
 
-`Run-Nexus.cmd` only fast-forwards `main`. On any other branch it builds the
-source on disk and says so — it never switches the checkout out from under you.
+`Run-Nexus.cmd` fast-forwards the branch that is checked out, and only from the
+Nexus remote. It never switches branches, resets work or force-updates. On a
+branch with local commits it builds what is on disk and says so.
 
 On Linux/macOS (compile check only; the app still cannot run there):
 

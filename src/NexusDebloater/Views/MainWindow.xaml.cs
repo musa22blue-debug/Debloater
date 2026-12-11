@@ -667,6 +667,7 @@ public partial class MainWindow : Window
         ScoreAreas.Text = areas == 0 ? "None" : areas.ToString("N0");
         SidebarScoreText.Text = $"{score:N0} / 1,000";
         AnimateValue(SidebarScoreBar, score);
+        AnimateValue(HeroScoreBar, score);
     }
 
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
@@ -1762,7 +1763,7 @@ public partial class MainWindow : Window
         wash.Freeze();
         PageWash.Background = wash;
 
-        const double target = 0.38;
+        var target = page == "Home" ? 0.12 : 0.34;
         PageWash.BeginAnimation(OpacityProperty, null);
         PageWash.Opacity = _washShown;
 

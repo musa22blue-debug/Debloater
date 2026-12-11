@@ -337,7 +337,13 @@ Changes made from this teardown (2026-12-11, unverified on Windows):
 
 - Atmosphere collapsed from three blooms to one 0.14 coral bloom; the page wash
   dropped from 0.72 to 0.38 with lower alphas; vignette 0.55 → 0.35; lattice
-  0.045 → 0.022; corner glyph removed; ambient field 0.22 → 0.10.
+  0.045 → 0.022; corner glyph removed; ambient field 0.22 → 0.10. Home now gets
+  a near-neutral 0.12 wash; the five other pages keep 0.34.
+- The active nav row is a quiet dark fill with a 3 px page bar, not a red block;
+  every nav icon sits on a faint tile. Home's hero gained an animated score bar
+  under the stat pills, so the wide middle column is no longer empty.
+- Metric sparklines are 34 px instead of 26 px, so the trend is readable rather
+  than a line at the card edge.
 - Card rim lowered to the E1 spec (10 % top, 4–5 % sides), so cards separate by
   fill and rim instead of glow.
 - Hero radius 18 → 16 to join the card system; its shadow set to E2

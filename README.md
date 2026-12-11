@@ -97,13 +97,15 @@ irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/ember-1.0/tools
 
 ## One-click launch (recommended)
 
-Double-click **Run-Nexus.cmd** at the repository root on Windows. It now updates
-before it builds:
+Double-click **Nexus.bat** (or **Run-Nexus.cmd**) at the repository root on
+Windows. It now verifies, updates, builds and checks the result:
 
 1. reads the version **and update stamp** (short commit) of the executable
-   already in `bin\Release`;
-2. fetches the newest source from GitHub — a fast-forward merge when the folder
-   is a git checkout, or the `main` source archive when it is a plain download;
+   already in `bin\Release`, and checks that Git and the .NET 8 SDK exist;
+2. fetches the newest source from GitHub — a fast-forward merge of **the branch
+   that is checked out** when the folder is a git checkout, or the `main`
+   source archive when it is a plain download. It refuses an origin that is not
+   `github.com/musa22blue-debug/Debloater` and never switches branches;
 3. prints the old build in **red**, an arrow, and the new build in **green**,
    including both update stamps;
 4. rebuilds, then checks that the fresh executable reports the new version and
@@ -115,7 +117,7 @@ The banner looks like this:
   +--------------------------------------------------------------+
    OLD   v1.0.0 (Update: 1ee2d2b)   built 2026-12-05 21:40
           \
-           +-------------------------->  NEW   v1.0.0 (Update: 26a1151)   GitHub main @ 26a1151
+           +-------------------------->  NEW   v1.0.0 (Update: 5c1abf3)   GitHub ember-1.0 @ 5c1abf3
   +--------------------------------------------------------------+
 ```
 
@@ -130,7 +132,9 @@ source and GitHub stamps without updating or building anything:
 ```
 
 Close any running Nexus window first. If the build fails, the launcher stops and
-shows the errors — it never silently starts an older executable.
+shows the errors — it never silently starts an older executable. After the build
+it prints the source stamp and the executable's SHA-256, so the binary you run
+is the binary that was just built.
 
 Local edits are never discarded: untracked files (backups, notes) are ignored,
 and if tracked files have edits, git refuses the fast-forward rather than
@@ -266,7 +270,7 @@ inspect the files).
 - `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
-- `Run-Nexus.cmd` — double-click launcher; builds the current Release source on every launch, then starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-Help` lists the other switches.
+- `Nexus.bat` — double-click entry point. Calls `Run-Nexus.cmd`, which verifies the machine, fast-forwards the current branch from the Nexus remote, builds, checks the stamp and starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-Help` lists the other switches.
 - `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `NativeBlur`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue

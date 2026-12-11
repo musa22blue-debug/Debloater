@@ -34,6 +34,7 @@ $ExePath     = [IO.Path]::Combine($Root, 'src', 'NexusDebloater', 'bin', 'Releas
 $BinPath     = [IO.Path]::Combine($Root, 'src', 'NexusDebloater', 'bin')
 $RepoZip     = 'https://codeload.github.com/musa22blue-debug/Debloater/zip/refs/heads/main'
 $GitBranch   = 'main'
+$ExpectedRemote = 'https://github.com/musa22blue-debug/Debloater.git'
 
 $script:ExitOk      = 0
 $script:ExitError   = 1
@@ -291,6 +292,22 @@ function Invoke-GitUpdate {
         $branch = (& git -C $Root rev-parse --abbrev-ref HEAD 2>$null)
         if ($LASTEXITCODE -ne 0) { return $null }
         $branch = ([string]$branch).Trim()
+        if (-not $branch -or $branch -eq 'HEAD') {
+            Write-Warn 'This checkout is detached. The launcher will build the source on disk.'
+            return 'local'
+        }
+
+        # Never fetch from an origin that is not the Nexus repository. A swapped
+        # remote is the one way an "update" could run someone else's code.
+        $remoteUrl = ([string](& git -C $Root config --get remote.origin.url 2>$null)).Trim()
+        $normalized = $remoteUrl.TrimEnd('/') -replace '\.git$', ''
+        $expected = $ExpectedRemote.TrimEnd('/') -replace '\.git$', ''
+        $normalized = $normalized -replace '^git@github\.com:', 'https://github.com/'
+        if ($remoteUrl -and $normalized -ne $expected) {
+            Write-Warn ('remote.origin.url points at ' + $remoteUrl + '.')
+            Write-Warn 'Refusing to update from a remote that is not the Nexus repository.'
+            return 'local'
+        }
 
         # Untracked files (backups, notes, screenshots) must never block an
         # update. Only edits to tracked files can, and git itself refuses a
@@ -301,7 +318,7 @@ function Invoke-GitUpdate {
             Write-Warn 'git refuses rather than overwrite them.'
         }
 
-        & git -C $Root fetch --quiet origin $GitBranch 2>$null
+        & git -C $Root fetch --quiet --prune origin $branch 2>$null
         if ($LASTEXITCODE -ne 0) {
             Write-Warn 'git fetch failed (offline or no credentials). Building the local source.'
             return 'offline'
@@ -309,18 +326,9 @@ function Invoke-GitUpdate {
 
         $before = ([string](& git -C $Root rev-parse HEAD 2>$null)).Trim()
 
-        # Never move a checkout off the branch the owner (or a coding session)
-        # is working on: switching to main would silently replace the tree being
-        # edited. Only main updates itself; every other branch builds what is
-        # on disk, stamped from its own HEAD.
-        if ($branch -ne $GitBranch) {
-            Write-Warn ('This checkout is on ' + $branch + ', not ' + $GitBranch + '.')
-            Write-Warn 'Building the source on disk without switching branches.'
-            $script:SourceWhere = 'git branch ' + $branch
-            return 'local'
-        }
-
-        $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $GitBranch) 2>&1)
+        # Update the branch that is checked out, and only by fast-forward. The
+        # launcher never switches branches and never resets local work.
+        $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $branch) 2>&1)
         if ($LASTEXITCODE -ne 0) {
             if ($tracked.Count -gt 0) {
                 Write-Warn 'Your local edits block the update. Commit or stash them, then run this again.'
@@ -338,11 +346,11 @@ function Invoke-GitUpdate {
 
         $after = ([string](& git -C $Root rev-parse HEAD 2>$null)).Trim()
         if ($before -eq $after) {
-            $script:SourceWhere = 'GitHub ' + $GitBranch + ' @ ' + $after.Substring(0, [Math]::Min(7, $after.Length)) + ' (already current)'
+            $script:SourceWhere = 'GitHub ' + $branch + ' @ ' + $after.Substring(0, [Math]::Min(7, $after.Length)) + ' (already current)'
             return 'current'
         }
 
-        $script:SourceWhere = 'GitHub ' + $GitBranch + ' @ ' + $after.Substring(0, [Math]::Min(7, $after.Length))
+        $script:SourceWhere = 'GitHub ' + $branch + ' @ ' + $after.Substring(0, [Math]::Min(7, $after.Length))
         return 'updated'
     }
     catch {
@@ -351,24 +359,25 @@ function Invoke-GitUpdate {
     }
 }
 
-function Get-RemoteGitRevision {
+function Get-RemoteGitRevision([string]$Branch = $GitBranch) {
     $git = Get-Command git -ErrorAction SilentlyContinue
     if (-not $git) { return $null }
 
     $env:GIT_TERMINAL_PROMPT = '0'
-    $refs = & git -c credential.interactive=never ls-remote https://github.com/musa22blue-debug/Debloater.git refs/heads/main 2>$null
+    $refs = & git -c credential.interactive=never ls-remote https://github.com/musa22blue-debug/Debloater.git ('refs/heads/' + $Branch) 2>$null
     if ($LASTEXITCODE -ne 0) { return $null }
 
     $line = ([string](@($refs)[0])).Trim()
-    if ($line -match '^([0-9a-fA-F]{40})\s+refs/heads/main$') {
+    $pattern = '^([0-9a-fA-F]{40})\s+refs/heads/' + [regex]::Escape($Branch) + '$'
+    if ($line -match $pattern) {
         return (Get-ShortStamp $Matches[1])
     }
 
     return $null
 }
 
-function Get-RemoteStamp {
-    $url = 'https://api.github.com/repos/musa22blue-debug/Debloater/git/ref/heads/main'
+function Get-RemoteStamp([string]$Branch = $GitBranch) {
+    $url = 'https://api.github.com/repos/musa22blue-debug/Debloater/git/ref/heads/' + $Branch
 
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -386,7 +395,7 @@ function Get-RemoteStamp {
 
     # The REST API is rate-limited per IP. A plain git read needs no checkout
     # and gives the same commit, so a ZIP install can still identify its source.
-    return (Get-RemoteGitRevision)
+    return (Get-RemoteGitRevision $Branch)
 }
 
 # A renamed or deleted source file must not survive in a downloaded copy, or the
@@ -443,6 +452,17 @@ function Invoke-ZipUpdate {
     # A downloaded copy has no .git. Compare the commit it was unpacked from, so
     # a launcher-only fix is collected even when the app version did not change.
     $stampFile = Join-Path $Root '.nexus-source'
+
+    # A plain folder with no source record could be a ZIP of any branch. The
+    # only archive this launcher can fetch is main, so refuse to replace an
+    # unknown tree rather than silently swapping ember-1.0 for main.
+    if (-not (Test-Path -LiteralPath $stampFile)) {
+        Write-Warn 'No .nexus-source record in this folder.'
+        Write-Warn 'Refusing to replace it with the main archive; use a git clone or re-download the branch you want.'
+        $script:SourceWhere = 'local source (unverified download)'
+        return 'local'
+    }
+
     $remoteStamp = Get-RemoteStamp
     $remoteShort = Get-ShortStamp $remoteStamp
 
@@ -536,7 +556,7 @@ try {
 
     if ($Help) {
         Write-Host ''
-        Write-Host '  Run-Nexus.cmd              update from GitHub main, build, verify, start'
+        Write-Host '  Run-Nexus.cmd              update this branch, build, verify, start'
         Write-Host '  Run-Nexus.cmd -Status      show installed, source and GitHub update stamps'
         Write-Host '  Run-Nexus.cmd -NoUpdate    build the source already on disk'
         Write-Host '  Run-Nexus.cmd -NoBuild     verify and start the existing executable'
@@ -579,7 +599,8 @@ try {
         elseif (Test-Path -LiteralPath (Join-Path $Root '.git')) { $sourceWhere = 'git checkout' }
         elseif (Test-Path -LiteralPath (Join-Path $Root '.nexus-source')) { $sourceWhere = 'downloaded source' }
 
-        $remote = Get-ShortStamp (Get-RemoteStamp)
+        $remoteBranch = if ($statusBranch) { $statusBranch } else { $GitBranch }
+        $remote = Get-ShortStamp (Get-RemoteStamp $remoteBranch)
 
         Write-Host ''
         Write-Host '  BUILD STATUS' -ForegroundColor Cyan
@@ -588,7 +609,7 @@ try {
         if ($installedVersion) { Write-Host ('              ' + $ExePath) -ForegroundColor DarkGray }
         Write-Host ('   Source     ' + $sourceLabel + '   (' + $sourceWhere + ')') -ForegroundColor Gray
         if ($remote) {
-            Write-Host ('   GitHub     Update: ' + $remote + '   (main)') -ForegroundColor Gray
+            Write-Host ('   GitHub     Update: ' + $remote + '   (' + $remoteBranch + ')') -ForegroundColor Gray
         }
         else {
             Write-Host '   GitHub     could not be read (offline or rate-limited)' -ForegroundColor DarkGray
@@ -624,12 +645,7 @@ try {
 
         $installedCleanStamp = $installedStamp -replace '-dirty$', ''
         if ($remote -and $installedCleanStamp -and $remote -ne $installedCleanStamp) {
-            if ($statusBranch -and $statusBranch -ne 'main') {
-                Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); this checkout is on ' + $statusBranch + ', which the launcher never switches.') 'Yellow'
-            }
-            else {
-                Write-Plain ('   GitHub main is newer (Update: ' + $remote + '); the launcher will fetch it.') 'Yellow'
-            }
+            Write-Plain ('   GitHub ' + $remoteBranch + ' is newer (Update: ' + $remote + '); the launcher will fetch it fast-forward only.') 'Yellow'
         }
         Write-Host ''
         exit $script:ExitOk
@@ -801,6 +817,13 @@ try {
 
     $builtDisplay = Format-BuildLabel $builtVersion $builtStamp
     Write-Step $number $total ('Verified executable: ' + $builtDisplay)
+
+    try {
+        $hash = (Get-FileHash -LiteralPath $ExePath -Algorithm SHA256).Hash
+        Write-Info ('SHA256 ' + $hash)
+    }
+    catch {
+    }
 
     if ($NoLaunch) {
         Write-Ok ('Ready: ' + $ExePath)

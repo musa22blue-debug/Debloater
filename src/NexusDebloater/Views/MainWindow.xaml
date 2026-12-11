@@ -37,10 +37,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Border x:Name="IconBox" Width="26" Height="26" CornerRadius="7"
-                                            Background="Transparent" HorizontalAlignment="Left">
+                                            Background="#08FFFFFF" HorizontalAlignment="Left">
                                         <Path x:Name="IconPath" Data="{TemplateBinding IconGeometry}"
-                                              Width="17" Height="17" Stretch="Uniform"
-                                              Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.7"
+                                              Width="18" Height="18" Stretch="Uniform"
+                                              Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.8"
                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                               StrokeLineJoin="Round"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -79,8 +79,8 @@
                             <Trigger Property="IsActive" Value="True">
                                 <Setter Property="Foreground" Value="#FFFFFFFF"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter TargetName="ActiveFill" Property="Opacity" Value="0.22"/>
-                                <Setter TargetName="ActiveTint" Property="Opacity" Value="0.46"/>
+                                <Setter TargetName="ActiveFill" Property="Opacity" Value="0.08"/>
+                                <Setter TargetName="ActiveTint" Property="Opacity" Value="0.55"/>
                                 <Setter TargetName="IconBox" Property="Background" Value="#26FFFFFF"/>
                                 <Setter TargetName="IconPath" Property="Stroke"
                                         Value="{Binding AccentBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -97,7 +97,7 @@
         </Style>
 
         <Style x:Key="NavGroupLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="9.5"/>
+            <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#FF8C8996"/>
             <Setter Property="Margin" Value="21,16,0,7"/>
@@ -355,10 +355,10 @@
                         Width="32" Height="30" Padding="0"
                         Click="Appearance_Click" ToolTip="Appearance"
                         AutomationProperties.Name="Appearance settings">
-                    <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Ellipse Width="16" Height="16" Opacity="0.22" Fill="{DynamicResource Accent.Brush}"/>
-                        <Ellipse x:Name="ThemeDot" Width="8" Height="8" Fill="{DynamicResource Accent.Brush}"
-                                 Stroke="#99FFFFFF" StrokeThickness="0.8"/>
+                    <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse Width="14" Height="14" Opacity="0.30" Fill="{DynamicResource Accent.Brush}"/>
+                        <Ellipse x:Name="ThemeDot" Width="7" Height="7" Fill="{DynamicResource Accent.Brush}"
+                                 Stroke="#CCFFFFFF" StrokeThickness="0.8"/>
                     </Grid>
                 </Button>
                 <Button Content="&#xE921;" Style="{StaticResource ChromeButton}" Click="Minimize_Click"
@@ -589,11 +589,11 @@
                                         <Ellipse Width="5" Height="5" Fill="{DynamicResource Accent.Brush}"
                                                  VerticalAlignment="Center"/>
                                         <TextBlock Text="SYSTEM OVERVIEW" Style="{StaticResource Eyebrow}"
-                                                   FontSize="9.5" Foreground="{DynamicResource Accent.Soft}"
+                                                   FontSize="10.5" Foreground="{DynamicResource Accent.Soft}"
                                                    Margin="7,0,0,0" VerticalAlignment="Center"/>
                                         <Border Width="1" Height="9" Background="#26FFFFFF" Margin="10,0"/>
                                         <TextBlock Text="measured on this PC" Style="{StaticResource Micro}"
-                                                   FontSize="9.5" VerticalAlignment="Center"/>
+                                                   FontSize="10.5" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <TextBlock x:Name="GreetingText" Text="System overview"
                                                Style="{StaticResource H0}"
@@ -735,12 +735,19 @@
                                                         </StackPanel>
                                                     </Border>
                                                 </WrapPanel>
+                                                <ProgressBar x:Name="HeroScoreBar" Height="5" Minimum="0" Maximum="1000"
+                                                             Value="0" Margin="0,16,0,0" MaxWidth="560"
+                                                             HorizontalAlignment="Stretch"
+                                                             Style="{StaticResource SlimBar}"
+                                                             Background="#18FFFFFF"
+                                                             Foreground="{DynamicResource Gold.Gradient}"
+                                                             AutomationProperties.Name="Optimization score"/>
                                             </StackPanel>
 
                                             <Border Grid.Column="2" Width="212" Padding="22,0,0,0" VerticalAlignment="Stretch"
                                                     BorderThickness="1,0,0,0" BorderBrush="#1FFFFFFF">
                                                 <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="NEXT MOVE" Style="{StaticResource Eyebrow}" FontSize="9.5"
+                                                    <TextBlock Text="NEXT MOVE" Style="{StaticResource Eyebrow}" FontSize="10.5"
                                                                Foreground="{DynamicResource Text.Muted}"/>
                                                     <TextBlock Text="Review the matched packages, then export a plan."
                                                                FontSize="12" TextWrapping="Wrap" LineHeight="18"
@@ -808,9 +815,9 @@
                                             </Grid>
 
                                             <TextBlock x:Name="CpuText" Grid.Row="1" Text="—" Style="{StaticResource ValueLg}"
-                                                       FontSize="34" Margin="0,12,0,0"/>
+                                                       Margin="0,12,0,0"/>
 
-                                            <ctl:Sparkline x:Name="CpuSpark" Grid.Row="2" Height="26" Margin="0,10,0,0"
+                                            <ctl:Sparkline x:Name="CpuSpark" Grid.Row="2" Height="34" Margin="0,10,0,0"
                                                            VerticalAlignment="Bottom" Maximum="100"
                                                            Stroke="{DynamicResource Accent.Brush}"
                                                            Fill="{DynamicResource Accent.ChartFill}" IsHitTestVisible="False"/>
@@ -853,9 +860,9 @@
                                             </Grid>
 
                                             <TextBlock x:Name="GpuText" Grid.Row="1" Text="—" Style="{StaticResource ValueLg}"
-                                                       FontSize="34" Margin="0,12,0,0"/>
+                                                       Margin="0,12,0,0"/>
 
-                                            <ctl:Sparkline x:Name="GpuSpark" Grid.Row="2" Height="26" Margin="0,10,0,0"
+                                            <ctl:Sparkline x:Name="GpuSpark" Grid.Row="2" Height="34" Margin="0,10,0,0"
                                                            VerticalAlignment="Bottom" Maximum="100"
                                                            Stroke="{DynamicResource Blue.Brush}"
                                                            Fill="{DynamicResource Gpu.ChartFill}" IsHitTestVisible="False"/>
@@ -898,9 +905,9 @@
                                             </Grid>
 
                                             <TextBlock x:Name="MemText" Grid.Row="1" Text="—" Style="{StaticResource ValueLg}"
-                                                       FontSize="34" Margin="0,12,0,0"/>
+                                                       Margin="0,12,0,0"/>
 
-                                            <ctl:Sparkline x:Name="MemSpark" Grid.Row="2" Height="26" Margin="0,10,0,0"
+                                            <ctl:Sparkline x:Name="MemSpark" Grid.Row="2" Height="34" Margin="0,10,0,0"
                                                            VerticalAlignment="Bottom" Maximum="100"
                                                            Stroke="{DynamicResource Violet.Brush}" IsHitTestVisible="False">
                                                 <ctl:Sparkline.Fill>
@@ -949,9 +956,9 @@
                                             </Grid>
 
                                             <TextBlock x:Name="DiskText" Grid.Row="1" Text="—" Style="{StaticResource ValueLg}"
-                                                       FontSize="34" Margin="0,12,0,0"/>
+                                                       Margin="0,12,0,0"/>
 
-                                            <ctl:Sparkline x:Name="DiskSpark" Grid.Row="2" Height="26" Margin="0,10,0,0"
+                                            <ctl:Sparkline x:Name="DiskSpark" Grid.Row="2" Height="34" Margin="0,10,0,0"
                                                            VerticalAlignment="Bottom" Maximum="100"
                                                            Stroke="{DynamicResource Green.Brush}" IsHitTestVisible="False">
                                                 <ctl:Sparkline.Fill>

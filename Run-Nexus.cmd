@@ -29,7 +29,7 @@ exit /b %NEXUS_EXIT%
 echo.
 echo   NEXUS launcher
 echo.
-echo   Run-Nexus.cmd                 update from GitHub main, build, verify, start
+echo   Run-Nexus.cmd                 update this branch, build, verify, start
 echo   Run-Nexus.cmd -Status         show installed, source and GitHub update stamps
 echo                                 without changing or building anything
 echo.
