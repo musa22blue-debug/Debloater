@@ -14,6 +14,7 @@
 #  A failed build never falls through to an old executable.
 #
 #  Switches: -Status  -Help  -NoUpdate  -NoBuild  -NoLaunch  -Offline
+#            -SaveLocalEdits
 # ===========================================================================
 
 [CmdletBinding()]
@@ -23,7 +24,8 @@ param(
     [switch]$NoUpdate,
     [switch]$NoBuild,
     [switch]$NoLaunch,
-    [switch]$Offline
+    [switch]$Offline,
+    [switch]$SaveLocalEdits
 )
 
 $ErrorActionPreference = 'Stop'
@@ -314,8 +316,13 @@ function Invoke-GitUpdate {
         # fast-forward it would have to overwrite, so the merge is the guard.
         $tracked = @(& git -C $Root status --porcelain --untracked-files=no 2>$null)
         if ($tracked.Count -gt 0) {
-            Write-Warn 'Tracked files have local edits. Trying the fast-forward anyway;'
-            Write-Warn 'git refuses rather than overwrite them.'
+            if ($SaveLocalEdits) {
+                Write-Info 'Tracked files have local edits; -SaveLocalEdits keeps them in a stash if the update needs it.'
+            }
+            else {
+                Write-Warn 'Tracked files have local edits. Trying the fast-forward anyway;'
+                Write-Warn 'git refuses rather than overwrite them.'
+            }
         }
 
         & git -C $Root fetch --quiet --prune origin $branch 2>$null
@@ -329,9 +336,34 @@ function Invoke-GitUpdate {
         # Update the branch that is checked out, and only by fast-forward. The
         # launcher never switches branches and never resets local work.
         $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $branch) 2>&1)
-        if ($LASTEXITCODE -ne 0) {
+        $mergeCode = $LASTEXITCODE
+
+        # A fast-forward never overwrites tracked edits. With -SaveLocalEdits the
+        # launcher puts those edits in a git stash first (a dated entry, never
+        # deleted) and retries the fast-forward once.
+        if ($mergeCode -ne 0 -and $tracked.Count -gt 0 -and $SaveLocalEdits) {
+            $stashName = 'Nexus edits before update ' + (Get-Date -Format 'yyyy-MM-dd HH:mm')
+            $stashOutput = @(& git -c 'user.name=Nexus Launcher' -c 'user.email=launcher@localhost' -C $Root stash push -m $stashName 2>&1)
+            if ($LASTEXITCODE -eq 0) {
+                Write-Ok ('Saved ' + $tracked.Count + ' edited file(s) in a git stash: "' + $stashName + '"')
+                $tracked = @()
+                $mergeOutput = @(& git -C $Root merge --ff-only --quiet ('origin/' + $branch) 2>&1)
+                $mergeCode = $LASTEXITCODE
+            }
+            else {
+                $detail = ''
+                if ($stashOutput.Count -gt 0) { $detail = ([string]$stashOutput[0]).Trim() }
+                Write-Warn ('Could not save the local edits, so the update was skipped. ' + $detail)
+            }
+        }
+
+        if ($mergeCode -ne 0) {
             if ($tracked.Count -gt 0) {
-                Write-Warn 'Your local edits block the update. Commit or stash them, then run this again.'
+                Write-Warn ('The update was skipped: ' + $tracked.Count + ' tracked file(s) have local edits.')
+                Write-Warn 'Nothing was overwritten, and Nexus will build the OLD source next.'
+                if (-not $SaveLocalEdits) {
+                    Write-Warn 'To keep those edits in a git stash and still update, run: Nexus.bat -SaveLocalEdits'
+                }
                 return 'dirty'
             }
 
@@ -562,6 +594,7 @@ try {
         Write-Host '  Run-Nexus.cmd -NoBuild     verify and start the existing executable'
         Write-Host '  Run-Nexus.cmd -NoLaunch    build and verify, but do not start Nexus'
         Write-Host '  Run-Nexus.cmd -Offline     same as -NoUpdate'
+        Write-Host '  Run-Nexus.cmd -SaveLocalEdits  keep local edits in a git stash, then update'
         Write-Host ''
         exit $script:ExitOk
     }

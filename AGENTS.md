@@ -67,7 +67,9 @@ dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
 
 `Run-Nexus.cmd` fast-forwards the branch that is checked out, and only from the
 Nexus remote. It never switches branches, resets work or force-updates. On a
-branch with local commits it builds what is on disk and says so.
+branch with local commits it builds what is on disk and says so. With
+`-SaveLocalEdits` it puts tracked edits in a dated git stash before retrying;
+the stash is kept, not deleted.
 
 On Linux/macOS (compile check only; the app still cannot run there):
 

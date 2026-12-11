@@ -138,7 +138,16 @@ is the binary that was just built.
 
 Local edits are never discarded: untracked files (backups, notes) are ignored,
 and if tracked files have edits, git refuses the fast-forward rather than
-overwrite them — the launcher reports that and builds what is on disk.
+overwrite them. The launcher then says the update was skipped and builds what is
+on disk. To keep those edits in a git stash, still update and launch:
+
+```powershell
+.\Run-Nexus.cmd -SaveLocalEdits
+```
+
+The stash keeps a dated entry (`git stash list` shows it); the launcher never
+deletes it. If the build chip still shows your old commit, the update did not
+happen.
 
 ## Updates from inside the app
 
@@ -175,8 +184,17 @@ Build → Details** and **What's New → Build info** open the same dialog.
 `git log -1 --oneline` should match the latest commit on GitHub `main`; if it
 does not, the pull did not update `main`.
 
-If Git refuses the branch switch or the pull because of local changes, run
-`git status` and commit or stash anything you want to keep before retrying.
+If Git refuses the pull because tracked files have local changes, keep those
+edits in a stash, then pull:
+
+```powershell
+git -c user.name="Nexus" -c user.email="nexus@local" stash push -m "local edits before update"
+git pull --ff-only
+```
+
+`git stash list` shows the saved entry. The launcher does the same thing with
+`.\Run-Nexus.cmd -SaveLocalEdits`. If git still refuses because of an untracked
+file, rename that file first; the pull will not overwrite it.
 
 ## The 1.0 shell
 

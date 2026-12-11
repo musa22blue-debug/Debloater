@@ -38,6 +38,7 @@ echo     -NoUpdate                   build the source already on disk
 echo     -NoBuild                    verify and start the existing executable
 echo     -NoLaunch                   build and verify, but do not start Nexus
 echo     -Offline                    same as -NoUpdate
+echo     -SaveLocalEdits             keep local edits in a git stash, then update
 echo.
 echo   Version stays 1.0.0; the update stamp identifies the exact build.
 exit /b 0
