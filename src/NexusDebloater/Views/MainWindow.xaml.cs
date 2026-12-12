@@ -1344,6 +1344,7 @@ public partial class MainWindow : Window
         if (MotionPolicy.Enabled)
         {
             SlideIn(page);
+            if (!isHome) RevealChildren(page);
         }
         else
         {
@@ -1643,6 +1644,33 @@ public partial class MainWindow : Window
         });
     }
 
+    /// <summary>
+    /// Page sections arrive one after another, so a destination has a direction
+    /// instead of appearing in one frame. Opacity and transform only.
+    /// </summary>
+    private static void RevealChildren(FrameworkElement host)
+    {
+        if (!MotionPolicy.Enabled) return;
+
+        var panel = PageRoot(host);
+        if (panel is null) return;
+
+        var index = 0;
+        foreach (UIElement child in panel.Children)
+        {
+            if (child is not FrameworkElement element || element.Visibility != Visibility.Visible) continue;
+            RiseIn(element, TimeSpan.FromMilliseconds(index * 30));
+            index++;
+        }
+    }
+
+    private static Panel? PageRoot(FrameworkElement host)
+    {
+        if (host is ContentControl { Content: UserControl view }) return view.Content as Panel;
+        if (host is ContentControl { Content: Panel panel }) return panel;
+        return host as Panel;
+    }
+
     // ---------------------------------------------------------------- settings --
 
     private static string DataFolder => AppInfo.DataFolder;
@@ -1866,6 +1894,17 @@ public partial class MainWindow : Window
             page.BeginAnimation(OpacityProperty, null);
             page.Opacity = 1;
             page.RenderTransform = null;
+
+            // Home has its own entrance and its own decorative opacity. Only the
+            // lazy pages were given a child stagger, so only they are reset here.
+            if (ReferenceEquals(page, Page_Home)) continue;
+            if (PageRoot(page) is not { } panel) continue;
+            foreach (UIElement child in panel.Children)
+            {
+                if (child is not FrameworkElement element) continue;
+                element.BeginAnimation(OpacityProperty, null);
+                element.Opacity = 1;
+            }
         }
     }
 
@@ -2209,8 +2248,14 @@ public partial class MainWindow : Window
     {
         var accent = error ? ErrorAccent : (Brush)FindResource("Accent.Brush");
         ToastText.Text = message;
-        ToastGlyph.Text = error ? "\uE783" : "\uE73E";
-        ToastGlyph.Foreground = accent;
+        ToastHeader.Text = error ? "NEEDS ATTENTION" : "NEXUS";
+        ToastHeader.Foreground = accent;
+        ToastIcon.Data = (Geometry)FindResource(error ? "Ico.Warning" : "Ico.Check");
+        ToastIcon.Stroke = accent;
+        ToastIconWell.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty,
+            error ? "Gold.Tint" : "Accent.BorderSoft");
+        ToastIconWell.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty,
+            error ? "Gold.TintRim" : "Accent.Border");
         ToastAccent.Background = accent;
         Toast.BorderBrush = error ? ErrorBorder : ToastBorder;
         AnimateToastCountdown(error);

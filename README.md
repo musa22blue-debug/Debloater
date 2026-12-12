@@ -289,7 +289,7 @@ inspect the files).
 - `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
-- `Nexus.bat` — the single double-click entry point. It runs `tools\Launch-Nexus.ps1`, which verifies the machine, fast-forwards the current branch from the Nexus remote, builds Release, checks the executable stamp and starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-NoUpdate` and `-SaveLocalEdits` cover the offline and local-edits paths. `Run-Nexus.cmd` takes the same switches.
+- `Nexus.bat` — the single double-click entry point. It runs `tools\Launch-Nexus.ps1`, which verifies the machine, fast-forwards the current branch from the Nexus remote, builds Release, checks the executable stamp and starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-NoUpdate` and `-SaveLocalEdits` cover the offline and local-edits paths. It is the only Nexus launcher you need.
 - `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `WindowFrame`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue

@@ -97,12 +97,20 @@
     </UserControl.Resources>
 
     <StackPanel Margin="0,0,0,8">
-        <StackPanel Margin="0,0,0,24">
-            <TextBlock Text="SYSTEM" Style="{StaticResource Eyebrow}"
-                       Foreground="{DynamicResource Accent.Soft}" Margin="1,0,0,8"/>
-            <TextBlock Text="Settings" Style="{StaticResource H0}"/>
-            <TextBlock Text="Theme, glass, motion, data and diagnostics"
-                       Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
+        <StackPanel Margin="0,0,0,24" Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Style="{StaticResource PageIconTile}">
+                <Path Data="{StaticResource Ico.Settings}" Width="20" Height="20" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="SYSTEM" Style="{StaticResource Eyebrow}"
+                           Foreground="{DynamicResource Accent.Soft}" Margin="1,0,0,8"/>
+                <TextBlock Text="Settings" Style="{StaticResource H0}"/>
+                <TextBlock Text="Theme, glass, motion, data and diagnostics"
+                           Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
+            </StackPanel>
         </StackPanel>
 
         <Grid>

@@ -25,7 +25,7 @@
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(NexusBuildStamp)' != ''">
-    <!-- Run-Nexus.cmd passes the source revision here so a ZIP build still
+    <!-- Nexus.bat passes the source revision here so a ZIP build still
          shows an update stamp even though it has no .git folder. -->
     <AssemblyMetadata Include="NexusBuildStamp" Value="$(NexusBuildStamp)" />
   </ItemGroup>

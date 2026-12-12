@@ -1,18 +1,20 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
 
 /// <summary>
-/// Themed stand-in for MessageBox: every startup error used to be a white system
-/// box, which is exactly the seam this pass is meant to close.
+/// Themed stand-in for MessageBox. A notice now reads as a real surface: one
+/// accent edge, one icon well, a short kicker, the message, and copyable detail.
 /// </summary>
 public partial class NoticeDialog : Window
 {
@@ -24,15 +26,31 @@ public partial class NoticeDialog : Window
 
         TitleText.Text = title;
         MessageText.Text = message;
+        KickerText.Text = error ? "NEEDS ATTENTION" : "NOTE";
+        BuildText.Text = $"{AppInfo.ShortDisplay} · built {AppInfo.BuildClock}";
 
         if (detail is not null)
         {
             DetailText.Text = detail;
             DetailPanel.Visibility = Visibility.Visible;
         }
+        else
+        {
+            CopyButton.Visibility = Visibility.Collapsed;
+        }
 
         IconPath.Data = (Geometry)FindResource(error ? "Ico.Warning" : "Ico.Info");
-        if (!error) IconPath.SetResourceReference(Shape.StrokeProperty, "Gold.Brush");
+        if (error)
+        {
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Accent.Brush");
+            IconWell.SetResourceReference(Border.BackgroundProperty, "Accent.BorderSoft");
+            IconWell.SetResourceReference(Border.BorderBrushProperty, "Accent.Border");
+            KickerText.SetResourceReference(TextBlock.ForegroundProperty, "Accent.Soft");
+        }
+        else
+        {
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Gold.Brush");
+        }
 
         if (folder is not null && Directory.Exists(folder))
         {
@@ -40,22 +58,33 @@ public partial class NoticeDialog : Window
             OpenFolderButton.Visibility = Visibility.Visible;
         }
 
-        Loaded += (_, _) =>
+        Loaded += OnLoaded;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (!MotionPolicy.Enabled)
         {
-            if (MotionPolicy.Enabled)
-            {
-                BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                    FillBehavior = FillBehavior.Stop
-                });
-            }
-            else
-            {
-                BeginAnimation(OpacityProperty, null);
-                Opacity = 1;
-            }
-        };
+            BeginAnimation(OpacityProperty, null);
+            Opacity = 1;
+            ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            ShellScale.ScaleX = 1;
+            ShellScale.ScaleY = 1;
+            return;
+        }
+
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+        ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
     }
 
     public static void Show(string title, string message, string? detail = null, bool error = true,
@@ -83,6 +112,26 @@ public partial class NoticeDialog : Window
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(MessageText.Text + Environment.NewLine + Environment.NewLine + DetailText.Text);
+            CopyButton.Content = "Copied";
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.4) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                CopyButton.Content = "Copy";
+            };
+            timer.Start();
+        }
+        catch
+        {
+            CopyButton.Content = "No clipboard";
+        }
+    }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {

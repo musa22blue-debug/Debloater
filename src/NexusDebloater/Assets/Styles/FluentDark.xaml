@@ -416,6 +416,19 @@
         <Setter Property="Margin" Value="0,0,0,14"/>
     </Style>
 
+    <!-- Page identity without a colour wheel: one small lit tile carries the
+         24-unit glyph, the title carries the room. -->
+    <Style x:Key="PageIconTile" TargetType="Border">
+        <Setter Property="Width" Value="42"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Background" Value="{DynamicResource Tile.Accent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Tile.Accent.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
     <Style x:Key="MetricTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>

@@ -3,15 +3,16 @@ setlocal EnableExtensions
 title Nexus - update, build, verify, run
 cd /d "%~dp0"
 
-rem Double-click this file. There is nothing else to run.
-rem It updates this branch from GitHub (fast-forward only), builds Release,
-rem verifies the executable's update stamp, then starts Nexus. It never resets
-rem local work or switches branches.
+rem The only file to run. It updates the checked-out branch from GitHub
+rem (fast-forward only), builds Release, verifies the executable stamp and
+rem starts Nexus. It never resets local work and never switches branches.
 rem
 rem   Nexus.bat                  update, build, verify, start
 rem   Nexus.bat -NoUpdate        build the source already on disk
 rem   Nexus.bat -Status          show installed, source and GitHub stamps
 rem   Nexus.bat -SaveLocalEdits  keep local edits in a git stash, then update
+rem   Nexus.bat -NoBuild         start the current Release build
+rem   Nexus.bat -NoLaunch        update and build, then stop
 
 if not exist "tools\Launch-Nexus.ps1" goto missing_launcher
 
@@ -26,7 +27,7 @@ if not errorlevel 1 if not defined NEXUS_PS set "NEXUS_PS=powershell"
 if not defined NEXUS_PS goto missing_powershell
 
 echo.
-echo   NEXUS  -  update  -  build  -  verify  -  run
+echo   Close every Nexus window before an update.
 echo.
 
 "%NEXUS_PS%" -NoProfile -NoLogo -ExecutionPolicy Bypass -File "tools\Launch-Nexus.ps1" %*
@@ -37,10 +38,15 @@ exit /b 0
 
 :failed
 echo.
-echo   Nexus did not start (code %NEXUS_EXIT%).
-if "%NEXUS_EXIT%"=="1" echo   If git says local edits block the update, run: Nexus.bat -SaveLocalEdits
+echo   +------------------------------------------------------+
+echo   ^|  Nexus did not start (code %NEXUS_EXIT%)                 ^|
+echo   +------------------------------------------------------+
+echo.
+if "%NEXUS_EXIT%"=="1" echo   A build, verification or launcher step failed. Read the output above.
 if "%NEXUS_EXIT%"=="2" echo   Close every Nexus window, then run this file again.
 if "%NEXUS_EXIT%"=="3" echo   Install the .NET 8 SDK: https://dotnet.microsoft.com/download/dotnet/8.0
+echo.
+echo   Nothing was reset. If -SaveLocalEdits was used, Git keeps those edits in a stash.
 echo.
 pause
 exit /b %NEXUS_EXIT%

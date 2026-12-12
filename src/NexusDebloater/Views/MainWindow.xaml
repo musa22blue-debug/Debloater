@@ -503,7 +503,7 @@
                         </RadialGradientBrush>
                     </Border.Background>
                 </Border>
-                <Rectangle Fill="{StaticResource Dot.Lattice}" Opacity="0.012" IsHitTestVisible="False"/>
+                <Rectangle Fill="{StaticResource Dot.Lattice}" Opacity="0.075" IsHitTestVisible="False"/>
 
                 <ctl:AuroraField x:Name="AmbientLayer" Intensity="0.4" Opacity="0.04"
                                  TintA="{DynamicResource Accent.Brush}"
@@ -526,14 +526,22 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="SYSTEM OVERVIEW" Style="{StaticResource Eyebrow}"
-                                               Foreground="{DynamicResource Accent.Soft}" Margin="1,0,0,8"/>
-                                    <TextBlock x:Name="GreetingText" Text="System overview"
-                                               Style="{StaticResource H0}"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="Performance, startup load and storage health — measured on this PC."
-                                               Style="{StaticResource PageSub}" Margin="1,7,0,0"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource PageIconTile}">
+                                        <Path Data="{StaticResource Ico.Gauge}" Width="20" Height="20" Stretch="Uniform"
+                                              Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="SYSTEM OVERVIEW" Style="{StaticResource Eyebrow}"
+                                                   Foreground="{DynamicResource Accent.Soft}" Margin="1,0,0,8"/>
+                                        <TextBlock x:Name="GreetingText" Text="System overview"
+                                                   Style="{StaticResource H0}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Performance, startup load and storage health, measured on this PC."
+                                                   Style="{StaticResource PageSub}" Margin="1,7,0,0"/>
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
@@ -1290,12 +1298,29 @@
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Border x:Name="ToastAccent" Background="{DynamicResource Accent.Brush}" CornerRadius="10,0,0,10"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="15,11,20,12">
-                    <TextBlock x:Name="ToastGlyph" Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="12"
-                               Foreground="{DynamicResource Accent.Brush}" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="ToastText" Text="" Margin="9,0,0,0" FontSize="12.5"
-                               Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center"/>
-                </StackPanel>
+                <Grid Grid.Column="1" Margin="14,10,20,11" MaxWidth="520">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="ToastIconWell" Width="30" Height="30" CornerRadius="8"
+                            Background="{DynamicResource Accent.BorderSoft}"
+                            BorderBrush="{DynamicResource Accent.Border}" BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <Path x:Name="ToastIcon" Data="{StaticResource Ico.Check}" Width="15" Height="15"
+                              Stretch="Uniform" Stroke="{DynamicResource Accent.Brush}" StrokeThickness="1"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="ToastHeader" Text="NEXUS" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent.Soft}"
+                                   TextOptions.TextFormattingMode="Display"/>
+                        <TextBlock x:Name="ToastText" Text="" Margin="0,2,0,0" FontSize="12.5"
+                                   Foreground="{DynamicResource Text.Primary}"
+                                   TextWrapping="Wrap" MaxWidth="420"/>
+                    </StackPanel>
+                </Grid>
                 <Border x:Name="ToastCountdown" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Bottom"
                         CornerRadius="0,0,10,10" Opacity="0.7" IsHitTestVisible="False"
                         Background="{DynamicResource Accent.Brush}" RenderTransformOrigin="0,0.5">

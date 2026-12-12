@@ -173,7 +173,7 @@ foreach ($path in $names) {
     $hasAgents = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'AGENTS.md'))
     $hasBrief = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'docs', 'DESIGN-BRIEF.md'))
     $hasProject = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'src', 'NexusDebloater', 'NexusDebloater.csproj'))
-    $hasRunner = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'Run-Nexus.cmd'))
+    $hasRunner = Test-Path -LiteralPath ([IO.Path]::Combine($path, 'Nexus.bat'))
     $hasGit = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.git'))
     $hasSourceRecord = Test-Path -LiteralPath ([IO.Path]::Combine($path, '.nexus-source'))
 
@@ -336,7 +336,7 @@ else {
 $noGit = @($copies | Where-Object { -not $_.HasGit -and $_.Kind -ne 'folder' })
 if ($noGit.Count -gt 0) {
     Write-Host ''
-    Write-Host '  Without .git: Run-Nexus compares the .nexus-source stamp and only' -ForegroundColor DarkGray
+    Write-Host '  Without .git: Nexus.bat compares the .nexus-source stamp and only' -ForegroundColor DarkGray
     Write-Host '  downloads when GitHub has moved.' -ForegroundColor DarkGray
 }
 

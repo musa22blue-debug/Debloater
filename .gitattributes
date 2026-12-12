@@ -1,3 +1,2 @@
-Run-Nexus.cmd text eol=crlf
-Nexus.bat text eol=crlf
+Nexus.bat -text whitespace=cr-at-eol
 tools/*.ps1 text eol=crlf
