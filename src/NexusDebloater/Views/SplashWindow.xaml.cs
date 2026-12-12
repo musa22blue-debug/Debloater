@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using NexusDebloater.Services;
-using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Views;
 
@@ -16,7 +15,7 @@ public partial class SplashWindow : Window
     private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
     private static readonly Brush PipOff = Frozen(Color.FromRgb(0x2E, 0x2A, 0x28));
-    private Brush _pipOn = Frozen(Color.FromRgb(0xF0, 0x54, 0x45));
+    private Brush _pipOn = Frozen(Color.FromRgb(0xFF, 0x4D, 0x3D));
     private int _step;
 
     public SplashWindow()
@@ -24,7 +23,6 @@ public partial class SplashWindow : Window
         InitializeComponent();
 
         if (TryFindResource("Accent.Brush") is Brush accent) _pipOn = accent;
-        if (ThemeService.Current.Key is not ("signal" or "paragon")) TextureWash.Opacity = 0.6;
 
         VersionText.Text = AppInfo.Display;
         BuildStampText.Text = AppInfo.UpdateStamp;
@@ -107,7 +105,7 @@ public partial class SplashWindow : Window
         ScanLine.RenderTransform = transform;
         transform.BeginAnimation(TranslateTransform.XProperty, move);
 
-        var fade = new DoubleAnimation(0.0, 0.44, TimeSpan.FromMilliseconds(900))
+        var fade = new DoubleAnimation(0.0, 0.30, TimeSpan.FromMilliseconds(900))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever

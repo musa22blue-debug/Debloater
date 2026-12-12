@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
@@ -6,6 +6,19 @@ All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog 
 
 Not published. `main` is the source of truth until Nexus ships.
 
+### Obsidian — total interface rework (12 December 2026)
+- **A new room:** the red-brown page wash, hero texture, coloured blooms, dot lattice at scale and the six page-identity hues are gone. Every screen now sits on one neutral near-black canvas with flat panels, hairlines and one ember signal.
+- **One type scale and one icon family:** page titles lead at 28px with a 13px subtitle; smallest text is 10.5px. Primary navigation, dashboard, page-action and window-chrome icons are 24-unit, 1.6px round-capped paths; small status marks remain in Segoe Fluent Icons at one size.
+- **Shell:** a 48px title bar with a compact brand lockup, centred command field and drawn caption buttons. The sidebar is grouped, 36px rows, no icon wells, a quiet active fill with a 2px ember bar, and a denser footer (build chip, health row, profile).
+- **Home:** the hero is a flat panel with a clean score dial (no tick ring, bloom or hot cap), a single 4px progress rail, grade chip and a next-move rail. The four readings share one surface with hairline separators, 34px values, 34px dials and plain sparklines. The load monitor and health/session cards follow the same grammar.
+- **Every page:** icon-tile headers and coloured kickers retired in favour of one title/subtitle/actions rhythm; decorative tinted chips neutralised; card colour strips removed; type raised to a readable minimum; dialogs share one 30px shadow and no photographic wash.
+- **Secondary pages rebuilt:** Review, Resources, Debloating, Startup and Settings now use the same flat language as Home: a measured strip, hairline tables, plain section headers, quiet insets and one accent. The old icon tiles, page hues, marketing rails and coloured chip rows are gone; Settings is one card stack with the same type and spacing.
+- **Motion:** one transition per navigation (the host fade/rise; the per-child stagger and page beam were removed), shorter travel, no bounce on switches, no icon scaling, calmer hover lift and no glow passes in gauges or sparklines.
+- **Fixes:** the score progress bar was placed so it could collapse to zero width; it now stretches in its column. The switch thumb is positioned by code, so a switch created checked paints correctly and its slide is gated by reduced motion. Chart time labels no longer use overlapping centre spans. The palette item style lost in the rewrite was restored before release.
+- **Faster frame path:** the window no longer asks DWM for a live acrylic backdrop or clips itself to a rounded window region on every resize, and wheel scrolling is native instead of a 280 ms UI-thread glide. The glass setting now changes the surface film only, and ambient drift stops while the window is paused or minimised.
+- **Sharp at every scale:** the app manifest declares PerMonitorV2 DPI awareness, so Windows no longer bitmap-stretches the window on a monitor with another scale. Every 24-unit icon now scales its 1.6 stroke to the size it is drawn at (16px reads as 1.07, 17px as 1.13) instead of carrying a 1.6 stroke at every size, so small glyphs no longer look heavy and muddy.
+- **One launcher:** double-click `Nexus.bat` to update this branch, build Release, verify the executable stamp and start Nexus. `-NoUpdate`, `-Status` and `-SaveLocalEdits` still work.
+- Reading and behaviour are unchanged; build identity and version stay the same.
 ### Ember — a sharper, calmer visual system
 - Replaced the plum Aurora palette with **Ember**: carbon-black ink, one hot ember-red accent, warm champagne gold and cooler support hues. Surfaces now carry a lit top rim (`Card.Rim`), a deeper card gradient and a bottom-edge bloom, so panels read as glass instead of flat rectangles.
 - **New icon set:** the six destinations, every page header, the Home readings and the Review/Resources rows share one 24-unit, 1.7px round-capped geometry set (`Ico.*` in `FluentDark.xaml`). The thin 16px strokes are gone. Remaining platform glyphs inside small chips use Segoe Fluent Icons at a consistent size.

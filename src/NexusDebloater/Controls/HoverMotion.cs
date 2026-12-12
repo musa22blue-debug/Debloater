@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -41,12 +41,12 @@ public static class HoverMotion
 
     private static void OnEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (sender is FrameworkElement element) Move(element, -4, 190);
+        if (sender is FrameworkElement element) Move(element, -2, 180);
     }
 
     private static void OnLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (sender is FrameworkElement element) Move(element, 0, 240);
+        if (sender is FrameworkElement element) Move(element, 0, 210);
     }
 
     private static void Move(FrameworkElement element, double y, int milliseconds)

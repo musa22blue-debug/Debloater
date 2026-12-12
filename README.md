@@ -4,7 +4,7 @@ A native WPF performance dashboard (`net8.0-windows`) over the vendored
 Win11Debloat catalogue. The dashboard, system scan, Startup inventory and
 catalogue preview are live and report measured values only.
 
-Current build: **v1.0.0 — Ember**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
+Current build: **v1.0.0 — Obsidian**, not published yet. See [CHANGELOG.md](CHANGELOG.md)
 or the in-app **What's New** dialog for the build log.
 
 ## Build
@@ -34,12 +34,12 @@ It downloads the current source into `%USERPROFILE%\Nexus`, builds it with the
 so the SDK is required: without it the installer says so instead of installing
 an old build.
 
-After that, launch `%USERPROFILE%\Nexus\Run-Nexus.cmd` — it updates itself on
+After that, double-click `%USERPROFILE%\Nexus\Nexus.bat` — it updates itself on
 every launch.
 
 If you already have the project folder, open PowerShell **in that folder**
 (`Shift` + right-click inside it → *Open PowerShell window here*) and run
-`git pull --ff-only` there; it updates the branch that is checked out. The Ember
+`git pull --ff-only` there; it updates the branch that is checked out. The 1.0
 work lives on `ember-1.0`, not on `main`. Running it from `system32` can only
 fail.
 
@@ -99,8 +99,9 @@ irm https://raw.githubusercontent.com/musa22blue-debug/Debloater/ember-1.0/tools
 
 ## One-click launch (recommended)
 
-Double-click **Nexus.bat** (or **Run-Nexus.cmd**) at the repository root on
-Windows. It now verifies, updates, builds and checks the result:
+Double-click **Nexus.bat** at the repository root on Windows. It is the only
+file you need to run. It verifies the machine, updates, builds and checks the
+result:
 
 1. reads the version **and update stamp** (short commit) of the executable
    already in `bin\Release`, and checks that Git and the .NET 8 SDK exist;
@@ -130,7 +131,7 @@ manual build made outside Git shows `Update: local`. To inspect the installed,
 source and GitHub stamps without updating or building anything:
 
 ```powershell
-.\Run-Nexus.cmd -Status
+.\Nexus.bat -Status
 ```
 
 Close any running Nexus window first. If the build fails, the launcher stops and
@@ -144,7 +145,7 @@ overwrite them. The launcher then says the update was skipped and builds what is
 on disk. To keep those edits in a git stash, still update and launch:
 
 ```powershell
-.\Run-Nexus.cmd -SaveLocalEdits
+.\Nexus.bat -SaveLocalEdits
 ```
 
 The stash keeps a dated entry (`git stash list` shows it); the launcher never
@@ -174,7 +175,7 @@ git pull --ff-only
 dotnet run --project src\NexusDebloater
 ```
 
-That updates the branch you are on. `main` is the older quiet UI; the Ember
+That updates the branch you are on. `main` is the older quiet UI; the Obsidian
 redesign is on `ember-1.0`. The title bar shows **v1.0.0** with the update stamp under it, and the sidebar
 footer repeats `v1.0.0 · <short commit>` with the built clock, so two rebuilds
 of the same stamp are distinguishable at a glance. Click either one
@@ -195,27 +196,25 @@ git pull --ff-only
 ```
 
 `git stash list` shows the saved entry. The launcher does the same thing with
-`.\Run-Nexus.cmd -SaveLocalEdits`. If git still refuses because of an untracked
+`.\Nexus.bat -SaveLocalEdits`. If git still refuses because of an untracked
 file, rename that file first; the pull will not overwrite it.
 
 ## The 1.0 shell
 
-- **Ember** is the 1.0 design system: carbon-black ink, ember-red heat, champagne gold and one page-identity hue per screen. Panels are 16px tinted glass with a lit top rim and a soft edge bloom; the shell, Home and every page header share one 10–40px type scale, 9px controls and 16px cards. Readings keep fixed metric hues so the four vital signs stay distinct.
-- **Prism**, the palette engine underneath, still ships six complete themes — Ember Signal,
+- **Obsidian** is the 1.0 design system: one near-black room, one ember signal, one 24-unit stroked icon family and one type scale. Cards are flat 14px panels separated by hairlines; depth comes from light, not blooms. A page header is a title, a subtitle and its actions — no icon tiles, no coloured kicker, no page wash.
+- **Nexus**, the palette engine underneath, still ships six complete themes — Ember Signal,
   Paragon Gold, Cyber Mint, Violet Storm, Ice Blue and Selenite — rebuild every
   accent, gold, card film, sidebar, hero, glow and chart brush live, with no
   restart. The whole shell reads those brushes dynamically.
-- Every primary destination owns a theme colour: Home follows the active palette,
-  Review antique gold, Resources blue, Debloating rose, Startup mint and Settings
-  violet. The colour reaches the active nav row, its bar and icon, and the
-  page header.
+- Every destination shares the active accent. The active nav row uses a quiet
+  fill, a 2px signal bar and a white glyph, so the rail reads as navigation
+  instead of a colour wheel.
 - **Settings → Appearance** is a real studio: theme swatches, three glass
   finishes (Solid, Frosted, Liquid), three backdrops (Nebula, Ember, Bare),
-  ambient glow and ambience motion. Glass changes the native window backdrop,
-  card alpha and title-bar film together.
-- The boot screen was rebuilt: ember glass, counter-rotating orbit rings, a
-  travelling scan line, a sweeping rail highlight, real step labels and a
-  version/build lockup.
+  ambient glow and ambience motion. Glass changes the card film and surface
+  alpha; the window frame keeps a dark, native title bar.
+- The boot screen was rebuilt: flat carbon glass, one orbit ring, a quiet scan
+  line, real step labels and a version/build lockup.
 - Home is built around a live hierarchy: a gold score hero with review guidance,
   four dedicated **CPU / GPU / Memory / System drive** cards with live rings and
   sparklines, a 60-second CPU/GPU load monitor, health signals and a session
@@ -290,8 +289,8 @@ inspect the files).
 - `src/NexusDebloater/Services/Theming/ThemeService.cs` — the six palettes, glass modes and brush builder
 - `src/NexusDebloater/Controls/AuroraField.cs`, `Sparkline.cs` — cached ambience field and live trend lines
 - `src/NexusDebloater/Assets/nexus-atmosphere.jpg`, `nexus-ember.jpg` — layered workspace and hero atmosphere
-- `Nexus.bat` — double-click entry point. Calls `Run-Nexus.cmd`, which verifies the machine, fast-forwards the current branch from the Nexus remote, builds, checks the stamp and starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-Help` lists the other switches.
-- `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `NativeBlur`
+- `Nexus.bat` — the single double-click entry point. It runs `tools\Launch-Nexus.ps1`, which verifies the machine, fast-forwards the current branch from the Nexus remote, builds Release, checks the executable stamp and starts Nexus. `-Status` prints the installed/source/GitHub update stamps without building; `-NoUpdate` and `-SaveLocalEdits` cover the offline and local-edits paths. `Run-Nexus.cmd` takes the same switches.
+- `src/NexusDebloater/Controls/` — `LatticeField`, `AuroraField`, `Sparkline`, `NavRow`, `RingGauge`, `WindowFrame`
 - `src/NexusDebloater/Services/Detection/` — WMI inventory, live CPU/GPU/RAM/disk, process table, Appx+winget scan
 - `src/NexusDebloater/Services/Catalog/` — reads the bundled Win11Debloat catalogue
 - `vendor/Win11Debloat/` — unmodified upstream engine (see `docs/ATTRIBUTION.md`)
@@ -304,6 +303,12 @@ in the background (configurable). Chart redraws are coalesced at render
 priority. The first frame paints before the automatic profile scan starts, and
 the last successful profile is cached for an instant warm start labelled with
 its real scan time.
+
+Wheel scrolling is native. The window does not ask DWM for a live acrylic
+backdrop or clip itself to a custom rounded region, so moving and resizing stay
+cheap. The app manifest declares PerMonitorV2 DPI awareness, so Windows renders
+the window and its icons at the real scale of each monitor instead of stretching
+a bitmap.
 
 The heavy Startup, Debloating and concept pages are separate lazy views. Their
 control trees and row templates are not created when the window opens. While a

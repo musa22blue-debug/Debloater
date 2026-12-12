@@ -24,7 +24,7 @@ direction and do not start again from zero.
    "polished" unless you have a Windows screenshot of that exact screen in front
    of you (see the capture loop below). If you could not look, say so plainly.
 2. **A duplicate `x:Key` crashes WPF at startup.** Before finishing any XAML
-   edit, scan every `x:Key` you touched. `Run-Nexus.cmd` will start, then the app
+   edit, scan every `x:Key` you touched. `Nexus.bat` will start, then the app
    dies on the first resource lookup with no useful message.
 3. **The build must stay at 0 warnings / 0 errors** with `-warnaserror`.
 4. **Every number on screen must be measured.** `double.NaN` is the "not
@@ -34,7 +34,7 @@ direction and do not start again from zero.
 5. **Motion goes through `MotionPolicy`.** It is the single reduced-motion gate
    and it follows the Windows animation setting. Never start a decorative
    animation without asking it first.
-6. **One accent, used as a signal.** Ember is carbon-black + ember red +
+6. **One accent, used as a signal.** Obsidian is near-black ink + ember red +
    champagne gold. Page hues exist but are not free paint: see the brief. Adding
    a seventh hue is a regression, not a decoration.
 7. **Never commit or push unless the owner asks.** Never commit
@@ -58,14 +58,15 @@ Requirements: Windows 10/11, .NET 8 SDK, PowerShell 5.1+ (7 preferred).
 # fast build (what CI and the launcher use)
 dotnet build src\NexusDebloater\NexusDebloater.csproj -c Release -warnaserror
 
+# double-click Nexus.bat, or run:
 # update -> build -> verify -> launch; -NoUpdate skips the git pull
-.\Run-Nexus.cmd -NoUpdate
+.\Nexus.bat -NoUpdate
 
 # print installed / source / GitHub stamps without building
-.\Run-Nexus.cmd -Status
+.\Nexus.bat -Status
 ```
 
-`Run-Nexus.cmd` fast-forwards the branch that is checked out, and only from the
+`Nexus.bat` fast-forwards the branch that is checked out, and only from the
 Nexus remote. It never switches branches, resets work or force-updates. On a
 branch with local commits it builds what is on disk and says so. With
 `-SaveLocalEdits` it puts tracked edits in a dated git stash before retrying;
@@ -120,10 +121,10 @@ consistency**, **motion continuity**, and finally whether it still holds at
 | `src/NexusDebloater/Views/BuildInfoDialog.xaml(.cs)` | Build identity dialog (version, stamp, age, exe, data folder, copy) |
 | `src/NexusDebloater/Views/{Review,Resources,Settings,Startup,Debloat}Page.xaml` | Lazy secondary surfaces |
 | `src/NexusDebloater/Views/WhatsNewDialog.xaml(.cs)` | Release notes + build info entry point |
-| `src/NexusDebloater/Assets/Styles/FluentDark.xaml` | Ember design system: tokens, type scale, cards, buttons, icons, page-header styles |
+| `src/NexusDebloater/Assets/Styles/FluentDark.xaml` | Obsidian design system: tokens, type scale, cards, buttons, icons, page-header styles |
 | `src/NexusDebloater/Services/Theming/ThemeService.cs` | Six palettes, glass modes, every runtime brush in `Push()` |
 | `src/NexusDebloater/Services/AppInfo.cs` | Build identity, clock, age, token, data folder |
-| `src/NexusDebloater/Controls/` | `RingGauge`, `Sparkline`, `AuroraField`, `LatticeField`, `NavRow`, `SmoothScroll`, `NativeBlur`, `HoverMotion`, `Curves` |
+| `src/NexusDebloater/Controls/` | `RingGauge`, `Sparkline`, `AuroraField`, `LatticeField`, `NavRow`, `WindowFrame`, `HoverMotion`, `Curves` |
 | `src/NexusDebloater/Services/Detection/` | WMI inventory, live CPU/GPU/RAM/disk, processes, Appx + winget scan |
 | `vendor/Win11Debloat/` | Unmodified upstream catalogue and scripts (see `docs/ATTRIBUTION.md`) |
 | `tools/Capture-Nexus.ps1` | Windows screenshot harness used for visual QA |
@@ -133,22 +134,25 @@ consistency**, **motion continuity**, and finally whether it still holds at
 
 ---
 
-## Ember, in one screen
+## Obsidian, in one screen
 
 Canonical values live in `FluentDark.xaml`; `ThemeService.Push()` overrides
 every themed key at runtime. Do not hardcode a hex that a theme should own.
 
-- Ink: `#07070A` app, `#09090D` backdrop, border `#26262F`, hover `#1D1D25`.
-- Text: primary `#F9F8F5`, secondary `#BDBBC7`, muted `#86838F`, faint `#7C7986`.
-- Accent: `#FF4334`, soft `#FFA394`, deep `#C11B10`. Gold `#FFC978`.
-- Metrics: CPU ember, GPU `#74B8FF`, memory `#C2A6FF`, disk `#4FE0B2`.
-- Page identities: Home ember, Review gold, Resources blue, Debloating rose,
-  Startup mint, Settings violet.
-- Type: `H0` 30 / `H1` 22 / `H2` 16 / score 38 (Segoe UI Variable Display),
-  body 11.5–12.5, `Caption` 11.5, `Eyebrow` 10, `Micro` 10.5. `PageKicker` 9.5,
-  `TileLabel`/`PillText` 10 and the 9 px build clock already exist and are part
-  of the visual debt: raise them per the brief, and add nothing smaller.
-- Shape: 16 px cards, 9–12 px controls/chips, 1 px rims, 26 px page padding.
+- Ink: `#08080B` app/backdrop, panels `#101015`, raised `#16161C`, border
+  `#23232B`, hover `#1A1A21`.
+- Text: primary `#F5F4F2`, secondary `#A9A6B3`, muted `#7B7885`, faint `#6B6874`.
+- Accent: `#FF4D3D`, soft `#FFA394`, deep `#C42A1D`. Gold `#F3C57C`.
+- Metrics: CPU ember, GPU `#6FB4F5`, memory `#B49BF0`, disk `#4FD1A5`.
+- Page identities: one accent for every destination. The `Page.*` keys still
+  exist for compatibility but all resolve to the palette accent.
+- Type: `H0` 28 / `H1` 21 / `H2` 15.5 / score 46 (Segoe UI Variable Display),
+  body 12.5, `Caption` 12, `Eyebrow` 10.5, `Micro` 11. Nothing below 10 and no
+  9px labels.
+- Shape: 14 px cards, 8 px controls, 1 px rims, 28 px page padding.
+- Icons: 24-unit grid, 1.6 px stroke, round caps/joins. Primary glyphs are
+  stroked `Path`s, not the system icon font. Window chrome uses `Ico.Close`,
+  `Ico.Minimize`, `Ico.Maximize` so weight and alignment match.
 - Six palettes: Ember Signal (default), Paragon Gold, Cyber Mint, Violet Storm,
   Ice Blue, Selenite. Glass: Solid / Frosted / Liquid.
 
@@ -156,17 +160,18 @@ every themed key at runtime. Do not hardcode a hex that a theme should own.
 
 ## Current state
 
-- v1.0.0 **Ember** redesign is in the tree: shell, sidebar, Home, secondary
-  pages, splash, dialogs, palette engine.
+- v1.0.0 **Obsidian** total interface rework is in the tree: shell, sidebar,
+  Home, every secondary page, splash, dialogs and the palette engine.
 - Build identity is shipped: clickable title and sidebar chips
   (`v1.0.0 · <stamp>` + `built HH:mm:ss`), a Build info dialog, Settings →
   Build → Details, What's New → Build info, Ctrl K → Build info, and a launch
   toast keyed to `BuildToken` so every rebuild announces itself.
 - Known visual debt is written down in `docs/DESIGN-BRIEF.md` ("Diagnosis" and
   "Phase plan"). Do not treat that list as optional polish; it is the work.
-- The Phase 1 atmosphere/elevation pass (one bloom, quieter wash, E1 rim, E2
-  hero) is in the tree but has never been seen on Windows. Verify it with the
-  capture loop before calling it done.
+- The Obsidian pass removed the page wash, the hero gradient/texture, the
+  coloured page identities, gauge blooms, sparkline halos and decorative card
+  strips. It has never been seen on Windows: verify it with the capture loop
+  before calling any screen finished.
 - The cloud agent that produced this tree **never saw it run**. Every visual
   claim in the README is a design intent, not a verified result.
 

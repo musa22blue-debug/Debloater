@@ -57,8 +57,8 @@ public partial class SettingsPage : UserControl
             MotionHint.Text = !SystemParameters.ClientAreaAnimation
                 ? "Windows animations are off, so Nexus stays still. Turn on Settings > Accessibility > Visual effects > Animation effects to see motion here."
                 : reduce
-                    ? "Nexus motion is off. Turn this off to restore page rises, card stagger, hover lift and score count-up."
-                    : "On: page rises, card stagger, hover lift, gauge fill and score count-up.";
+                    ? "Nexus motion is off. Turn this off to restore page rises, hover lift, gauge fill and score count-up."
+                    : "On: page rises, hover lift, gauge fill and score count-up.";
             RememberToggle.IsChecked = remember;
             CpuChartToggle.IsChecked = !gpuChart;
             GpuChartToggle.IsChecked = gpuChart;

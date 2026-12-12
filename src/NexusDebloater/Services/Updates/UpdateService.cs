@@ -311,7 +311,7 @@ public static class UpdateService
                 "}",
                 "else {",
                 "    Add-Type -AssemblyName PresentationFramework",
-                "    [System.Windows.MessageBox]::Show('Nexus could not replace its own files, so the previous build was left in place. Close every Nexus window and run Run-Nexus.cmd from the repository.', 'Nexus update', 'OK', 'Warning') | Out-Null",
+                "    [System.Windows.MessageBox]::Show('Nexus could not replace its own files, so the previous build was left in place. Close every Nexus window and run Nexus.bat from the repository.', 'Nexus update', 'OK', 'Warning') | Out-Null",
                 "    Start-Process -FilePath (Join-Path $dst 'NexusDebloater.exe') -WorkingDirectory $dst",
                 "}",
                 "Remove-Item -LiteralPath $PSCommandPath -Force"

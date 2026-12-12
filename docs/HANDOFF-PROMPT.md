@@ -1,4 +1,4 @@
-# Handoff — start the local chat here
+﻿# Handoff — start the local chat here
 
 The cloud chat could compile Nexus but never run it. A local Windows chat can run
 it, screenshot it and fix what is actually wrong. This file carries the memory
@@ -16,7 +16,7 @@ Set-Location $target
 git switch ember-1.0
 
 # build the current source without pulling main over it
-.\Run-Nexus.cmd -NoUpdate
+.\Nexus.bat -NoUpdate
 ```
 
 The one-line installer (`Get-Nexus.ps1`) already uses `%USERPROFILE%\Nexus`, so
@@ -30,7 +30,7 @@ there. If a clone is already inside `C:\Windows`, re-clone it into your profile
 rather than moving it: a folder created there inherits permissions that a
 normal, non-admin build cannot write to.
 
-If `Run-Nexus.cmd` complains that Nexus is running, close the app first. On a
+If `Nexus.bat` complains that Nexus is running, close the app first. On a
 non-`main` branch the launcher builds the source on disk and never switches
 branches. If the folder is not a git checkout, `-NoUpdate` still builds what is
 on disk.
@@ -115,9 +115,9 @@ Rules:
   you actually looked at in this conversation.
 - Keep the build at 0 warnings / 0 errors. A duplicate x:Key crashes WPF at
   startup, so scan keys after every XAML edit.
-- Keep Ember, the six palettes and the page hues the brief allows; use fewer at
-  once and remove stray glow. One accent signal, one light direction, two
-  elevations; never add a seventh hue.
+- Keep Obsidian: one near-black room, one accent signal, six palettes for that
+  accent only. Page hues are retired; do not add a seventh hue. One light
+  direction, flat panels, hairlines and no decorative bloom.
 - Motion must go through MotionPolicy and must still snap with reduced motion.
 - Do not commit or push until I say so. Version stays 1.0.0; the build stamp
   identifies builds.

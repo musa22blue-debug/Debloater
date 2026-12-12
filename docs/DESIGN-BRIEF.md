@@ -1,5 +1,13 @@
 # Design brief — make Nexus feel like one lit room
 
+> **12 December 2026 — direction change.** The owner asked for a total
+> interface rework. The **Obsidian** system supersedes the Ember visual spec
+> below: one neutral near-black room, one ember signal, flat panels, hairlines,
+> one 24-unit icon family and a 10.5px type floor. Canonical values now live in
+> `AGENTS.md` and `Assets/Styles/FluentDark.xaml`; the diagnosis and principles
+> below still hold, but the palette, gradients and page-identity hues do not.
+
+
 This is the visual contract for Nexus 1.0 (Ember). It exists because several
 polish passes shipped unseen and the owner still reads the result as flat. The
 goal is not "more effects". The goal is a desktop app that feels **built**, not

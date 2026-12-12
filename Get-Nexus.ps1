@@ -337,7 +337,7 @@ param(
             Write-Line '  Updates live in Settings -> Updates inside Nexus.' 'DarkGray'
         }
         else {
-            Write-Line ('  Next time just run: ' + [IO.Path]::Combine($target, 'Run-Nexus.cmd')) 'DarkGray'
+            Write-Line ('  Next time just run: ' + [IO.Path]::Combine($target, 'Nexus.bat')) 'DarkGray'
             Write-Line '  That launcher pulls the newest version, rebuilds it and starts it.' 'DarkGray'
         }
 
@@ -352,7 +352,7 @@ param(
         Write-Host ''
         Write-Line '  Try again, or download the project ZIP from:' 'Gray'
         Write-Line '  https://github.com/musa22blue-debug/Debloater' 'Gray'
-        Write-Line '  and run Run-Nexus.cmd (or NexusDebloater.exe) from that folder.' 'Gray'
+        Write-Line '  and run Nexus.bat (or NexusDebloater.exe) from that folder.' 'Gray'
         Write-Host ''
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -61,7 +61,6 @@ public partial class MainWindow : Window
     private DispatcherTimer? _scoreTimer;
     private string _grade = "-";
     private string _page = "Home";
-    private double _washShown;
     private bool _startMaximized;
     private bool _pauseWhenInactive;
     private bool _reduceMotion;
@@ -105,7 +104,7 @@ public partial class MainWindow : Window
 
         SourceInitialized += (_, _) =>
         {
-            try { NativeBlur.Apply(this, ThemeService.Glass); } catch { }
+            try { WindowFrame.Apply(this); } catch { }
         };
 
         try { Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/nexus.ico")); }
@@ -381,6 +380,10 @@ public partial class MainWindow : Window
         var active = ShouldSample;
         _sampler.Paused = !active;
         UpdateLazyPageActivity();
+
+        // Drifting blobs are cosmetic. Do not composite them while the window is
+        // paused or minimised.
+        AmbientLayer.Animate = active && _ambientMotion && _ambientGlow;
 
         if (active)
         {
@@ -1298,9 +1301,7 @@ public partial class MainWindow : Window
             navButton.BringIntoView();
         }
 
-        PlayPageBeam();
         _page = title;
-        ApplyPageWash(title);
 
         var isHome = title == "Home";
         var isReview = title == "Review";
@@ -1327,7 +1328,8 @@ public partial class MainWindow : Window
 
         UpdateLazyPageActivity();
 
-        SmoothScroll.Cancel(PageScroll);
+        // Native wheel scrolling: the old eased scroll handled every notch on the
+        // UI thread and made a long page feel late.
         PageScroll.ScrollToTop();
 
         AppState.Write("page", title);
@@ -1342,7 +1344,6 @@ public partial class MainWindow : Window
         if (MotionPolicy.Enabled)
         {
             SlideIn(page);
-            if (!isHome) StaggerPageContent(page);
         }
         else
         {
@@ -1531,29 +1532,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>A hairline of the destination's colour sweeps across the top edge.</summary>
-    private void PlayPageBeam()
-    {
-        if (PageBeam is null || PageBeamScale is null) return;
-
-        PageBeamScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        PageBeam.BeginAnimation(OpacityProperty, null);
-
-        if (!MotionPolicy.Enabled)
-        {
-            PageBeam.Opacity = 0;
-            return;
-        }
-
-        PageBeamScale.ScaleX = 0;
-        PageBeamScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = EaseOut });
-        PageBeam.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(0.45, 0, TimeSpan.FromMilliseconds(400))
-            {
-                BeginTime = TimeSpan.FromMilliseconds(120),
-                EasingFunction = EaseOut
-            });
-    }
 
     private void AnimateSidebar()
     {
@@ -1645,48 +1623,21 @@ public partial class MainWindow : Window
             if (sequence[i] is { } element) RiseIn(element, TimeSpan.FromMilliseconds(i * 36));
     }
 
-    private static void StaggerChildren(StackPanel page)
-    {
-        for (var i = 0; i < page.Children.Count; i++)
-            if (page.Children[i] is FrameworkElement child)
-                RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 30));
-    }
 
-    private static void StaggerPageContent(FrameworkElement page)
-    {
-        if (page is ContentControl { Content: FrameworkElement content })
-        {
-            StaggerPageContent(content);
-            return;
-        }
-
-        if (page is StackPanel stack)
-        {
-            StaggerChildren(stack);
-            return;
-        }
-
-        if (page is Grid grid)
-        {
-            for (var i = 0; i < grid.Children.Count; i++)
-                if (grid.Children[i] is FrameworkElement child)
-                    RiseIn(child, TimeSpan.FromMilliseconds(Math.Min(i, 6) * 30));
-        }
-    }
 
     private static void SlideIn(FrameworkElement page)
     {
-        var offset = new TranslateTransform(0, 12);
+        var offset = new TranslateTransform(0, 8);
 
         page.RenderTransform = offset;
         page.Opacity = 1;
 
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
+        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170))
         {
             EasingFunction = EaseOut,
             FillBehavior = FillBehavior.Stop
         });
-        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(260))
+        offset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(220))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
@@ -1720,7 +1671,6 @@ public partial class MainWindow : Window
 
         ApplyBackdrop(_backdrop, false);
         ApplyAmbience();
-        ApplyTextureTint();
     }
 
     // ------------------------------------------------------------- appearance --
@@ -1733,60 +1683,7 @@ public partial class MainWindow : Window
     /// Each destination washes the page corner in its own hue, so screens feel
     /// like different rooms instead of the same list in a new heading.
     /// </summary>
-    private void ApplyPageWash(string page)
-    {
-        if (PageWash is null) return;
 
-        var key = page switch
-        {
-            "Review" => "Page.Review",
-            "Resources" => "Page.Resources",
-            "Debloating" => "Page.Debloat",
-            "Startup" => "Page.Startup",
-            "Settings" => "Page.Settings",
-            _ => "Page.Home"
-        };
-
-        if (TryFindResource(key) is not SolidColorBrush brush) return;
-        var colour = brush.Color;
-
-        var wash = new RadialGradientBrush
-        {
-            GradientOrigin = new Point(0.5, 0.5),
-            Center = new Point(0.5, 0.5),
-            RadiusX = 0.5,
-            RadiusY = 0.5
-        };
-        wash.GradientStops.Add(new GradientStop(Color.FromArgb(64, colour.R, colour.G, colour.B), 0));
-        wash.GradientStops.Add(new GradientStop(Color.FromArgb(16, colour.R, colour.G, colour.B), 0.52));
-        wash.GradientStops.Add(new GradientStop(Color.FromArgb(0, colour.R, colour.G, colour.B), 1));
-        wash.Freeze();
-        PageWash.Background = wash;
-
-        var target = page == "Home" ? 0.12 : 0.34;
-        PageWash.BeginAnimation(OpacityProperty, null);
-        PageWash.Opacity = _washShown;
-
-        if (!MotionPolicy.Enabled)
-        {
-            PageWash.Opacity = target;
-            _washShown = target;
-            return;
-        }
-
-        PageWash.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(_washShown, target, TimeSpan.FromMilliseconds(420)) { EasingFunction = EaseOut });
-        _washShown = target;
-    }
-
-    private void ApplyTextureTint()
-    {
-        var warm = ThemeService.Current.Key is "signal" or "paragon";
-        var dim = ThemeService.Glass == GlassMode.Liquid ? 0.72 : 1.0;
-
-        HeroTexture.Opacity = (warm ? 0.08 : 0.03) * dim;
-        SidebarTexture.Opacity = (warm ? 0.05 : 0.02) * dim;
-    }
 
     private void OnThemeChanged(object? sender, EventArgs e)
     {
@@ -1798,11 +1695,9 @@ public partial class MainWindow : Window
 
         AppearanceChipButton.ToolTip = $"Appearance — {ThemeService.Current.Name}";
         ApplyChartSeriesColor();
-        ApplyTextureTint();
-        ApplyPageWash(_page);
         DrawChart();
 
-        try { NativeBlur.Apply(this, ThemeService.Glass); } catch { }
+        try { WindowFrame.Apply(this); } catch { }
 
         if (MotionPolicy.Enabled)
         {
@@ -1843,9 +1738,9 @@ public partial class MainWindow : Window
         ConfigureSettingsPage();
         ShowToast(mode switch
         {
-            GlassMode.Solid => "Glass off - surfaces are opaque",
-            GlassMode.Frosted => "Frosted glass - desktop softly blurred behind Nexus",
-            _ => "Liquid glass - acrylic refraction with a lighter card film"
+            GlassMode.Solid => "Solid finish - surfaces are fully opaque",
+            GlassMode.Frosted => "Frosted finish - a soft film over the room",
+            _ => "Liquid finish - a lighter film with deeper translucency"
         });
     }
 
@@ -1862,8 +1757,8 @@ public partial class MainWindow : Window
             GlassMode.Frosted => 0.86,
             _ => 0.60
         };
-        var nebula = _backdrop == "nebula" ? 0.14 * dim : 0.0;
-        var ember = _backdrop == "ember" ? 0.34 * dim : 0.0;
+        var nebula = _backdrop == "nebula" ? 0.05 * dim : 0.0;
+        var ember = _backdrop == "ember" ? 0.12 * dim : 0.0;
 
         if (!animate || !MotionPolicy.Enabled)
         {
@@ -1946,7 +1841,6 @@ public partial class MainWindow : Window
                 SetBarValue(bar, 0);
         }
 
-        ApplyTextureTint();
 
         ScoreValue.BeginAnimation(OpacityProperty, null);
         ScoreValue.Opacity = 1;
@@ -2050,7 +1944,7 @@ public partial class MainWindow : Window
 
         ThemeService.Apply("signal");
         ThemeService.SetGlass(GlassMode.Frosted);
-        try { NativeBlur.Apply(this, GlassMode.Frosted); } catch { }
+        try { WindowFrame.Apply(this); } catch { }
         _ambientGlow = true;
         _ambientMotion = true;
         AppState.Write("ambientGlow", "1");
@@ -2282,7 +2176,7 @@ public partial class MainWindow : Window
             if (!UpdateService.TryStartApplier(staged, check.Latest?.ToString(3), out var reason))
             {
                 _settingsPage?.SetUpdateStatus($"Could not install {check.Tag}.", true, false);
-                _settingsPage?.SetUpdateNote(reason + " Run Run-Nexus.cmd from the repository instead.");
+                _settingsPage?.SetUpdateNote(reason + " Run Nexus.bat from the repository instead.");
                 ShowToast(automatic
                     ? "Could not install the update - Settings > Updates has details"
                     : "Update could not be applied", !automatic);
@@ -2511,14 +2405,14 @@ public partial class MainWindow : Window
 
         AddAction("Cycle glass finish", "Solid, frosted or liquid surfaces", "\uE7B3", string.Empty,
             () => ApplyGlass(((int)ThemeService.Glass + 1) % 3));
-        AddAction("Backdrop · Nebula", "Crimson atmosphere wash", "\uE81E",
+        AddAction("Backdrop · Nebula", "Soft graphite atmosphere", "\uE81E",
             _backdrop == "nebula" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("nebula"));
-        AddAction("Backdrop · Ember", "Warm ember haze", "\uE81E",
+        AddAction("Backdrop · Ember", "Warm low-contrast haze", "\uE81E",
             _backdrop == "ember" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("ember"));
         AddAction("Backdrop · Bare", "No atmosphere layer", "\uE81E",
             _backdrop == "plain" ? "ACTIVE" : string.Empty, () => ApplyBackdrop("plain"));
         AddAction(_ambientGlow ? "Turn ambient glow off" : "Turn ambient glow on",
-            "Tint the window with the palette's slow ambient wash", "\uE706", string.Empty,
+            "Add a slow ambient wash behind the workspace", "\uE706", string.Empty,
             () => SetAmbientGlow(!_ambientGlow));
         AddAction(_ambientMotion ? "Freeze ambient drift" : "Animate ambient drift",
             "Keep the ambient wash still while leaving the glow on", "\uE706", string.Empty,

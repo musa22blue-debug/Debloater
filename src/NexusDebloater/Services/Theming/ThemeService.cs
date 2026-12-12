@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -117,142 +117,133 @@ public static class ThemeService
         var p = Current;
         var a = p.Accent;
 
-        // Ember keeps one stable ink family (carbon-black) and lets the chosen
-        // palette tint it. A theme swap therefore changes the heat of the room
-        // instead of repainting it in a different building.
-        var plum = Color.FromRgb(0x1A, 0x1A, 0x22);
-        var ink = Color.FromRgb(0x08, 0x08, 0x0C);
-        var deep = Color.FromRgb(0x05, 0x05, 0x08);
-
-        var cardTop = Blend(plum, a, 0.09);
-        var cardMid = Blend(plum, a, 0.03);
-        var cardBottom = Blend(ink, a, 0.04);
-        var surfaceAlpha = SurfaceAlpha(255, 244, 214);
+        // Obsidian keeps one stable ink family. A palette swap changes the heat
+        // of the signal, never the colour of the room: panels stay neutral so
+        // text contrast is the same in every theme.
+        var ink = Color.FromRgb(0x08, 0x08, 0x0B);
+        var panel = Color.FromRgb(0x10, 0x10, 0x15);
+        var raised = Color.FromRgb(0x16, 0x16, 0x1C);
+        var line = Color.FromRgb(0x23, 0x23, 0x2B);
+        var surfaceAlpha = SurfaceAlpha(255, 252, 244);
 
         // ---- identity -------------------------------------------------------
         var onAccent = ContrastInk(a);
-        var inkOnAccent = onAccent.R < 128;
         Set(resources, "Accent.Brush", Solid(a));
         Set(resources, "Accent.OnColor", Solid(onAccent));
-        Set(resources, "Accent.Button", inkOnAccent
-            ? Gradient((Lighten(a, 0.08), 0), (a, 0.52), (Lighten(a, 0.16), 1))
-            : Gradient((Blend(a, Ink, 0.14), 0), (Blend(a, Ink, 0.24), 0.52), (Blend(a, Ink, 0.32), 1)));
+        Set(resources, "Accent.Button", Gradient(
+            (Lighten(a, 0.10), 0), (a, 0.55), (Blend(a, ink, 0.12), 1)));
         Set(resources, "Accent.Color", a);
         Set(resources, "Accent.SoftColor", p.AccentSoft);
         Set(resources, "Accent.Soft", Solid(p.AccentSoft));
         Set(resources, "Accent.Deep", Solid(p.AccentDeep));
         Set(resources, "Accent.Gradient", Gradient(
-            (p.AccentSoft, 0), (a, 0.52), (p.AccentDeep, 1)));
-        Set(resources, "Accent.Glow", Radial(WithAlpha(a, 0.40), WithAlpha(a, 0.12)));
+            (p.AccentSoft, 0), (a, 0.55), (p.AccentDeep, 1)));
+        Set(resources, "Accent.Glow", Radial(WithAlpha(a, 0.26), WithAlpha(a, 0.07)));
         Set(resources, "Card.RimHot", Gradient(
-            (WithAlpha(Lighten(a, 0.40), 0.42), 0),
-            (WithAlpha(a, 0.30), 0.48),
-            (WithAlpha(a, 0.14), 1)));
+            (WithAlpha(Lighten(a, 0.34), 0.28), 0),
+            (WithAlpha(a, 0.16), 0.5),
+            (WithAlpha(a, 0.08), 1)));
 
         Set(resources, "Gold.Brush", Solid(p.Gold));
+        Set(resources, "Gold.Tint", Solid(Color.FromArgb(0x14, p.Gold.R, p.Gold.G, p.Gold.B)));
+        Set(resources, "Gold.TintRim", Solid(Color.FromArgb(0x40, p.Gold.R, p.Gold.G, p.Gold.B)));
         Set(resources, "Gold.Gradient", Gradient(
-            (Lighten(p.Gold, 0.36), 0), (p.Gold, 0.50), (p.GoldDeep, 1)));
-        Set(resources, "Gold.Halo", Radial(WithAlpha(p.Gold, 0.30), WithAlpha(p.Gold, 0.07)));
+            (Lighten(p.Gold, 0.30), 0), (p.Gold, 0.55), (p.GoldDeep, 1)));
+        Set(resources, "Gold.Halo", Radial(WithAlpha(p.Gold, 0.22), WithAlpha(p.Gold, 0.05)));
         Set(resources, "Gold.Tile", Gradient(
-            (Blend(p.Gold, Ink, 0.70), 0), (Blend(p.Gold, Ink, 0.86), 1)));
+            (Blend(p.Gold, ink, 0.80), 0), (Blend(p.Gold, ink, 0.90), 1)));
         Set(resources, "Tile.Accent", Gradient(
-            (Blend(a, plum, 0.55), 0), (Blend(a, ink, 0.72), 1)));
-        Set(resources, "Tile.Accent.Border", Solid(Blend(a, plum, 0.34)));
+            (Blend(a, raised, 0.86), 0), (Blend(a, panel, 0.92), 1)));
+        Set(resources, "Tile.Accent.Border", Solid(Blend(a, line, 0.62)));
         Set(resources, "Tile.Gold", Gradient(
-            (Blend(p.Gold, Ink, 0.80), 0), (Blend(p.Gold, Ink, 0.90), 1)));
-        Set(resources, "Tile.Gold.Border", Solid(Blend(p.Gold, Ink, 0.42)));
+            (Blend(p.Gold, raised, 0.86), 0), (Blend(p.Gold, panel, 0.92), 1)));
+        Set(resources, "Tile.Gold.Border", Solid(Blend(p.Gold, line, 0.62)));
         Set(resources, "Avatar.Gradient", Gradient(
-            (a, 0), (Blend(a, p.Gold, 0.62), 1)));
+            (a, 0), (Blend(a, p.Gold, 0.55), 1)));
 
         Set(resources, "Text.Primary", Solid(p.TextPrimary));
         Set(resources, "Text.Secondary", Solid(p.TextSecondary));
         Set(resources, "Text.Muted", Solid(p.TextMuted));
+        Set(resources, "Text.Faint", Solid(Blend(p.TextMuted, ink, 0.12)));
         Set(resources, "Greeting.Gradient", Gradient(
-            (p.TextPrimary, 0), (Lighten(p.TextPrimary, 0.06), 0.46),
-            (Blend(p.AccentSoft, p.TextPrimary, 0.62), 1)));
+            (p.TextPrimary, 0), (Lighten(p.TextPrimary, 0.05), 0.5),
+            (Blend(p.AccentSoft, p.TextPrimary, 0.55), 1)));
         Set(resources, "Display.Gradient", Gradient(
-            (Colors.White, 0), (Blend(p.AccentSoft, Colors.White, 0.72), 0.52),
+            (Colors.White, 0), (Blend(p.AccentSoft, Colors.White, 0.60), 0.55),
             (p.AccentSoft, 1)));
 
         // ---- surfaces -------------------------------------------------------
         Set(resources, "Titlebar.Gradient", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.09), SurfaceAlpha(250, 238, 212)), 0),
-            (WithAlpha(Blend(plum, ink, 0.44), SurfaceAlpha(246, 230, 200)), 0.66),
-            (WithAlpha(Blend(ink, a, 0.02), SurfaceAlpha(250, 226, 196)), 1)));
-        Set(resources, "App.Background", Solid(WithAlpha(ink, SurfaceAlpha(245, 232, 202))));
-        Set(resources, "Backdrop.Base", Solid(WithAlpha(Blend(ink, a, 0.05), SurfaceAlpha(255, 240, 210))));
+            (WithAlpha(Color.FromRgb(0x0B, 0x0B, 0x0F), surfaceAlpha), 0),
+            (WithAlpha(Color.FromRgb(0x0A, 0x0A, 0x0E), surfaceAlpha), 1)));
+        Set(resources, "App.Background", Solid(WithAlpha(ink, surfaceAlpha)));
+        Set(resources, "Backdrop.Base", Solid(WithAlpha(ink, surfaceAlpha)));
         Set(resources, "Card.Gradient", VerticalGradient(
-            (WithAlpha(Lighten(cardTop, 0.14), surfaceAlpha), 0),
-            (WithAlpha(cardTop, surfaceAlpha), 0.06),
-            (WithAlpha(cardMid, surfaceAlpha), 0.46),
-            (WithAlpha(cardBottom, surfaceAlpha), 1)));
-        Set(resources, "Hero.Gradient", HorizontalGradient(
-            (WithAlpha(Blend(a, plum, 0.34), SurfaceAlpha(255, 246, 220)), 0),
-            (WithAlpha(Blend(a, plum, 0.66), SurfaceAlpha(255, 246, 220)), 0.36),
-            (WithAlpha(Blend(a, ink, 0.84), SurfaceAlpha(255, 240, 212)), 0.72),
-            (WithAlpha(Blend(ink, a, 0.06), SurfaceAlpha(255, 234, 202)), 1)));
+            (WithAlpha(raised, surfaceAlpha), 0),
+            (WithAlpha(panel, surfaceAlpha), 0.55),
+            (WithAlpha(Color.FromRgb(0x0E, 0x0E, 0x13), surfaceAlpha), 1)));
+        Set(resources, "Hero.Gradient", VerticalGradient(
+            (WithAlpha(Color.FromRgb(0x14, 0x14, 0x1A), surfaceAlpha), 0),
+            (WithAlpha(Color.FromRgb(0x11, 0x11, 0x16), surfaceAlpha), 0.6),
+            (WithAlpha(Color.FromRgb(0x0E, 0x0E, 0x13), surfaceAlpha), 1)));
         Set(resources, "Hero.Scrim", HorizontalGradient(
-            (WithAlpha(Blend(ink, a, 0.05), 0.64), 0),
-            (WithAlpha(Blend(ink, a, 0.06), 0.44), 0.44),
-            (WithAlpha(Blend(ink, a, 0.04), 0.10), 0.76),
-            (WithAlpha(Blend(ink, a, 0.07), 0.30), 1)));
+            (Colors.Transparent, 0), (Colors.Transparent, 1)));
         Set(resources, "Sidebar.Gradient", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.08), SurfaceAlpha(255, 242, 214)), 0),
-            (WithAlpha(Blend(plum, ink, 0.48), SurfaceAlpha(255, 232, 200)), 0.46),
-            (WithAlpha(Blend(ink, a, 0.02), SurfaceAlpha(255, 224, 192)), 1)));
+            (WithAlpha(Color.FromRgb(0x0B, 0x0B, 0x0F), surfaceAlpha), 0),
+            (WithAlpha(Color.FromRgb(0x0A, 0x0A, 0x0E), surfaceAlpha), 1)));
 
         // Metric tiles keep one hue each so the dashboard stays legible in every palette.
-        var sky = Color.FromRgb(0x6C, 0xC2, 0xFF);
-        var lilac = Color.FromRgb(0xC0, 0xA2, 0xFF);
-        var mint = Color.FromRgb(0x4C, 0xE3, 0xB4);
-        Set(resources, "Metric.TileCpu", Solid(WithAlpha(a, 0.15)));
-        Set(resources, "Metric.RimCpu", Solid(WithAlpha(a, 0.26)));
-        Set(resources, "Metric.TileGpu", Solid(WithAlpha(sky, 0.15)));
-        Set(resources, "Metric.RimGpu", Solid(WithAlpha(sky, 0.26)));
-        Set(resources, "Metric.TileMem", Solid(WithAlpha(lilac, 0.15)));
-        Set(resources, "Metric.RimMem", Solid(WithAlpha(lilac, 0.26)));
-        Set(resources, "Metric.TileDisk", Solid(WithAlpha(mint, 0.15)));
-        Set(resources, "Metric.RimDisk", Solid(WithAlpha(mint, 0.26)));
-        Set(resources, "Surface.Border", Solid(Blend(ink, Blend(plum, a, 0.10), 0.72)));
-        Set(resources, "Surface.Hover", Solid(Blend(plum, a, 0.08)));
-        Set(resources, "Accent.Border", Solid(Blend(a, ink, 0.44)));
-        Set(resources, "Accent.BorderSoft", Solid(Blend(a, ink, 0.66)));
-        Set(resources, "Track.Background", Solid(WithAlpha(Blend(plum, ink, 0.28), 238)));
+        var sky = Color.FromRgb(0x6F, 0xB4, 0xF5);
+        var lilac = Color.FromRgb(0xB4, 0x9B, 0xF0);
+        var mint = Color.FromRgb(0x4F, 0xD1, 0xA5);
+        Set(resources, "Metric.TileCpu", Solid(WithAlpha(a, 0.12)));
+        Set(resources, "Metric.RimCpu", Solid(WithAlpha(a, 0.22)));
+        Set(resources, "Metric.TileGpu", Solid(WithAlpha(sky, 0.12)));
+        Set(resources, "Metric.RimGpu", Solid(WithAlpha(sky, 0.22)));
+        Set(resources, "Metric.TileMem", Solid(WithAlpha(lilac, 0.12)));
+        Set(resources, "Metric.RimMem", Solid(WithAlpha(lilac, 0.22)));
+        Set(resources, "Metric.TileDisk", Solid(WithAlpha(mint, 0.12)));
+        Set(resources, "Metric.RimDisk", Solid(WithAlpha(mint, 0.22)));
+        Set(resources, "Surface.Border", Solid(line));
+        Set(resources, "Surface.Hover", Solid(raised));
+        Set(resources, "Accent.Border", Solid(Blend(a, ink, 0.52)));
+        Set(resources, "Accent.BorderSoft", Solid(Blend(a, ink, 0.72)));
+        Set(resources, "Track.Background", Solid(WithAlpha(raised, 240)));
 
         // ---- glass ----------------------------------------------------------
         Set(resources, "Glass.Fill", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.14), SurfaceAlpha(247, 236, 208)), 0),
-            (WithAlpha(Blend(plum, ink, 0.34), SurfaceAlpha(235, 224, 196)), 1)));
+            (WithAlpha(raised, SurfaceAlpha(247, 240, 232)), 0),
+            (WithAlpha(panel, SurfaceAlpha(235, 226, 216)), 1)));
         Set(resources, "Glass.FillHover", VerticalGradient(
-            (WithAlpha(Blend(plum, a, 0.24), SurfaceAlpha(252, 242, 216)), 0),
-            (WithAlpha(Blend(plum, ink, 0.22), SurfaceAlpha(242, 230, 202)), 1)));
-        Set(resources, "Glass.Stroke", Solid(WithAlpha(Blend(a, Colors.White, 0.60), 92)));
+            (WithAlpha(Color.FromRgb(0x1B, 0x1B, 0x22), SurfaceAlpha(252, 246, 238)), 0),
+            (WithAlpha(Color.FromRgb(0x16, 0x16, 0x1C), SurfaceAlpha(242, 234, 224)), 1)));
+        Set(resources, "Glass.Stroke", Solid(WithAlpha(line, 1)));
         Set(resources, "Glass.Sheen", VerticalGradient(
-            (WithAlpha(Colors.White, 44), 0), (WithAlpha(Colors.White, 8), 0.52),
+            (WithAlpha(Colors.White, 31), 0), (WithAlpha(Colors.White, 6), 0.52),
             (WithAlpha(Colors.White, 0), 1)));
-        Set(resources, "Glass.Panel", Solid(WithAlpha(Blend(plum, ink, 0.16), SurfaceAlpha(250, 236, 206))));
+        Set(resources, "Glass.Panel", Solid(WithAlpha(panel, SurfaceAlpha(250, 242, 232))));
 
         // ---- ornament -------------------------------------------------------
         Set(resources, "Accent.ChartFill", VerticalGradient(
-            (WithAlpha(a, 0.55), 0), (WithAlpha(a, 0.15), 0.70), (WithAlpha(a, 0), 1)));
+            (WithAlpha(a, 0.36), 0), (WithAlpha(a, 0.10), 0.70), (WithAlpha(a, 0), 1)));
         Set(resources, "Spectrum.Line", VerticalGradient(
             (WithAlpha(a, 0), 0), (WithAlpha(a, 0.70), 0.22), (WithAlpha(p.Gold, 0.55), 0.44),
             (WithAlpha(Color.FromRgb(0xFF, 0x85, 0xA8), 0.40), 0.62),
             (WithAlpha(sky, 0.30), 0.80), (WithAlpha(lilac, 0), 1)));
-        Set(resources, "Aurora.Coral", RadialAt(WithAlpha(a, 0.42), 0.5, 0.5, 0.5, 0.5));
-        Set(resources, "Aurora.Violet", RadialAt(WithAlpha(lilac, 0.30), 0.5, 0.5, 0.5, 0.5));
-        Set(resources, "Aurora.Sky", RadialAt(WithAlpha(sky, 0.24), 0.5, 0.5, 0.5, 0.5));
-        Set(resources, "Aurora.Mint", RadialAt(WithAlpha(mint, 0.20), 0.5, 0.5, 0.5, 0.5));
+        Set(resources, "Aurora.Coral", RadialAt(WithAlpha(a, 0.30), 0.5, 0.5, 0.5, 0.5));
+        Set(resources, "Aurora.Violet", RadialAt(WithAlpha(lilac, 0.22), 0.5, 0.5, 0.5, 0.5));
+        Set(resources, "Aurora.Sky", RadialAt(WithAlpha(sky, 0.18), 0.5, 0.5, 0.5, 0.5));
+        Set(resources, "Aurora.Mint", RadialAt(WithAlpha(mint, 0.16), 0.5, 0.5, 0.5, 0.5));
 
         // ---- page identities -------------------------------------------------
-        // Saturated, well separated hues: each destination owns its colour and
-        // stays above 4.5:1 on the card film.
+        // One signal colour for every destination. The keys stay for compatibility
+        // with older views, but the shell reads as one product, not six rooms.
         Set(resources, "Page.Home", Solid(a));
-        Set(resources, "Page.Review", Solid(Color.FromRgb(0xF6, 0xC8, 0x6E)));
-        Set(resources, "Page.Resources", Solid(Color.FromRgb(0x6C, 0xC2, 0xFF)));
-        Set(resources, "Page.Debloat", Solid(Color.FromRgb(0xFF, 0x85, 0xA8)));
-        Set(resources, "Page.Startup", Solid(Color.FromRgb(0x4C, 0xE3, 0xB4)));
-        Set(resources, "Page.Settings", Solid(Color.FromRgb(0xC0, 0xA2, 0xFF)));
+        Set(resources, "Page.Review", Solid(a));
+        Set(resources, "Page.Resources", Solid(a));
+        Set(resources, "Page.Debloat", Solid(a));
+        Set(resources, "Page.Startup", Solid(a));
+        Set(resources, "Page.Settings", Solid(a));
         Set(resources, "Focus.Brush", Solid(p.AccentSoft));
     }
 

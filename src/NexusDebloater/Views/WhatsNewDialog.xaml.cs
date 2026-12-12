@@ -17,7 +17,7 @@ public partial class WhatsNewDialog : Window
         InitializeComponent();
 
         VersionLine.Text = $"{AppInfo.FullDisplay} · built {AppInfo.BuildTimeText}";
-        KickerText.Text = AppInfo.Display + " · EMBER";
+        KickerText.Text = AppInfo.Display + " · OBSIDIAN";
         FooterLine.Text = $"{AppInfo.BuildKind} · {AppInfo.BuildTimeText}";
 
         Loaded += (_, _) =>

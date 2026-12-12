@@ -599,20 +599,20 @@ try {
 
     if ($Help) {
         Write-Host ''
-        Write-Host '  Run-Nexus.cmd              update this branch, build, verify, start'
-        Write-Host '  Run-Nexus.cmd -Status      show installed, source and GitHub update stamps'
-        Write-Host '  Run-Nexus.cmd -NoUpdate    build the source already on disk'
-        Write-Host '  Run-Nexus.cmd -NoBuild     verify and start the existing executable'
-        Write-Host '  Run-Nexus.cmd -NoLaunch    build and verify, but do not start Nexus'
-        Write-Host '  Run-Nexus.cmd -Offline     same as -NoUpdate'
-        Write-Host '  Run-Nexus.cmd -SaveLocalEdits  keep local edits in a git stash, then update'
+        Write-Host '  Nexus.bat                  update this branch, build, verify, start'
+        Write-Host '  Nexus.bat -Status          show installed, source and GitHub update stamps'
+        Write-Host '  Nexus.bat -NoUpdate        build the source already on disk'
+        Write-Host '  Nexus.bat -NoBuild         verify and start the existing executable'
+        Write-Host '  Nexus.bat -NoLaunch        build and verify, but do not start Nexus'
+        Write-Host '  Nexus.bat -Offline         same as -NoUpdate'
+        Write-Host '  Nexus.bat -SaveLocalEdits  keep local edits in a git stash, then update'
         Write-Host ''
         exit $script:ExitOk
     }
 
     if (-not (Test-Path -LiteralPath $ProjectPath)) {
         Write-Fail 'src\NexusDebloater\NexusDebloater.csproj was not found next to this launcher.'
-        Write-Plain '        Run Run-Nexus.cmd from the repository root.' 'Gray'
+        Write-Plain '        Run Nexus.bat from the repository root.' 'Gray'
         exit $script:ExitError
     }
 
@@ -661,7 +661,7 @@ try {
         Write-Host ''
 
         if (-not $installedVersion) {
-            Write-Plain '   No installed build yet. Run Run-Nexus.cmd to create one.' 'Yellow'
+            Write-Plain '   No installed build yet. Run Nexus.bat to create one.' 'Yellow'
         }
         elseif ($sourceVersion -and $installedVersion -and
             (Compare-AppVersion $sourceVersion $installedVersion) -eq 0 -and
@@ -671,10 +671,10 @@ try {
         elseif (($sourceVersion -and $installedVersion -and
             (Compare-AppVersion $sourceVersion $installedVersion) -ne 0) -or
             ($sourceStamp -and $installedStamp -and $sourceStamp -ne $installedStamp)) {
-            Write-Plain ('   Installed build is stale: source is ' + $sourceLabel + '. Run Run-Nexus.cmd to rebuild.') 'Yellow'
+            Write-Plain ('   Installed build is stale: source is ' + $sourceLabel + '. Run Nexus.bat to rebuild.') 'Yellow'
         }
         elseif ($sourceStamp -and -not $installedStamp) {
-            Write-Plain '   Installed build has no update stamp. Run Run-Nexus.cmd to rebuild it.' 'Yellow'
+            Write-Plain '   Installed build has no update stamp. Run Nexus.bat to rebuild it.' 'Yellow'
         }
         elseif (-not $sourceStamp) {
             Write-Plain '   Source has no update stamp (no git checkout and no .nexus-source record).' 'Yellow'
@@ -833,7 +833,7 @@ try {
         Write-Fail ('The executable reports v' + $builtVersion + ' but the source says v' + $newVersion + '.')
         if ($NoBuild) {
             Write-Plain '        -NoBuild was used, so the existing executable was not rebuilt.' 'Gray'
-            Write-Plain '        Run Run-Nexus.cmd without -NoBuild to produce the current source.' 'Gray'
+            Write-Plain '        Run Nexus.bat without -NoBuild to produce the current source.' 'Gray'
         }
         else {
             Write-Plain '        Windows kept an older binary. Close every Nexus window, delete' 'Gray'
@@ -847,7 +847,7 @@ try {
         Write-Fail ('The executable reports Update: ' + $builtStamp + ' but the source is Update: ' + $newStamp + '.')
         if ($NoBuild) {
             Write-Plain '        -NoBuild was used, so the existing executable was not rebuilt.' 'Gray'
-            Write-Plain '        Run Run-Nexus.cmd without -NoBuild to produce the current source.' 'Gray'
+            Write-Plain '        Run Nexus.bat without -NoBuild to produce the current source.' 'Gray'
         }
         else {
             Write-Plain '        Windows kept an older binary. Close every Nexus window, delete' 'Gray'

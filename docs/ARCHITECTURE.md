@@ -30,7 +30,7 @@ silent crash.
   `ActivationWindow`, `WhatsNewDialog`, `NoticeDialog`, `SaveReportDialog` and
   `FolderBrowserDialog` are the modal surfaces.
 - `Controls/` — owner-drawn and behaviour pieces: `RingGauge`, `Sparkline`,
-  `AuroraField`, `LatticeField`, `NavRow`, `SmoothScroll`, `NativeBlur`,
+  `AuroraField`, `LatticeField`, `NavRow`, `WindowFrame`,
   `InteractiveMotion`, `Curves` (shared Catmull-Rom smoothing) and
   `StringVisibilityConverter`.
 - `Services/` — everything with a side effect:
@@ -64,10 +64,7 @@ such. Sampling pauses while the window is inactive when that preference is on.
 Violet Storm, Ice Blue, Selenite). `Push()` rebuilds the accent, gold, card,
 hero, sidebar, glass, tile, avatar, chart and identity brushes in
 `Application.Current.Resources`; views consume those keys with `DynamicResource`,
-so a palette change repaints live. The 1.0 “Ember” defaults live in `Assets/Styles/FluentDark.xaml`; `Push()` repaints the same key set from carbon ink (`#08080C`) with the accent warming the surfaces, so every palette shares one ink family. `GlassMode` (Solid / Frosted / Liquid) changes
-both the brush alphas and the native DWM backdrop through `NativeBlur`
-(`DwmSetWindowAttribute` + `SetWindowCompositionAttribute`), with the tint taken
-from the active palette. Theme and glass are persisted as `theme` and `glass` in
+so a palette change repaints live. The 1.0 “Ember” defaults live in `Assets/Styles/FluentDark.xaml`; `Push()` repaints the same key set from carbon ink (`#08080C`) with the accent warming the surfaces, so every palette shares one ink family. `GlassMode` (Solid / Frosted / Liquid) changes the surface-film alphas in `ThemeService`. `WindowFrame` sets only the dark title bar and native rounded corners; it no longer asks DWM for a live acrylic backdrop or clips the window to a custom region, because both made input lag on ordinary hardware. Theme and glass are persisted as `theme` and `glass` in
 `AppState`; backdrop and ambience are persisted alongside them.
 
 ## Motion and performance
@@ -79,8 +76,13 @@ from the active palette. Theme and glass are persisted as `theme` and `glass` in
 - Chart geometry is built once per sample tick, frozen after construction and
   coalesced through a queued dispatcher call. The settings diagnostics report
   the measured geometry build time and redraw count — not a frame rate.
-- Ambient layers are cached drawings with transform-only animation; the hero
-  bitmap no longer runs a perpetual opacity loop.
+- Ambient layers are cached drawings with transform-only animation, and they
+  stop while the window is paused or minimised. The hero bitmap no longer runs a
+  perpetual opacity loop.
+- Wheel scrolling is native. The former eased glide handled every notch on the
+  UI thread; it is gone.
+- `app.manifest` declares PerMonitorV2 DPI awareness, so Windows renders the
+  window at the real scale of the monitor instead of stretching a bitmap.
 
 ## State and files
 
@@ -100,7 +102,7 @@ On Linux/macOS the project compiles for inspection only:
 dotnet build src/NexusDebloater/NexusDebloater.csproj -p:EnableWindowsTargeting=true
 ```
 
-`Run-Nexus.cmd` performs the Release build and launches the produced
+`Nexus.bat` runs `tools\Launch-Nexus.ps1`, which performs the Release build and launches the produced
 `NexusDebloater.exe`. A framework-dependent publish (used for release checks)
 is:
 

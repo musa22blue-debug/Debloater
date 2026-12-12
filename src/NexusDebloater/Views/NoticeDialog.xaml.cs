@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
@@ -15,9 +16,6 @@ namespace NexusDebloater.Views;
 /// </summary>
 public partial class NoticeDialog : Window
 {
-    private static readonly Brush ErrorFg = Frozen(0xF0, 0x7A, 0x6A);
-    private static readonly Brush WarnFg = Frozen(0xE0, 0xA5, 0x6A);
-
     private string? _folder;
 
     private NoticeDialog(string title, string message, bool error, string? detail, string? folder)
@@ -33,17 +31,8 @@ public partial class NoticeDialog : Window
             DetailPanel.Visibility = Visibility.Visible;
         }
 
-        if (!error)
-        {
-            IconGlyph.Text = "\uE7BA";
-            IconGlyph.Foreground = WarnFg;
-            IconTile.Background = new SolidColorBrush(Color.FromRgb(0x23, 0x1F, 0x17));
-            IconTile.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x33, 0x24));
-        }
-        else
-        {
-            IconGlyph.Foreground = ErrorFg;
-        }
+        IconPath.Data = (Geometry)FindResource(error ? "Ico.Warning" : "Ico.Info");
+        if (!error) IconPath.SetResourceReference(Shape.StrokeProperty, "Gold.Brush");
 
         if (folder is not null && Directory.Exists(folder))
         {
@@ -67,13 +56,6 @@ public partial class NoticeDialog : Window
                 Opacity = 1;
             }
         };
-    }
-
-    private static Brush Frozen(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
     }
 
     public static void Show(string title, string message, string? detail = null, bool error = true,

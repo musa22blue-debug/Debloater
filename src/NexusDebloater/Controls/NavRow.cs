@@ -134,20 +134,20 @@ public class NavRow : Button
         {
             _bar.BeginAnimation(FrameworkElement.HeightProperty, null);
             _bar.BeginAnimation(UIElement.OpacityProperty, null);
-            _bar.Height = IsActive ? 18 : 0;
+            _bar.Height = IsActive ? 16 : 0;
             _bar.Opacity = IsActive ? 1 : 0;
             if (_iconScale is not null)
             {
                 _iconScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
                 _iconScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-                _iconScale.ScaleX = _iconScale.ScaleY = IsActive ? 1.08 : 1;
+                _iconScale.ScaleX = _iconScale.ScaleY = 1;
             }
             return;
         }
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         _bar.BeginAnimation(FrameworkElement.HeightProperty,
-            new DoubleAnimation(IsActive ? 18 : 0, TimeSpan.FromMilliseconds(IsActive ? 260 : 160))
+            new DoubleAnimation(IsActive ? 16 : 0, TimeSpan.FromMilliseconds(IsActive ? 200 : 140))
             {
                 EasingFunction = ease
             });
@@ -156,7 +156,7 @@ public class NavRow : Button
 
         if (_iconScale is not null)
         {
-            var target = IsActive ? 1.08 : 1;
+            var target = 1.0;
             _iconScale.BeginAnimation(ScaleTransform.ScaleXProperty,
                 new DoubleAnimation(target, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
             _iconScale.BeginAnimation(ScaleTransform.ScaleYProperty,
