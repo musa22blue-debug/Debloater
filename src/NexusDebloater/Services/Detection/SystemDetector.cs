@@ -104,7 +104,7 @@ public static class SystemDetector
             {
                 var inventory = StartupInventory.Read();
                 // A partial inventory is a lower bound, not a complete count. Keep
-                // the score honest instead of presenting it as a full reading.
+                // the count honest instead of presenting it as a full reading.
                 return inventory.Complete ? inventory.Entries.Count : -1;
             }),
             () => s.RunningServiceCount = SafeCount(() =>

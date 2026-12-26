@@ -1,23 +1,23 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
 using NexusDebloater.Services;
 
 namespace NexusDebloater.Views;
 
 /// <summary>
-/// Themed stand-in for MessageBox: every startup error used to be a white system
-/// box, which is exactly the seam this pass is meant to close.
+/// Themed stand-in for MessageBox. A notice now reads as a real surface: one
+/// accent edge, one icon well, a short kicker, the message, and copyable detail.
 /// </summary>
 public partial class NoticeDialog : Window
 {
-    private static readonly Brush ErrorFg = Frozen(0xF0, 0x7A, 0x6A);
-    private static readonly Brush WarnFg = Frozen(0xE0, 0xA5, 0x6A);
-
     private string? _folder;
 
     private NoticeDialog(string title, string message, bool error, string? detail, string? folder)
@@ -26,23 +26,32 @@ public partial class NoticeDialog : Window
 
         TitleText.Text = title;
         MessageText.Text = message;
+        KickerText.Text = error ? "NEEDS ATTENTION" : "NOTE";
+        BuildText.Text = $"{AppInfo.ShortDisplay} · built {AppInfo.BuildClock}";
 
         if (detail is not null)
         {
             DetailText.Text = detail;
             DetailPanel.Visibility = Visibility.Visible;
         }
-
-        if (!error)
+        else
         {
-            IconGlyph.Text = "\uE7BA";
-            IconGlyph.Foreground = WarnFg;
-            IconTile.Background = new SolidColorBrush(Color.FromRgb(0x23, 0x1F, 0x17));
-            IconTile.BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x33, 0x24));
+            CopyButton.Visibility = Visibility.Collapsed;
+        }
+
+        IconPath.Data = (Geometry)FindResource(error ? "Ico.Warning" : "Ico.Info");
+        if (error)
+        {
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Danger.Brush");
+            IconWell.SetResourceReference(Border.BackgroundProperty, "Danger.Tint");
+            IconWell.SetResourceReference(Border.BorderBrushProperty, "Danger.Rim");
+            KickerText.SetResourceReference(TextBlock.ForegroundProperty, "Danger.Brush");
+            EdgeBar.SetResourceReference(Border.BackgroundProperty, "Danger.Brush");
+            KickerText.Text = "NEEDS ATTENTION";
         }
         else
         {
-            IconGlyph.Foreground = ErrorFg;
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Accent.Soft");
         }
 
         if (folder is not null && Directory.Exists(folder))
@@ -51,29 +60,33 @@ public partial class NoticeDialog : Window
             OpenFolderButton.Visibility = Visibility.Visible;
         }
 
-        Loaded += (_, _) =>
-        {
-            if (MotionPolicy.Enabled)
-            {
-                BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
-                {
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                    FillBehavior = FillBehavior.Stop
-                });
-            }
-            else
-            {
-                BeginAnimation(OpacityProperty, null);
-                Opacity = 1;
-            }
-        };
+        Loaded += OnLoaded;
     }
 
-    private static Brush Frozen(byte r, byte g, byte b)
+    private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
+        if (!MotionPolicy.Enabled)
+        {
+            BeginAnimation(OpacityProperty, null);
+            Opacity = 1;
+            ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            ShellScale.ScaleX = 1;
+            ShellScale.ScaleY = 1;
+            return;
+        }
+
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        ShellScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+        ShellScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
     }
 
     public static void Show(string title, string message, string? detail = null, bool error = true,
@@ -101,6 +114,26 @@ public partial class NoticeDialog : Window
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(MessageText.Text + Environment.NewLine + Environment.NewLine + DetailText.Text);
+            CopyButton.Content = "Copied";
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.4) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                CopyButton.Content = "Copy";
+            };
+            timer.Start();
+        }
+        catch
+        {
+            CopyButton.Content = "No clipboard";
+        }
+    }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {

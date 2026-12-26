@@ -1,0 +1,540 @@
+<UserControl x:Class="NexusDebloater.Views.InstalledAppsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:models="clr-namespace:NexusDebloater.Models"
+             mc:Ignorable="d" d:DesignWidth="1080">
+
+    <UserControl.Resources>
+        <Style x:Key="AppItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" CornerRadius="11" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="1" Padding="10,8" SnapsToDevicePixels="True">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Surface.Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Accent.Tint}"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent.Border}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Focus.Brush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="AppListTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource IconTile}" Width="32" Height="32">
+                    <Path Data="{StaticResource Ico.Installed}" Width="15" Height="15" Stretch="Uniform"
+                          Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.15"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text.Primary}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Micro}" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource Micro}" VerticalAlignment="Center"
+                               Margin="0,0,9,0"/>
+                    <Border Padding="8,2,9,3">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource Pill}">
+                                <Setter Property="Background" Value="{DynamicResource Surface.Panel}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Risk}" Value="Safe">
+                                        <Setter Property="Background" Value="{DynamicResource Success.Tint}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Success.Rim}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Risk}" Value="Protected">
+                                        <Setter Property="Background" Value="{DynamicResource Danger.Tint}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Danger.Rim}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding RiskLabel}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Warning.Brush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Risk}" Value="Safe">
+                                            <Setter Property="Foreground" Value="{DynamicResource Success.Brush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Risk}" Value="Protected">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger.Brush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AppCardTemplate">
+            <Border Style="{StaticResource CardBorder.Tight}" Effect="{x:Null}" CornerRadius="12" Padding="13,11"
+                    Margin="0,0,10,10" Width="228" Background="{DynamicResource Surface.Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource IconTile}" Width="34" Height="34" VerticalAlignment="Top">
+                            <Path Data="{StaticResource Ico.Installed}" Width="16" Height="16" Stretch="Uniform"
+                                  Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"
+                                       MaxHeight="34" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding SourceLabel}" Style="{StaticResource Micro}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                    <Border Style="{StaticResource Hairline}" Margin="0,10,0,9"/>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Micro}" TextTrimming="CharacterEllipsis"/>
+                    <Grid Margin="0,9,0,0">
+                        <TextBlock Text="{Binding SizeText}" Style="{StaticResource Micro}" VerticalAlignment="Center"/>
+                        <Border HorizontalAlignment="Right" Padding="8,2,9,3">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Pill}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Risk}" Value="Safe">
+                                            <Setter Property="Background" Value="{DynamicResource Success.Tint}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Success.Rim}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Risk}" Value="Protected">
+                                            <Setter Property="Background" Value="{DynamicResource Danger.Tint}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Danger.Rim}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding RiskLabel}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+                                        <Setter Property="Foreground" Value="{DynamicResource Warning.Brush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Risk}" Value="Safe">
+                                                <Setter Property="Foreground" Value="{DynamicResource Success.Brush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Risk}" Value="Protected">
+                                                <Setter Property="Foreground" Value="{DynamicResource Danger.Brush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,12">
+
+        <!-- header -->
+        <Grid Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource PageIconTile}">
+                <Path Data="{StaticResource Ico.Installed}" Width="20" Height="20" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                <TextBlock Text="SOFTWARE INVENTORY" Style="{StaticResource PageKicker}"/>
+                <TextBlock Text="Installed Applications" Style="{StaticResource H0}" Margin="0,4,0,0"/>
+                <TextBlock x:Name="SubtitleText" Text="Explore the software installed on your system."
+                           Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="RefreshButton" Style="{StaticResource GhostButton}" Click="Refresh_Click"
+                        ToolTip="Read the uninstall registry and Store packages again" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Refresh}" Width="13" Height="13" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.15"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Rescan" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- summary strip -->
+        <Border Style="{StaticResource MetricStrip}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="DETECTED APPS" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="DetectedValue" Text="—" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="Desktop entries and Store packages" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="2" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="REMOVABLE" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="RemovableValue" Text="—" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="With a supported uninstall method" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="4" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="PROTECTED" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="ProtectedValue" Text="—" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="Nexus will not remove these" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="5" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="6" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="LAST SCAN" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="ScanValue" Text="—" Style="{StaticResource MetricCellValue}" FontSize="18"/>
+                        <TextBlock x:Name="ScanNote" Text="Not scanned yet" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- filters -->
+        <Border Style="{StaticResource SectionCard}" Padding="14,12" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="170"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource InsetField}" Height="38">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource Ico.Search}" Width="13" Height="13" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.05"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <Grid Grid.Column="1" Margin="9,0,0,0">
+                            <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
+                                     FontSize="12.5" VerticalContentAlignment="Center"
+                                     TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"
+                                     AutomationProperties.Name="Search installed applications"/>
+                            <TextBlock x:Name="SearchHint" Text="Search name, publisher, version or package"
+                                       FontSize="12.5" Foreground="{DynamicResource Text.Muted}"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="26" Height="26"
+                                Click="ClearSearch_Click" ToolTip="Clear search" Visibility="Collapsed"
+                                x:Name="ClearSearchButton">
+                            <Path Data="{StaticResource Ico.Close}" Width="10" Height="10" Stretch="Uniform"
+                                  Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.1"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ComboBox x:Name="SourceCombo" Grid.Column="1" Style="{StaticResource SoftComboBox}" Width="126"
+                          Margin="10,0,0,0" SelectionChanged="Filter_Changed"
+                          ToolTip="Filter by where the application came from"
+                          AutomationProperties.Name="Source filter"/>
+                <ComboBox x:Name="RiskCombo" Grid.Column="2" Style="{StaticResource SoftComboBox}" Width="120"
+                          Margin="8,0,0,0" SelectionChanged="Filter_Changed"
+                          ToolTip="Filter by risk classification"
+                          AutomationProperties.Name="Risk filter"/>
+                <ComboBox x:Name="SortCombo" Grid.Column="3" Style="{StaticResource SoftComboBox}" Width="126"
+                          Margin="8,0,0,0" SelectionChanged="Filter_Changed"
+                          ToolTip="Sort the application list"
+                          AutomationProperties.Name="Sort order"/>
+
+                <Border Grid.Column="4" Style="{StaticResource Tile}" Padding="3" Margin="8,0,0,0"
+                        VerticalAlignment="Center" Height="36">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="ListModeToggle" Style="{StaticResource ChipToggle}" Content="List"
+                                      IsChecked="True" Click="ViewMode_Click" Padding="0"
+                                      ToolTip="Compact list view" AutomationProperties.Name="List view"/>
+                        <ToggleButton x:Name="CardModeToggle" Style="{StaticResource ChipToggle}" Content="Cards"
+                                      Click="ViewMode_Click" Padding="0"
+                                      ToolTip="Card view" AutomationProperties.Name="Card view"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- source warnings -->
+        <Border x:Name="SourceWarning" Style="{StaticResource WarnNote}" Margin="0,0,0,14" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource Ico.Warning}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource Warning.Brush}" StrokeThickness="1.15"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <TextBlock x:Name="SourceWarningText" Grid.Column="1" Margin="9,0,0,0" FontSize="12"
+                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" LineHeight="18"/>
+            </Grid>
+        </Border>
+
+        <!-- main grid -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="280"/>
+                <ColumnDefinition Width="316"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- list / cards -->
+            <Border Style="{StaticResource SectionCard}" Padding="0" Margin="0,0,14,0" ClipToBounds="True">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="18,14,18,12">
+                        <StackPanel>
+                            <TextBlock x:Name="ListTitle" Text="Applications" Style="{StaticResource SectionHead}"/>
+                            <TextBlock x:Name="ListNote" Text="Choose an application to inspect its details."
+                                       Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="ListCountPill" Text="0 shown" Style="{StaticResource PillText}"/>
+                        </Border>
+                    </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource Hairline}" Margin="18,0"/>
+
+                    <Grid Grid.Row="2">
+                        <!-- loading -->
+                        <StackPanel x:Name="LoadingPanel" Margin="18,16,18,22" Visibility="Collapsed">
+                            <TextBlock Text="Reading installed applications…" Style="{StaticResource Body}"
+                                       Foreground="{DynamicResource Text.Primary}"/>
+                            <TextBlock Text="The uninstall registry is local. Microsoft Store packages are read with Get-AppxPackage."
+                                       Style="{StaticResource SectionNote}" Margin="0,3,0,14"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="250"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="180" Height="8" Margin="0,8,0,14"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="290"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="142" Height="8" Margin="0,8,0,14"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="220"/>
+                            <Border Style="{StaticResource SkeletonBar}" Width="164" Height="8" Margin="0,8,0,14"/>
+                        </StackPanel>
+
+                        <!-- list mode -->
+                        <ListBox x:Name="AppsList" Height="520" Background="Transparent" BorderThickness="0"
+                                 Padding="8,8,8,10" ItemTemplate="{StaticResource AppListTemplate}"
+                                 ItemContainerStyle="{StaticResource AppItemStyle}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 SelectionChanged="AppsList_SelectionChanged"
+                                 AutomationProperties.Name="Installed applications list"/>
+
+                        <!-- cards mode -->
+                        <ListBox x:Name="AppsCards" Height="520" Background="Transparent" BorderThickness="0"
+                                 Padding="12,10,4,10" ItemTemplate="{StaticResource AppCardTemplate}"
+                                 ItemContainerStyle="{StaticResource AppItemStyle}"
+                                 Visibility="Collapsed"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 SelectionChanged="AppsList_SelectionChanged"
+                                 AutomationProperties.Name="Installed applications cards">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
+
+                        <!-- empty -->
+                        <Border x:Name="EmptyPanel" Style="{StaticResource EmptyNotice}" Margin="18,14,18,20"
+                                VerticalAlignment="Top" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="EmptyTitle" Text="No applications found" Style="{StaticResource MetricTitle}"/>
+                                <TextBlock x:Name="EmptyText" Text="Try a different search or filter."
+                                           Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                                <Button x:Name="EmptyResetButton" Content="Clear search and filters"
+                                        Style="{StaticResource MicroButton}" HorizontalAlignment="Left"
+                                        Margin="0,11,0,0" Click="ResetFilters_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- details -->
+            <Border Grid.Column="1" Style="{StaticResource SectionCard}" Padding="0" ClipToBounds="True">
+                <Grid>
+                    <StackPanel x:Name="DetailsEmpty" Margin="22,26,22,26" VerticalAlignment="Top">
+                        <Border Style="{StaticResource IconTile}" Width="40" Height="40" HorizontalAlignment="Left">
+                            <Path Data="{StaticResource Ico.Installed}" Width="18" Height="18" Stretch="Uniform"
+                                  Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Application details" Style="{StaticResource H2}" Margin="0,14,0,0"/>
+                        <TextBlock Text="Select an application from the inventory to see where it came from, which uninstall method Windows registered, and whether Nexus can remove it."
+                                   Style="{StaticResource SectionNote}" Margin="0,6,0,0" LineHeight="19"/>
+                        <Border Style="{StaticResource Hairline}"/>
+                        <TextBlock Text="WHAT NEXUS USES" Style="{StaticResource Eyebrow}"/>
+                        <TextBlock Text="Desktop entries from the Windows uninstall registry. Store packages from Get-AppxPackage. Missing metadata is shown as not recorded."
+                                   Style="{StaticResource SectionNote}" Margin="0,6,0,0" LineHeight="19"/>
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="DetailsBody" VerticalScrollBarVisibility="Auto" MaxHeight="560"
+                                  Visibility="Collapsed">
+                        <StackPanel Margin="20,18,20,20">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource IconTile}" Width="42" Height="42" VerticalAlignment="Top">
+                                    <Path Data="{StaticResource Ico.Installed}" Width="19" Height="19" Stretch="Uniform"
+                                          Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.25"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                    <TextBlock x:Name="DetailName" Style="{StaticResource H2}" FontSize="15"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="DetailSubtitle" Style="{StaticResource Micro}" Margin="0,3,0,0"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Border x:Name="RiskPill" Style="{StaticResource PillWarn}" Margin="0,0,6,0">
+                                    <TextBlock x:Name="RiskText" Text="CAUTION" Style="{StaticResource PillText}"
+                                               Foreground="{DynamicResource Warning.Brush}"/>
+                                </Border>
+                                <Border x:Name="SourcePill" Style="{StaticResource Pill}">
+                                    <TextBlock x:Name="SourcePillText" Text="Desktop application"
+                                               Style="{StaticResource PillText}"/>
+                                </Border>
+                            </StackPanel>
+
+                            <Border x:Name="ProtectedNote" Style="{StaticResource WarnNote}" Margin="0,13,0,0"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="ProtectedNoteText" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" LineHeight="18"/>
+                            </Border>
+                            <Border x:Name="CautionNote" Style="{StaticResource InfoNote}" Margin="0,13,0,0"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="CautionNoteText" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" LineHeight="18"/>
+                            </Border>
+
+                            <Border Style="{StaticResource Hairline}"/>
+
+                            <TextBlock Text="IDENTITY" Style="{StaticResource Eyebrow}" Margin="0,0,0,8"/>
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Publisher" Style="{StaticResource Micro}"/>
+                                <TextBlock x:Name="PublisherText" Grid.Column="1" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Version" Style="{StaticResource Micro}"/>
+                                <TextBlock x:Name="VersionText" Grid.Column="1" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Category" Style="{StaticResource Micro}"/>
+                                <TextBlock x:Name="CategoryText" Grid.Column="1" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Size" Style="{StaticResource Micro}"/>
+                                <TextBlock x:Name="SizeText" Grid.Column="1" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Installed" Style="{StaticResource Micro}"/>
+                                <TextBlock x:Name="InstalledText" Grid.Column="1" FontSize="12"
+                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            </Grid>
+
+                            <Border Style="{StaticResource Hairline}"/>
+
+                            <TextBlock Text="REMOVAL METHOD" Style="{StaticResource Eyebrow}" Margin="0,0,0,7"/>
+                            <TextBlock x:Name="MethodText" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="RiskDetailText" Style="{StaticResource SectionNote}" FontSize="11.5"
+                                       Margin="0,4,0,0" LineHeight="17"/>
+                            <TextBlock x:Name="LocationLabel" Text="INSTALL LOCATION" Style="{StaticResource Eyebrow}"
+                                       Margin="0,13,0,6"/>
+                            <TextBlock x:Name="LocationText" FontSize="11.5" FontFamily="Cascadia Mono, Consolas"
+                                       Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
+                                       LineHeight="17"/>
+
+                            <Border x:Name="BusyNote" Style="{StaticResource InfoNote}" Margin="0,14,0,0"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="BusyText" FontSize="12" Foreground="{DynamicResource Text.Primary}"
+                                           TextWrapping="Wrap" LineHeight="18"/>
+                            </Border>
+
+                            <Border Style="{StaticResource Hairline}"/>
+
+                            <Button x:Name="RemoveButton" Content="Remove application…"
+                                    Style="{StaticResource DangerButtonStyle}" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" Click="Remove_Click"/>
+                            <TextBlock x:Name="RemoveHint" Style="{StaticResource Micro}" Margin="0,7,0,0"
+                                       TextWrapping="Wrap" TextAlignment="Center"/>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Button x:Name="OpenFolderButton" Content="Open install folder"
+                                        Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
+                                        Click="OpenFolder_Click"/>
+                                <Button Grid.Column="1" Content="Copy details" Style="{StaticResource GhostButton}"
+                                        Click="CopyDetails_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 
@@ -105,7 +105,7 @@ public sealed class Sparkline : FrameworkElement
             dc.DrawGeometry(fill, null, area);
         }
 
-        var pen = new Pen(Stroke, Quiet ? 1.1 : 1.5)
+        var pen = new Pen(Stroke, Quiet ? 1.1 : 1.6)
         {
             LineJoin = PenLineJoin.Round,
             StartLineCap = PenLineCap.Round,
@@ -113,10 +113,10 @@ public sealed class Sparkline : FrameworkElement
         };
         pen.Freeze();
 
-        if (pen.CanFreeze) dc.DrawGeometry(null, pen, line);
+        dc.DrawGeometry(null, pen, line);
 
         var last = points[count - 1];
-        dc.DrawEllipse(Stroke, null, last, 2.1, 2.1);
+        dc.DrawEllipse(Stroke, null, last, 2, 2);
     }
 
     private static Geometry Curve(Point[] points, int count)

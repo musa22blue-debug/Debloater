@@ -11,17 +11,11 @@ using NexusDebloater.Services;
 namespace NexusDebloater.Views;
 
 /// <summary>
-/// In-app dark replacement for the white system SaveFileDialog. Validates the
-/// folder and file name inline and only closes when the path is usable.
+/// In-app replacement for the system SaveFileDialog. Validates the folder and
+/// file name inline and only closes when the path is usable.
 /// </summary>
 public partial class SaveReportDialog : Window
 {
-    private static readonly Brush OkBorder = Frozen(0x2E, 0x2A, 0x29);
-    private static readonly Brush BadBorder = Frozen(0xC2, 0x4B, 0x3A);
-    private static readonly Brush WarnFg = Frozen(0xE0, 0xA5, 0x6A);
-    private static readonly Brush ErrorFg = Frozen(0xF0, 0x7A, 0x6A);
-    private static readonly Brush QuietFg = Frozen(0xB9, 0xB2, 0xAF);
-
     private bool _markdown;
 
     public string SavedPath { get; private set; } = string.Empty;
@@ -66,11 +60,11 @@ public partial class SaveReportDialog : Window
         };
     }
 
-    private static Brush Frozen(byte r, byte g, byte b)
+    private Brush Themed(string key, string fallbackKey)
     {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
+        if (TryFindResource(key) is Brush brush) return brush;
+        if (TryFindResource(fallbackKey) is Brush fallback) return fallback;
+        return Brushes.Transparent;
     }
 
     private static string DefaultFolder()
@@ -113,11 +107,17 @@ public partial class SaveReportDialog : Window
     {
         if (Hint is null) return;
 
+        var okBorder = Themed("Surface.Border", "Surface.Border");
+        var badBorder = Themed("Danger.Brush", "Text.Primary");
+        var warnFg = Themed("Warning.Brush", "Text.Primary");
+        var errorFg = Themed("Danger.Brush", "Text.Primary");
+        var quietFg = Themed("Text.Secondary", "Text.Primary");
+
         var name = Sanitise(NameBox.Text);
         if (name.Length == 0)
         {
-            SetHint("Give the file a name.", ErrorFg, BadBorder, NameField);
-            FolderField.BorderBrush = Directory.Exists(FolderBox.Text.Trim().Trim('"')) ? OkBorder : BadBorder;
+            SetHint("Give the file a name.", errorFg, badBorder, NameField);
+            FolderField.BorderBrush = Directory.Exists(FolderBox.Text.Trim().Trim('"')) ? okBorder : badBorder;
             return;
         }
 
@@ -125,19 +125,19 @@ public partial class SaveReportDialog : Window
         if (folder.Length == 0 || !Directory.Exists(folder))
         {
             SetHint("That folder does not exist. Use a shortcut below or paste a valid path.",
-                ErrorFg, BadBorder, FolderField, NameField);
+                errorFg, badBorder, FolderField, NameField);
             return;
         }
 
         var path = FullPath;
         if (File.Exists(path))
         {
-            SetHint("This file already exists - saving replaces it.", WarnFg, OkBorder, NameField, FolderField);
+            SetHint("This file already exists - saving replaces it.", warnFg, okBorder, NameField, FolderField);
             SaveButton.Content = "Replace file";
         }
         else
         {
-            SetHint("Ready to save in " + folder, QuietFg, OkBorder, NameField, FolderField);
+            SetHint("Ready to save in " + folder, quietFg, okBorder, NameField, FolderField);
             SaveButton.Content = "Save report";
         }
     }

@@ -32,9 +32,7 @@ public static class ScanCache
     {
         get
         {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
-            return Path.Combine(dir, "last-scan.json");
+            return Path.Combine(AppInfo.DataFolder, "last-scan.json");
         }
     }
 

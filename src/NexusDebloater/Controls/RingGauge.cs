@@ -6,6 +6,10 @@ using NexusDebloater.Services;
 
 namespace NexusDebloater.Controls;
 
+/// <summary>
+/// A clean ring gauge: a quiet track and one crisp arc. No bloom, no tick
+/// noise; the reading is the only thing that moves.
+/// </summary>
 public class RingGauge : FrameworkElement
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
@@ -32,6 +36,9 @@ public class RingGauge : FrameworkElement
         nameof(AnimValue), typeof(double), typeof(RingGauge),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty AnimateProperty = DependencyProperty.Register(
+        nameof(Animate), typeof(bool), typeof(RingGauge), new PropertyMetadata(true));
+
     public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     public Brush ArcBrush { get => (Brush)GetValue(ArcBrushProperty); set => SetValue(ArcBrushProperty, value); }
@@ -43,7 +50,7 @@ public class RingGauge : FrameworkElement
     /// Entrance gauges animate once; live samples snap so a gauge is not running
     /// a 700 ms animation on every one-second tick.
     /// </summary>
-    public bool Animate { get; set; } = true;
+    public bool Animate { get => (bool)GetValue(AnimateProperty); set => SetValue(AnimateProperty, value); }
 
     public RingGauge()
     {
@@ -64,7 +71,7 @@ public class RingGauge : FrameworkElement
         }
 
         g.BeginAnimation(AnimValueProperty, new DoubleAnimation(g.AnimValue, target,
-            TimeSpan.FromMilliseconds(520))
+            TimeSpan.FromMilliseconds(560))
         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 
@@ -81,7 +88,8 @@ public class RingGauge : FrameworkElement
         if (w < 8 || h < 8) return;
         double size = Math.Min(w, h);
         var c = new Point(w / 2, h / 2);
-        double r = (size - Thickness) / 2 - 3;
+        // A clean instrument dial: track, arc and nothing else.
+        double r = (size - Thickness) / 2 - 1;
         if (r <= 2) return;
 
         dc.DrawEllipse(null, new Pen(TrackBrush, Thickness), c, r, r);
@@ -96,10 +104,10 @@ public class RingGauge : FrameworkElement
             var fig = new PathFigure { StartPoint = start, IsClosed = false };
             fig.Segments.Add(new ArcSegment(end, new Size(r, r), 0, sweep > 180, SweepDirection.Clockwise, true));
             var geo = new PathGeometry(); geo.Figures.Add(fig); geo.Freeze();
+
             dc.DrawGeometry(null, new Pen(ArcBrush, Thickness)
             { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
-            dc.DrawEllipse(ArcBrush, null, end, Thickness * 0.58, Thickness * 0.58);
         }
-        dc.DrawEllipse(null, new Pen(TrackBrush, 1.2), c, 2.6, 2.6);
+
     }
 }

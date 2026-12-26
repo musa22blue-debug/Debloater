@@ -19,15 +19,7 @@ public static class AppState
     private static Timer? _timer;
     private static bool _dirty;
 
-    private static string FilePath
-    {
-        get
-        {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
-            return Path.Combine(dir, "state.txt");
-        }
-    }
+    private static string FilePath => Path.Combine(AppInfo.DataFolder, "state.txt");
 
     public static string? Read(string key)
     {
@@ -52,7 +44,13 @@ public static class AppState
     }
 
     /// <summary>Writes the current cache now. Called when the app exits.</summary>
-    public static void Flush()
+    public static void Flush() => SaveNow();
+
+    /// <summary>
+    /// Saves immediately and reports the real result, so a settings screen can
+    /// say "saved" only when the file was actually written.
+    /// </summary>
+    public static bool SaveNow()
     {
         // IoGate first: snapshot and write order must match, or a descheduled
         // older flush could write over the state a newer flush already saved.
@@ -62,10 +60,11 @@ public static class AppState
 
             lock (Gate)
             {
-                if (!_dirty) return;
+                if (!_dirty) return true;
 
+                EnsureCache();
                 lines = new List<string>(_cache!.Count);
-                foreach (var pair in _cache) lines.Add($"{pair.Key}={pair.Value}");
+                foreach (var pair in _cache) lines.Add($"{pair.Key}={Sanitize(pair.Value)}");
                 _dirty = false;
             }
 
@@ -74,6 +73,7 @@ public static class AppState
                 // UI reads only take Gate, which is already released here.
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
                 File.WriteAllLines(FilePath, lines);
+                return true;
             }
             catch
             {
@@ -81,9 +81,14 @@ public static class AppState
                 {
                     _dirty = true;
                 }
+
+                return false;
             }
         }
     }
+
+    private static string Sanitize(string value) =>
+        value.Replace("\r", " ").Replace("\n", " ");
 
     private static void EnsureCache()
     {

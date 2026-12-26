@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Detection;
 using NexusDebloater.Services.Licensing;
 using NexusDebloater.Services.Theming;
@@ -38,6 +39,7 @@ public partial class App : Application
         // The palette must exist before the splash paints, and before any view is
         // constructed, so a saved theme is the first thing the user sees.
         ThemeService.Initialize();
+        MotionPolicy.SetReduced(AppState.Read("reduceMotion") == "1");
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -202,8 +204,7 @@ public partial class App : Application
     {
         try
         {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NexusDebloater");
+            var dir = AppInfo.DataFolder;
             Directory.CreateDirectory(dir);
             return Path.Combine(dir, "startup.log");
         }
