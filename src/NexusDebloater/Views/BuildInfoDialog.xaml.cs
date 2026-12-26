@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -16,10 +17,6 @@ namespace NexusDebloater.Views;
 /// </summary>
 public partial class BuildInfoDialog : Window
 {
-    private static readonly Color Clean = Color.FromRgb(0x6F, 0xD6, 0xA0);
-    private static readonly Color Dirty = Color.FromRgb(0xFF, 0xC9, 0x78);
-    private static readonly Color Local = Color.FromRgb(0x8F, 0xBC, 0xFF);
-
     private bool _copying;
 
     private BuildInfoDialog()
@@ -53,17 +50,16 @@ public partial class BuildInfoDialog : Window
         BodyScroll.MaxHeight = Math.Max(200, SystemParameters.WorkArea.Height - 220);
         MaxHeight = Math.Max(320, SystemParameters.WorkArea.Height - 24);
 
-        var tint = AppInfo.State switch
+        var (solidKey, tintKey, rimKey) = AppInfo.State switch
         {
-            BuildState.Local => Local,
-            BuildState.Dirty => Dirty,
-            _ => Clean
+            BuildState.Local => ("Info.Brush", "Info.Tint", "Info.Rim"),
+            BuildState.Dirty => ("Warning.Brush", "Warning.Tint", "Warning.TintRim"),
+            _ => ("Success.Brush", "Success.Tint", "Success.Rim")
         };
-        var solid = Frozen(tint);
-        StateDot.Fill = solid;
-        StateIcon.Stroke = solid;
-        StateTile.Background = Frozen(Color.FromArgb(0x26, tint.R, tint.G, tint.B));
-        StateTile.BorderBrush = Frozen(Color.FromArgb(0x55, tint.R, tint.G, tint.B));
+        StateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, solidKey);
+        StateIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, solidKey);
+        StateTile.SetResourceReference(Border.BackgroundProperty, tintKey);
+        StateTile.SetResourceReference(Border.BorderBrushProperty, rimKey);
 
         Loaded += (_, _) =>
         {
@@ -80,13 +76,6 @@ public partial class BuildInfoDialog : Window
                 FillBehavior = FillBehavior.Stop
             });
         };
-    }
-
-    private static SolidColorBrush Frozen(Color color)
-    {
-        var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
     }
 
     public static void Show(Window? owner)

@@ -17,22 +17,25 @@ namespace NexusDebloater.Views;
 public partial class WhatsNewDialog : Window
 {
     private const string NotesText =
-        "Nexus 1.0.0 - Obsidian\r\n" +
+        "Nexus 1.0.0 - Daylight\r\n" +
         "\r\n" +
         "NEW\r\n" +
-        "- One signal colour in the shell: the shell, notices and this release log share one signal colour and one 24-unit stroke set.\r\n" +
-        "- A release log built to be scanned: version rail, current-release summary, and New / Improved / Fixed groups.\r\n" +
-        "- Notifications with a next step: kicker, drawn icon, copyable detail and a folder action.\r\n" +
+        "- Daylight shell and dashboard: a cream workspace with a custom title bar, grouped sidebar, dotted canvas, bottom status bar and an overview built from measured system data.\r\n" +
+        "- Installed applications, done properly: desktop uninstall entries and Store packages are inventoried separately, with risk labels, search, filters, a details pane and official-uninstaller removal with verification.\r\n" +
+        "- Cleanup Centre and Restore Centre: scan real temporary-file folders, preview sizes, confirm, and get an honest report. App-data backups, activity history and reversible setting undo live in the Restore Centre.\r\n" +
+        "- Search, themes and accents: Ctrl+K searches pages, actions and installed apps. Light, Dark and System themes and five accent presets persist across restarts.\r\n" +
         "\r\n" +
         "IMPROVED\r\n" +
-        "- Every page has a front door: a lit icon tile and sections that arrive in sequence.\r\n" +
-        "- Cards with an edge: a hairline dot field, a soft top accent and a small hover lift.\r\n" +
-        "- One launcher: Nexus.bat updates, builds, verifies and starts the app.\r\n" +
+        "- Safety first, always: Nexus never edits the registry, never disables Defender, Firewall, Update, SmartScreen or UAC, and never touches personal folders.\r\n" +
+        "- Startup, health, performance and storage: read-only startup inventory, measured CPU, memory and disk load, live charts that can pause, drive usage cards and a read-only folder browser.\r\n" +
+        "- Settings that stick: startup page, theme, accent, UI scale, motion, confirmations, history retention and scan preferences save locally and reload at startup.\r\n" +
+        "- One consistent component language across buttons, pills, cards, toggles, inputs, empty states and dialogs.\r\n" +
         "\r\n" +
-        "FIXED\r\n" +
-        "- All 43 icon strokes scale with the glyph, so small icons stay sharp.\r\n" +
-        "- The toast has a real check or warning icon and a calmer entrance.\r\n" +
-        "- Notices have a clear title, message, detail and action order.";
+        "FIXED & RETIRED\r\n" +
+        "- No invented scores or telemetry: the old heuristic optimisation score and fake connected states are gone. Unavailable readings display n/a.\r\n" +
+        "- Dialogs follow the theme: notices, build details, the folder picker, report export, the release log, splash and activation use Daylight surfaces.\r\n" +
+        "- Scan results are labelled honestly: cached inventory is shown with its real scan time and replaced by a live scan.\r\n" +
+        "- One launcher, leaner windows: Nexus.bat remains the only launcher and the old dark-only chrome is retired.";
 
     public WhatsNewDialog()
     {

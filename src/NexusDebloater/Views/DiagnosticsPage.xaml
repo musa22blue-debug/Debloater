@@ -1,0 +1,344 @@
+<UserControl x:Class="NexusDebloater.Views.DiagnosticsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
+             SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+    <UserControl.Resources>
+        <DataTemplate x:Key="DiagnosticRowTemplate">
+            <Border Style="{StaticResource DataRow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Micro}" Margin="0,2,0,0"
+                                   TextWrapping="Wrap" LineHeight="17"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" VerticalAlignment="Top">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource Pill}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tone}" Value="ok">
+                                        <Setter Property="Background" Value="{DynamicResource Success.Tint}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Success.Rim}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Tone}" Value="warn">
+                                        <Setter Property="Background" Value="{DynamicResource Warning.Tint}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Warning.TintRim}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Tone}" Value="error">
+                                        <Setter Property="Background" Value="{DynamicResource Danger.Tint}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Danger.Rim}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding Status}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource PillText}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tone}" Value="ok">
+                                            <Setter Property="Foreground" Value="{DynamicResource Success.Brush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tone}" Value="warn">
+                                            <Setter Property="Foreground" Value="{DynamicResource Warning.Brush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tone}" Value="error">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger.Brush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+
+        <!-- header -->
+        <Grid Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource PageIconTile}" VerticalAlignment="Top">
+                <Path Data="{StaticResource Ico.Diagnostics}" Width="20" Height="20" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                <TextBlock Text="BUILD &amp; LOCAL DATA" Style="{StaticResource PageKicker}"/>
+                <TextBlock Text="Diagnostics" Style="{StaticResource H0}" Margin="0,4,0,0"/>
+                <TextBlock Text="Build identity, local data checks and the startup log, read from this PC."
+                           Style="{StaticResource PageSub}" Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Click="Refresh_Click"
+                        ToolTip="Re-run local checks and reload the log" AutomationProperties.Name="Refresh diagnostics">
+                    <Path Data="{StaticResource Ico.Refresh}" Width="16" Height="16" Stretch="Uniform"
+                          Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.33"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Button>
+                <Button Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="CopySummary_Click"
+                        ToolTip="Copy build identity, checks and recent log as plain text"
+                        AutomationProperties.Name="Copy diagnostics summary">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Copy}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.33"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="Copy summary" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PrimaryButtonStyle}" Margin="8,0,0,0" Click="Export_Click"
+                        ToolTip="Save a diagnostics report text file"
+                        AutomationProperties.Name="Export diagnostics report">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Download}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource Accent.OnColor}" StrokeThickness="1.4"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="Export report…" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- build identity -->
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource IconTile}">
+                        <Path Data="{StaticResource Ico.Machine}" Width="16" Height="16" Stretch="Uniform"
+                              Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.35"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="Nexus build identity" Style="{StaticResource SectionHead}" FontSize="15"/>
+                        <TextBlock x:Name="BuildSubtitle" Style="{StaticResource Micro}" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Border x:Name="BuildStatePill" Grid.Column="2" Style="{StaticResource Pill}" VerticalAlignment="Center">
+                        <TextBlock x:Name="BuildStateText" Text="Build" Style="{StaticResource PillText}"/>
+                    </Border>
+                </Grid>
+
+                <Border Style="{StaticResource Hairline}" Margin="0,13,0,6"/>
+
+                <ItemsControl x:Name="BuildRows">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource DataRow}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Micro}"
+                                               VerticalAlignment="Top" Margin="0,2,10,0"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas"
+                                                   FontSize="11.5" Foreground="{DynamicResource Text.Primary}"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Note}" Style="{StaticResource Micro}"
+                                                   Margin="0,2,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding Note, Converter={StaticResource ShortcutVisibility}}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource InfoNote}" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource Ico.Info}" Width="16" Height="16" Stretch="Uniform"
+                              Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.2"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Top" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="BuildNoteText" Grid.Column="1" Margin="10,0,0,0" FontSize="12.5"
+                                   Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" LineHeight="19"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- checks + local data -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,0" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Environment checks" Style="{StaticResource SectionHead}" FontSize="15"/>
+                    <TextBlock Text="Read fresh when this page opens. A failed or blocked check is shown as failed, never hidden."
+                               Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                    <Border Style="{StaticResource Hairline}" Margin="0,13,0,6"/>
+                    <ItemsControl x:Name="CheckRows" ItemTemplate="{StaticResource DiagnosticRowTemplate}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="8,0,0,0" VerticalAlignment="Top">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Local data" Style="{StaticResource SectionHead}" FontSize="15"/>
+                            <TextBlock Text="Files Nexus keeps in your local application-data folder."
+                                       Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource MicroButton}" Content="Open folder"
+                                VerticalAlignment="Top" Margin="8,0,0,0" Click="OpenDataFolder_Click"
+                                ToolTip="Open the local Nexus data folder in File Explorer"/>
+                    </Grid>
+                    <Border Style="{StaticResource Hairline}" Margin="0,13,0,6"/>
+                    <ItemsControl x:Name="FileRows" ItemTemplate="{StaticResource DiagnosticRowTemplate}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- startup log -->
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Startup log" Style="{StaticResource SectionHead}" FontSize="15"/>
+                        <TextBlock x:Name="LogSubText" Style="{StaticResource Micro}" Margin="0,3,0,0"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                        <TextBlock x:Name="LogMetaText" Style="{StaticResource Micro}" VerticalAlignment="Center"
+                                   Margin="0,0,10,0" TextAlignment="Right"/>
+                        <Button x:Name="LogCopyButton" Style="{StaticResource MicroButton}" Content="Copy log"
+                                VerticalAlignment="Center" Click="CopyLog_Click"
+                                ToolTip="Copy the full startup log to the clipboard"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="LogFrame" CornerRadius="12" Background="{DynamicResource Surface.Inset}"
+                        BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1" Margin="0,12,0,0">
+                    <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto" Padding="12,10">
+                        <TextBox x:Name="LogText" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                 BorderThickness="0" Background="Transparent"
+                                 FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                 Foreground="{DynamicResource Text.Secondary}"
+                                 TextWrapping="NoWrap" AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
+                                 SelectionBrush="{DynamicResource Accent.Border}"
+                                 AutomationProperties.Name="Startup log contents"/>
+                    </ScrollViewer>
+                </Border>
+
+                <Border x:Name="LogEmpty" Style="{StaticResource EmptyNotice}" Margin="0,12,0,0"
+                        Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,12,0,12">
+                        <Border Width="44" Height="44" CornerRadius="13"
+                                Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Surface.Border}"
+                                BorderThickness="1" HorizontalAlignment="Center">
+                            <Path Data="{StaticResource Ico.List}" Width="18" Height="18" Stretch="Uniform"
+                                  Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.35"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="LogEmptyTitle" Text="No startup log yet" Style="{StaticResource H2}"
+                                   FontSize="14" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                        <TextBlock x:Name="LogEmptyText" Style="{StaticResource Caption}" TextAlignment="Center"
+                                   MaxWidth="480" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- maintenance -->
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <TextBlock Text="Maintenance &amp; recovery" Style="{StaticResource SectionHead}" FontSize="15"/>
+                <TextBlock Text="Shell actions run with their own confirmation. Nothing here runs silently."
+                           Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                <Border Style="{StaticResource Hairline}" Margin="0,13,0,4"/>
+
+                <Grid Margin="0,6,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Text="Rescan system" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource Text.Primary}"/>
+                        <TextBlock Text="Run Windows and hardware detection again and replace the cached scan profile."
+                                   Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Rescan"
+                            VerticalAlignment="Center" Click="Rescan_Click"/>
+                </Grid>
+
+                <Border Style="{StaticResource Hairline}" Margin="0,4,0,4"/>
+
+                <Grid Margin="0,6,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Text="Clear scan cache" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource Text.Primary}"/>
+                        <TextBlock Text="Remove the saved last-scan profile so the next scan measures fresh values."
+                                   Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Clear cache"
+                            VerticalAlignment="Center" Click="ClearCache_Click"/>
+                </Grid>
+
+                <Border Style="{StaticResource Hairline}" Margin="0,4,0,4"/>
+
+                <Grid Margin="0,6,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock Text="Clear activity history" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource Text.Primary}"/>
+                        <TextBlock Text="Delete the local activity records. Backups, settings and the scan cache stay intact."
+                                   Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource GhostButton}"
+                            Foreground="{DynamicResource Danger.Brush}" Content="Clear history"
+                            VerticalAlignment="Center" Click="ClearHistory_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

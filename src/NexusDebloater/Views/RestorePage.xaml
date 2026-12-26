@@ -1,0 +1,390 @@
+<UserControl x:Class="NexusDebloater.Views.RestorePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
+             SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+    <StackPanel>
+
+        <!-- header -->
+        <Grid Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource PageIconTile}" VerticalAlignment="Top">
+                <Path Data="{StaticResource Ico.Restore}" Width="20" Height="20" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                <TextBlock Text="RECOVERY &amp; BACKUPS" Style="{StaticResource PageKicker}"/>
+                <TextBlock Text="Restore Centre" Style="{StaticResource H0}" Margin="0,4,0,0"/>
+                <TextBlock Text="Review application actions and access available recovery options."
+                           Style="{StaticResource PageSub}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Click="Refresh_Click"
+                        ToolTip="Reload backups and reversible records" AutomationProperties.Name="Refresh restore centre">
+                    <Path Data="{StaticResource Ico.Refresh}" Width="16" Height="16" Stretch="Uniform"
+                          Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.33"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Button>
+                <Button Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="OpenBackupFolder_Click"
+                        ToolTip="Open the local backup folder" AutomationProperties.Name="Open backup folder">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Folder}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.33"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="Open backup folder" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- honesty note -->
+        <Border Style="{StaticResource InfoNote}" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource Ico.Info}" Width="17" Height="17" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="12.5"
+                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" LineHeight="19">
+                    Nexus can reverse a change only when it saved the original value. Removing an application,
+                    emptying the Recycle Bin or deleting temporary files cannot be undone here. Backups hold Nexus's
+                    own settings, history, log and scan cache &#x2014; never removed applications or deleted files.
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*"/>
+                <ColumnDefinition Width="0.95*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- left column: backups -->
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Application data backup" Style="{StaticResource SectionHead}"/>
+                                <TextBlock Text="Create a local zip of Nexus's own data. No administrator rights are needed and nothing leaves this PC."
+                                           Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource PillAccent}" VerticalAlignment="Top">
+                                <TextBlock Text="LOCAL ONLY" Style="{StaticResource PillText}"
+                                           Foreground="{DynamicResource Accent.Soft}"/>
+                            </Border>
+                        </Grid>
+
+                        <WrapPanel Orientation="Horizontal" Margin="0,13,0,0">
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,6">
+                                <TextBlock Text="state.txt" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}"/>
+                            </Border>
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,6">
+                                <TextBlock Text="activity.json" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}"/>
+                            </Border>
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,6">
+                                <TextBlock Text="startup.log" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}"/>
+                            </Border>
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,6">
+                                <TextBlock Text="last-scan.json" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}"/>
+                            </Border>
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,6">
+                                <TextBlock Text="backup-manifest.txt" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}"/>
+                            </Border>
+                        </WrapPanel>
+
+                        <Border Style="{StaticResource InsetField}" Height="Auto" Padding="12,9" Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock Text="BACKUP LOCATION" Style="{StaticResource Eyebrow}"/>
+                                <TextBlock x:Name="BackupFolderText" Style="{StaticResource Mono}" FontSize="10.5"
+                                           Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="BackupError" Style="{StaticResource WarnNote}" Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource Ico.Warning}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{DynamicResource Warning.Brush}" StrokeThickness="1.2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="BackupErrorText" Grid.Column="1" Margin="9,0,0,0"
+                                           FontSize="12" Foreground="{DynamicResource Text.Primary}"
+                                           TextWrapping="Wrap" LineHeight="18"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,14,0,0">
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock x:Name="BackupSummaryText" Style="{StaticResource Micro}"
+                                           Text="No successful backup yet."/>
+                                <TextBlock Text="Only writes inside the backup folder." Style="{StaticResource Micro}"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button x:Name="CreateBackupButton" Style="{StaticResource PrimaryButtonStyle}"
+                                    HorizontalAlignment="Right" Click="CreateBackup_Click"
+                                    AutomationProperties.Name="Create application data backup">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Ico.Backup}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource Accent.OnColor}" StrokeThickness="1.35"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="CreateBackupText" Text="Create backup" Margin="7,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Available backups" Style="{StaticResource SectionHead}"/>
+                                <TextBlock Text="Saved zips in the local backup folder, newest first."
+                                           Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource Pill}" VerticalAlignment="Top">
+                                <TextBlock x:Name="BackupCountText" Text="0 backups" Style="{StaticResource PillText}"/>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Hairline}" Margin="0,13,0,8"/>
+
+                        <ItemsControl x:Name="BackupList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource DataRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource IconTile}">
+                                                <Path Data="{StaticResource Ico.Backup}" Width="15" Height="15"
+                                                      Stretch="Uniform" Stroke="{DynamicResource Text.Secondary}"
+                                                      StrokeThickness="1.35" StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FileName}" FontSize="12.5" FontWeight="Medium"
+                                                           Foreground="{DynamicResource Text.Primary}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding FileName}"/>
+                                                <TextBlock Style="{StaticResource Micro}" Margin="0,2,0,0"><Run Text="{Binding TimeText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SizeText, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource MicroButton}"
+                                                    Content="Show in folder" Click="ShowBackup_Click"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="Reveal this backup in File Explorer"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border x:Name="NoBackupsPanel" Style="{StaticResource EmptyNotice}" Margin="0,4,0,0">
+                            <StackPanel HorizontalAlignment="Center" Margin="0,12,0,12">
+                                <Border Width="46" Height="46" CornerRadius="14"
+                                        Background="{DynamicResource Surface.Panel}"
+                                        BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
+                                        HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource Ico.Backup}" Width="20" Height="20" Stretch="Uniform"
+                                          Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.35"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="No backups yet" Style="{StaticResource H2}" FontSize="14"
+                                           HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="Use Create backup above to save Nexus's settings, history and log as a local zip."
+                                           Style="{StaticResource Caption}" TextAlignment="Center"
+                                           MaxWidth="360" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
+            <!-- right column: undo + explanation -->
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Reversible changes" Style="{StaticResource SectionHead}"/>
+                                <TextBlock Text="Records that stored an original value. Undo restores that value and marks the record as reversed."
+                                           Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource PillAccent}" VerticalAlignment="Top">
+                                <TextBlock x:Name="UndoCountText" Text="0 ready" Style="{StaticResource PillText}"
+                                           Foreground="{DynamicResource Accent.Soft}"/>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Hairline}" Margin="0,13,0,8"/>
+
+                        <ItemsControl x:Name="UndoList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource DataRow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,10,0">
+                                                <TextBlock Text="{Binding Action}" FontSize="12.5" FontWeight="Medium"
+                                                           Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}"
+                                                           FontSize="11" Foreground="{DynamicResource Text.Secondary}"
+                                                           Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Target}"
+                                                           Visibility="{Binding Target, Converter={StaticResource ShortcutVisibility}}"/>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                                           Margin="0,3,0,0"
+                                                           Visibility="{Binding Detail, Converter={StaticResource ShortcutVisibility}}"/>
+                                                <TextBlock Text="{Binding TimeText}" Style="{StaticResource Micro}"
+                                                           Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Style="{StaticResource MicroButton}"
+                                                    Content="Undo" Click="Undo_Click" VerticalAlignment="Top"
+                                                    IsEnabled="{Binding CanUndo}"
+                                                    ToolTip="{Binding UndoLabel}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border x:Name="NoUndoPanel" Style="{StaticResource EmptyNotice}" Margin="0,4,0,0">
+                            <StackPanel HorizontalAlignment="Center" Margin="0,12,0,12">
+                                <Border Width="46" Height="46" CornerRadius="14"
+                                        Background="{DynamicResource Surface.Panel}"
+                                        BorderBrush="{DynamicResource Surface.Border}" BorderThickness="1"
+                                        HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource Ico.Restore}" Width="20" Height="20" Stretch="Uniform"
+                                          Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.35"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Nothing to undo right now" Style="{StaticResource H2}" FontSize="14"
+                                           HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="When a change saves its original value, it appears here with an Undo button. Application removals and file deletions are never listed as undoable."
+                                           Style="{StaticResource Caption}" TextAlignment="Center"
+                                           MaxWidth="360" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Text="How recovery works" Style="{StaticResource SectionHead}"/>
+                        <Border Style="{StaticResource Hairline}" Margin="0,13,0,8"/>
+
+                        <Grid Margin="0,4,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" VerticalAlignment="Top">
+                                <Path Data="{StaticResource Ico.Refresh}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                <TextBlock Text="Reversible settings" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Only changes that saved their previous value can be undone in place."
+                                           Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,4,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" VerticalAlignment="Top">
+                                <Path Data="{StaticResource Ico.Backup}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                <TextBlock Text="Application data backups" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="A local zip of Nexus state, history, log and scan cache. It preserves your Nexus setup — not Windows or your applications."
+                                           Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,4,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" VerticalAlignment="Top">
+                                <Path Data="{StaticResource Ico.Warning}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Warning.Brush}" StrokeThickness="1.35"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                <TextBlock Text="Not reversible by Nexus" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Uninstalled applications must be installed again from their original source. Files deleted by cleanup cannot be recovered by Nexus."
+                                           Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+</UserControl>

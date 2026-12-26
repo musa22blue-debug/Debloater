@@ -26,7 +26,7 @@ public sealed class FolderEntry
 }
 
 /// <summary>
-/// Dark, keyboard-friendly folder picker. Replaces the white system dialog so
+/// Keyboard-friendly, theme-aware folder picker. Replaces the system dialog so
 /// choosing a destination for the report never leaves the app's visual language.
 /// </summary>
 public partial class FolderBrowserDialog : Window

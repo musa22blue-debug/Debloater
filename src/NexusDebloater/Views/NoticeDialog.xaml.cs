@@ -42,14 +42,16 @@ public partial class NoticeDialog : Window
         IconPath.Data = (Geometry)FindResource(error ? "Ico.Warning" : "Ico.Info");
         if (error)
         {
-            IconPath.SetResourceReference(Shape.StrokeProperty, "Accent.Brush");
-            IconWell.SetResourceReference(Border.BackgroundProperty, "Accent.BorderSoft");
-            IconWell.SetResourceReference(Border.BorderBrushProperty, "Accent.Border");
-            KickerText.SetResourceReference(TextBlock.ForegroundProperty, "Accent.Soft");
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Danger.Brush");
+            IconWell.SetResourceReference(Border.BackgroundProperty, "Danger.Tint");
+            IconWell.SetResourceReference(Border.BorderBrushProperty, "Danger.Rim");
+            KickerText.SetResourceReference(TextBlock.ForegroundProperty, "Danger.Brush");
+            EdgeBar.SetResourceReference(Border.BackgroundProperty, "Danger.Brush");
+            KickerText.Text = "NEEDS ATTENTION";
         }
         else
         {
-            IconPath.SetResourceReference(Shape.StrokeProperty, "Gold.Brush");
+            IconPath.SetResourceReference(Shape.StrokeProperty, "Accent.Soft");
         }
 
         if (folder is not null && Directory.Exists(folder))

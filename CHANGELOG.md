@@ -2,9 +2,25 @@
 
 All notable changes to Nexus Tweaking Utility. The in-app **What's New** dialog highlights the current release; this file is the complete history.
 
-## v1.0.0 — 5 December 2026
+## v1.0.0 — Daylight, 26 December 2026
 
-Not published. `main` is the source of truth until Nexus ships.
+Not published. Working tree on `ember-1.0`. The Daylight source compiles with 0 warnings / 0 errors and passes the Linux logic harness; it has not yet been launched on Windows, so visuals and Windows integrations remain to be verified there.
+
+### Daylight reconstruction (26 December 2026)
+- **New design system:** replaced the dark-only Obsidian tokens with the warm-cream Daylight palette (canvas `#F5F2E9`, cards `#FFFDF8`, sidebar `#F0EDE3`, ink `#30352F`, Harbour blue `#478CCB`). `ThemeService` now owns Light, Dark and System themes plus five accent presets (Harbour blue, Sage green, Warm amber, Soft brick, Muted iris), all persisted and pushed live.
+- **New shell:** custom title bar with real save status, grouped 256px sidebar with 15 lazy destinations, dotted content canvas with 100/110/120% content scale, bottom status bar, Ctrl+K command palette (pages, actions, settings, installed apps, recent searches) and toasts.
+- **Dashboard rebuilt:** four measured cards (System Status, Storage, Installed Apps, Cleanup Opportunities), the "Ready to tidy up your system?" action panel, system summary and real recent activity with an empty state. The heuristic optimisation score and fake connected states are retired.
+- **New pages:** Installed Applications, App Removal planner, Windows Components, Cleanup Centre, Startup Apps, System Health, Performance, Privacy & Settings, Storage Explorer, System Information, Activity & History, Restore Centre, Diagnostics and Settings.
+- **Real installed-app workflow:** desktop uninstall entries and Store packages are inventoried separately with risk classification; removal uses only the registered uninstaller, MSI product code or `Remove-AppxPackage`, requires confirmation and is verified by re-scan. Protected Windows/security/runtime items cannot be removed.
+- **Cleanup Centre:** real scan of current-user Temp, Windows Temp, Explorer thumbnail/icon caches and opt-in Recycle Bin; preview, confirmation, progress, skipped-file and error accounting, actual reclaimed bytes and report.
+- **Restore Centre and history:** local JSON activity log (retention-aware), app-data zip backups that need no admin rights, and undo for reversible setting changes via stored old values.
+- **Safety preserved and tightened:** no registry edits, no Defender/Firewall/Update/SmartScreen/UAC/service disabling, no personal-file deletion. Startup, Privacy and Components are read-only with Windows Settings/Features shortcuts. Confirmations remain mandatory and are kept always on.
+- **Motion:** all code-driven animation goes through `MotionPolicy`; global button hover/press feedback became static so reduced motion is always respected. Saved reduced-motion preference applies before the splash paints. `RingGauge.Animate` is a DP for safe XAML use.
+- **Dialogs/splash/activation restyled:** ConfirmDialog (new), NoticeDialog, BuildInfoDialog, WhatsNewDialog, SaveReportDialog, FolderBrowserDialog, SplashWindow and ActivationWindow share Daylight surfaces.
+- **Reports:** Markdown/HTML updated to Daylight styling; score/grade fields and CSS removed from `ReportSnapshot` and exports.
+- **Cleanup of dead code:** removed ReviewPage, ResourcesPage, AuroraField, LatticeField, HoverMotion, TrayHost, ResourceSampler, ResourceRow, PaletteCommand, unused Obsidian images and the unused Hardcodet.NotifyIcon.Wpf package reference.
+- **Checks:** Release build with `EnableWindowsTargeting=true -warnaserror` is 0 warnings / 0 errors; static XAML checks find no malformed files, duplicate `x:Key`, missing resource keys or unpushed themed keys; `tools/QaHarness` passes 46 checks across cleanup, state persistence, activity undo and backup.
+- **Not yet verified:** WPF visuals, animation feel, window chrome/DPI, live Windows scans, uninstallers, Recycle Bin P/Invoke, Windows Features, hardware sensors and update helper require a Windows run.
 
 ### Obsidian: identity, notifications and the release log (12 December 2026)
 - **Page identity returned, with one accent:** Home and the five secondary pages lead with a 42px lit accent tile and a 20px `Ico.*` glyph. The tile is the only decorative colour on the header; titles stay plain.

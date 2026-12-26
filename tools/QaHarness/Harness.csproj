@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The harness runs on Linux; the production project targets Windows only. -->
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/NexusDebloater/Services/AppInfo.cs" Link="AppInfo.cs" />
+    <Compile Include="../../src/NexusDebloater/Services/AppState.cs" Link="AppState.cs" />
+    <Compile Include="../../src/NexusDebloater/Services/ActivityLog.cs" Link="ActivityLog.cs" />
+    <Compile Include="../../src/NexusDebloater/Services/CleanupService.cs" Link="CleanupService.cs" />
+    <Compile Include="../../src/NexusDebloater/Services/BackupService.cs" Link="BackupService.cs" />
+  </ItemGroup>
+</Project>

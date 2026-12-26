@@ -39,6 +39,7 @@ public partial class App : Application
         // The palette must exist before the splash paints, and before any view is
         // constructed, so a saved theme is the first thing the user sees.
         ThemeService.Initialize();
+        MotionPolicy.SetReduced(AppState.Read("reduceMotion") == "1");
 
         DispatcherUnhandledException += (_, args) =>
         {

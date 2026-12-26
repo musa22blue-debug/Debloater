@@ -15,3 +15,6 @@ Backup-NexusDebloater.ps1
 
 # Freebuff Desktop chat state for this project
 .freebuff/
+
+# local publish output
+dist/

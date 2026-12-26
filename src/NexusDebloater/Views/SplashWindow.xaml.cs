@@ -14,8 +14,9 @@ public partial class SplashWindow : Window
 {
     private const int TotalSteps = 3;
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
-    private static readonly Brush PipOff = Frozen(Color.FromRgb(0x2E, 0x2A, 0x28));
-    private Brush _pipOn = Frozen(Color.FromRgb(0xFF, 0x4D, 0x3D));
+    private static readonly Brush PipFallback = Frozen(Color.FromRgb(0xDD, 0xD7, 0xCA));
+    private Brush _pipOff = PipFallback;
+    private Brush _pipOn = Frozen(Color.FromRgb(0x47, 0x8C, 0xCB));
     private int _step;
 
     public SplashWindow()
@@ -23,6 +24,8 @@ public partial class SplashWindow : Window
         InitializeComponent();
 
         if (TryFindResource("Accent.Brush") is Brush accent) _pipOn = accent;
+        if (TryFindResource("Track.Background") is Brush track) _pipOff = track;
+        RefreshPips();
 
         VersionText.Text = AppInfo.Display;
         BuildStampText.Text = AppInfo.UpdateStamp;
@@ -40,14 +43,14 @@ public partial class SplashWindow : Window
         if (ContentClip.ActualWidth <= 0 || ContentClip.ActualHeight <= 0) return;
 
         ContentClip.Clip = new RectangleGeometry(
-            new Rect(0, 0, ContentClip.ActualWidth, ContentClip.ActualHeight), 22, 22);
+            new Rect(0, 0, ContentClip.ActualWidth, ContentClip.ActualHeight), 17, 17);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         // Respect the Windows animation setting and the app's reduced-motion path.
         // A window whose animation never runs must never be stuck invisible.
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPolicy.Enabled || !SystemParameters.ClientAreaAnimation)
         {
             BeginAnimation(OpacityProperty, null);
             Opacity = 1;
@@ -74,7 +77,7 @@ public partial class SplashWindow : Window
         RingOuterRotate.BeginAnimation(RotateTransform.AngleProperty,
             new DoubleAnimation(360, 0, TimeSpan.FromSeconds(11)) { RepeatBehavior = RepeatBehavior.Forever });
 
-        var glow = new DoubleAnimation(0.30, 0.78, TimeSpan.FromMilliseconds(1150))
+        var glow = new DoubleAnimation(0.35, 0.75, TimeSpan.FromMilliseconds(1150))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever
@@ -149,7 +152,7 @@ public partial class SplashWindow : Window
         StatusText.Text = text;
         StepCount.Text = $"{_step} / {TotalSteps}";
 
-        if (SystemParameters.ClientAreaAnimation)
+        if (MotionPolicy.Enabled && SystemParameters.ClientAreaAnimation)
         {
             StatusText.BeginAnimation(OpacityProperty, new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(200))
             {
@@ -169,15 +172,13 @@ public partial class SplashWindow : Window
             StatusText.RenderTransform = null;
         }
 
-        Pip1.Fill = _step >= 1 ? _pipOn : PipOff;
-        Pip2.Fill = _step >= 2 ? _pipOn : PipOff;
-        Pip3.Fill = _step >= 3 ? _pipOn : PipOff;
+        RefreshPips();
 
         var track = ProgressTrack.ActualWidth;
         if (track <= 0) track = 520;
         var target = track * _step / TotalSteps;
 
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPolicy.Enabled || !SystemParameters.ClientAreaAnimation)
         {
             ProgressFill.BeginAnimation(WidthProperty, null);
             ProgressFill.Width = target;
@@ -191,9 +192,17 @@ public partial class SplashWindow : Window
             });
     }
 
+    private void RefreshPips()
+    {
+        if (Pip1 is null) return;
+        Pip1.Fill = _step >= 1 ? _pipOn : _pipOff;
+        Pip2.Fill = _step >= 2 ? _pipOn : _pipOff;
+        Pip3.Fill = _step >= 3 ? _pipOn : _pipOff;
+    }
+
     public void FadeOutAndClose()
     {
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPolicy.Enabled || !SystemParameters.ClientAreaAnimation)
         {
             try { Close(); } catch { }
             return;

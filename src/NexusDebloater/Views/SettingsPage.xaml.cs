@@ -1,234 +1,544 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Path = System.IO.Path;
+using NexusDebloater.Services;
+using NexusDebloater.Services.Theming;
 
 namespace NexusDebloater.Views;
 
-/// <summary>
-/// Preferences are applied by the shell; this page only owns their presentation
-/// and raises intent. It is created on first visit.
-/// </summary>
+public sealed record ComboOption(string Value, string Label);
+
 public partial class SettingsPage : UserControl
 {
-    private bool _loading;
-    private bool _installArmed;
+    private bool _loading = true;
+    private readonly Dictionary<string, ToggleButton> _accentButtons = new(StringComparer.OrdinalIgnoreCase);
+
+    public event Action<string, bool>? ToastRequested;
+    public event Action? PreferencesChanged;
+    public event Action<bool>? SaveStateChanged;
+    public event Action? ClearCacheRequested;
+    public event Action? WhatsNewRequested;
+    public event Action? BuildInfoRequested;
+    public event Action? CheckUpdatesRequested;
+    public event Action? InstallUpdateRequested;
+    public event Action? OpenReleaseNotesRequested;
+    public event Action<string>? NavigateRequested;
 
     public SettingsPage()
     {
         InitializeComponent();
-    }
+        FillStaticText();
+        PopulateCombos();
+        BuildAccentButtons();
+        Reload();
+        _loading = false;
 
-    private void BuildInfo_Click(object sender, RoutedEventArgs e)
-    {
-        BuildInfoDialog.Show(Window.GetWindow(this));
-    }
-
-    public event Action<bool>? PauseChanged;
-    public event Action<bool>? ReduceMotionChanged;
-    public event Action<bool>? RememberPageChanged;
-    public event Action<bool>? DefaultChartChanged;
-    public event Action<string>? ThemeChanged;
-    public event Action<int>? GlassChanged;
-    public event Action<string>? BackdropChanged;
-    public event Action<bool>? AmbientGlowChanged;
-    public event Action<bool>? AmbientMotionChanged;
-    public event Action<bool>? AutoUpdateChanged;
-    public event Action? OpenDataRequested;
-    public event Action? OpenLogRequested;
-    public event Action? CopyDiagnosticsRequested;
-    public event Action? ClearCacheRequested;
-    public event Action? WhatsNewRequested;
-    public event Action? CheckUpdatesRequested;
-    public event Action? InstallUpdateRequested;
-    public event Action? OpenReleaseNotesRequested;
-    public event Action? ResetRequested;
-
-    public void Configure(bool pause, bool reduce, bool remember, bool gpuChart,
-        string version, string device, string session, string dataPath,
-        string theme, int glass, string backdrop, bool ambientGlow, bool ambientMotion,
-        bool autoUpdate, string frameBudget)
-    {
-        _loading = true;
-        try
+        Loaded += (_, _) =>
         {
-            PauseToggle.IsChecked = pause;
-            ReduceMotionToggle.IsChecked = reduce;
-            MotionHint.Text = !SystemParameters.ClientAreaAnimation
-                ? "Windows animations are off, so Nexus stays still. Turn on Settings > Accessibility > Visual effects > Animation effects to see motion here."
-                : reduce
-                    ? "Nexus motion is off. Turn this off to restore page rises, hover lift, gauge fill and score count-up."
-                    : "On: page rises, hover lift, gauge fill and score count-up.";
-            RememberToggle.IsChecked = remember;
-            CpuChartToggle.IsChecked = !gpuChart;
-            GpuChartToggle.IsChecked = gpuChart;
-
-            SettingsVersionText.Text = version;
-            SettingsDeviceText.Text = device;
-            SettingsSessionText.Text = session;
-            SettingsDataPath.Text = dataPath;
-            SettingsChartBudget.Text = frameBudget;
-
-            SelectTheme(theme);
-            SelectGlass(glass);
-            SelectBackdrop(backdrop);
-            AmbientGlowToggle.IsChecked = ambientGlow;
-            AmbientMotionToggle.IsChecked = ambientMotion;
-            AutoUpdateToggle.IsChecked = autoUpdate;
-            AmbientMotionToggle.IsEnabled = ambientGlow;
-        }
-        finally
-        {
+            ThemeService.Changed -= OnThemeChanged;
+            ThemeService.Changed += OnThemeChanged;
+            _loading = true;
+            Reload();
             _loading = false;
-        }
+        };
+        Unloaded += (_, _) => ThemeService.Changed -= OnThemeChanged;
     }
 
-    public void SetFrameBudget(string text)
+    // -------------------------------------------------------------- public API --
+
+    public void Reload()
     {
-        if (SettingsChartBudget is not null) SettingsChartBudget.Text = text;
+        StartupPageCombo.SelectedValue = AppState.Read("startupPage") is { Length: > 0 } start ? start : "overview";
+        if (StartupPageCombo.SelectedIndex < 0) StartupPageCombo.SelectedValue = "overview";
+
+        NotificationsSwitch.IsChecked = AppState.Read("notifications") is not "0";
+        AutoScanSwitch.IsChecked = AppState.Read("autoScan") is not "0";
+        PauseInactiveSwitch.IsChecked = AppState.Read("pauseInactive") is not "0";
+        SearchAppsSwitch.IsChecked = AppState.Read("searchApps") is not "0";
+        AutoUpdateSwitch.IsChecked = AppState.Read("autoUpdate") is not "0";
+
+        var motion = AppState.Read("reduceMotion");
+        ReduceMotionSwitch.IsChecked = motion is null ? MotionPolicy.Reduced : motion == "1";
+
+        var scale = NormaliseScale(AppState.Read("uiScale"));
+        UiScaleCombo.SelectedValue = scale;
+        if (UiScaleCombo.SelectedIndex < 0) UiScaleCombo.SelectedValue = "100";
+
+        ChartCombo.SelectedValue = AppState.Read("chart") == "gpu" ? "gpu" : "cpu";
+        if (ChartCombo.SelectedIndex < 0) ChartCombo.SelectedValue = "cpu";
+
+        var retention = NormaliseRetention(AppState.Read("historyDays"));
+        RetentionCombo.SelectedValue = retention;
+        if (RetentionCombo.SelectedIndex < 0) RetentionCombo.SelectedValue = "180";
+
+        RefreshThemeChecks();
+        RefreshAccentChecks();
     }
 
-    private void SelectTheme(string key)
+    public void SetUpdateStatus(string status, bool available, bool busy)
     {
-        foreach (var swatch in new[] { ThemeSignal, ThemeParagon, ThemeMint, ThemeViolet, ThemeIce, ThemeMono })
+        UpdateStatusText.Text = status;
+        InstallUpdateButton.Visibility = available && !busy ? Visibility.Visible : Visibility.Collapsed;
+        CheckUpdatesButton.IsEnabled = !busy;
+        CheckUpdatesText.Text = busy ? "Checking…" : "Check for updates";
+        InstallUpdateButton.IsEnabled = !busy;
+        if (busy) InstallUpdateButton.Content = new TextBlock { Text = "Installing…" };
+        else InstallUpdateButton.Content = new TextBlock { Text = "Install update" };
+    }
+
+    public void SetUpdateNote(string note) => UpdateNoteText.Text = note;
+
+    public void SetReleaseNotes(bool enabled)
+    {
+        ReleaseNotesButton.IsEnabled = enabled;
+        ReleaseNotesButton.ToolTip = enabled
+            ? "Open the published release page for this build"
+            : "No published release page is available for this build";
+    }
+
+    // ------------------------------------------------------------------- setup --
+
+    private void FillStaticText()
+    {
+        VersionPillText.Text = AppInfo.Display;
+        AboutVersionText.Text = AppInfo.Display;
+        AboutStampText.Text = $"Update {AppInfo.StampValue}";
+        AboutBuildText.Text = AppInfo.BuildKind;
+        AboutBuiltText.Text = $"Built {AppInfo.BuildTimeText}";
+        DataPathText.Text = AppInfo.DataFolder;
+        LogPathText.Text = Path.Combine(AppInfo.DataFolder, "startup.log");
+        BackupPathText.Text = BackupService.Folder;
+        SetReleaseNotes(false);
+    }
+
+    private void PopulateCombos()
+    {
+        StartupPageCombo.DisplayMemberPath = nameof(ComboOption.Label);
+        StartupPageCombo.SelectedValuePath = nameof(ComboOption.Value);
+        StartupPageCombo.ItemsSource = new[]
         {
-            var tag = swatch.Tag?.ToString();
-            swatch.IsChecked = string.Equals(tag, key, StringComparison.OrdinalIgnoreCase);
+            new ComboOption("overview", "Overview"),
+            new ComboOption("health", "System Health"),
+            new ComboOption("installed", "Installed Apps"),
+            new ComboOption("debloat", "App Removal"),
+            new ComboOption("components", "Windows Components"),
+            new ComboOption("cleanup", "Cleanup"),
+            new ComboOption("startup", "Startup Apps"),
+            new ComboOption("performance", "Performance"),
+            new ComboOption("privacy", "Privacy & Settings"),
+            new ComboOption("storage", "Storage Explorer"),
+            new ComboOption("sysinfo", "System Information"),
+            new ComboOption("activity", "Activity & History"),
+            new ComboOption("restore", "Restore Centre"),
+            new ComboOption("diagnostics", "Diagnostics"),
+            new ComboOption("settings", "Settings"),
+            new ComboOption("last", "Last opened page")
+        };
+
+        UiScaleCombo.DisplayMemberPath = nameof(ComboOption.Label);
+        UiScaleCombo.SelectedValuePath = nameof(ComboOption.Value);
+        UiScaleCombo.ItemsSource = new[]
+        {
+            new ComboOption("100", "100%"),
+            new ComboOption("110", "110%"),
+            new ComboOption("120", "120%")
+        };
+
+        ChartCombo.DisplayMemberPath = nameof(ComboOption.Label);
+        ChartCombo.SelectedValuePath = nameof(ComboOption.Value);
+        ChartCombo.ItemsSource = new[]
+        {
+            new ComboOption("cpu", "CPU utilisation"),
+            new ComboOption("gpu", "GPU utilisation")
+        };
+
+        RetentionCombo.DisplayMemberPath = nameof(ComboOption.Label);
+        RetentionCombo.SelectedValuePath = nameof(ComboOption.Value);
+        RetentionCombo.ItemsSource = new[]
+        {
+            new ComboOption("30", "30 days"),
+            new ComboOption("90", "90 days"),
+            new ComboOption("180", "180 days"),
+            new ComboOption("365", "365 days"),
+            new ComboOption("0", "Keep until cleared")
+        };
+    }
+
+    private void BuildAccentButtons()
+    {
+        foreach (var preset in AccentPreset.All)
+        {
+            var dot = new Ellipse
+            {
+                Width = 11,
+                Height = 11,
+                Fill = new SolidColorBrush(preset.Accent),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            panel.Children.Add(dot);
+            panel.Children.Add(new TextBlock
+            {
+                Text = preset.Name,
+                Margin = new Thickness(6, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+
+            var button = new ToggleButton
+            {
+                Style = (Style)FindResource("ChipToggle"),
+                Content = panel,
+                Tag = preset.Key,
+                Margin = new Thickness(0, 3, 4, 3),
+                ToolTip = preset.Note
+            };
+            AutomationProperties.SetName(button, preset.Name + " accent");
+            button.Click += Accent_Click;
+            _accentButtons[preset.Key] = button;
+            AccentPanel.Children.Add(button);
         }
     }
 
-    private void SelectGlass(int level)
+    private void RefreshAccentChecks()
     {
-        GlassSolidToggle.IsChecked = level <= 0;
-        GlassFrostedToggle.IsChecked = level == 1;
-        GlassLiquidToggle.IsChecked = level >= 2;
+        foreach (var pair in _accentButtons)
+            pair.Value.IsChecked = string.Equals(pair.Key, ThemeService.Accent.Key, StringComparison.OrdinalIgnoreCase);
     }
 
-    private void SelectBackdrop(string key)
+    private void RefreshThemeChecks()
     {
-        BackdropNebulaToggle.IsChecked = key == "nebula";
-        BackdropEmberToggle.IsChecked = key == "ember";
-        BackdropPlainToggle.IsChecked = key == "plain";
+        ThemeLightButton.IsChecked = ThemeService.Mode == ThemeMode.Light;
+        ThemeDarkButton.IsChecked = ThemeService.Mode == ThemeMode.Dark;
+        ThemeSystemButton.IsChecked = ThemeService.Mode == ThemeMode.System;
     }
 
-    private void Pause_Changed(object sender, RoutedEventArgs e)
+    private void OnThemeChanged(object? sender, EventArgs e)
     {
-        if (!_loading) PauseChanged?.Invoke(PauseToggle.IsChecked == true);
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(RefreshThemeChecks));
+            return;
+        }
+
+        RefreshThemeChecks();
     }
 
-    private void ReduceMotion_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_loading) ReduceMotionChanged?.Invoke(ReduceMotionToggle.IsChecked == true);
-    }
-
-    private void Remember_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_loading) RememberPageChanged?.Invoke(RememberToggle.IsChecked == true);
-    }
+    // --------------------------------------------------------------- appearance --
 
     private void Theme_Click(object sender, RoutedEventArgs e)
     {
-        if (_loading || sender is not ToggleButton swatch) return;
-        var key = swatch.Tag?.ToString() ?? "signal";
-        SelectTheme(key);
-        ThemeChanged?.Invoke(key);
+        if (_loading) return;
+        if (sender is not ToggleButton { Tag: string tag }) return;
+        if (!Enum.TryParse<ThemeMode>(tag, true, out var mode)) return;
+
+        var oldMode = ThemeService.Mode;
+        ThemeService.SetMode(mode);
+        var ok = CommitThemeState();
+        RefreshThemeChecks();
+        if (ok && oldMode != mode)
+        {
+            ActivityLog.Add("Setting changed", "Theme", "Saved",
+                $"Theme changed to {mode} from {oldMode} in Settings.", "Settings", true,
+                "Undo", $"themeMode={oldMode}");
+        }
+
+        ToastRequested?.Invoke(ok ? $"Theme set to {mode}." : "Theme changed, but the setting could not be saved to disk.", ok);
     }
 
-    private void Glass_Click(object sender, RoutedEventArgs e)
-    {
-        if (_loading || sender is not ToggleButton segment) return;
-        if (!int.TryParse(segment.Tag?.ToString(), out var level)) return;
-
-        SelectGlass(level);
-        GlassChanged?.Invoke(level);
-    }
-
-    private void Backdrop_Click(object sender, RoutedEventArgs e)
-    {
-        if (_loading || sender is not ToggleButton segment) return;
-        var key = segment.Tag?.ToString() ?? "nebula";
-        SelectBackdrop(key);
-        BackdropChanged?.Invoke(key);
-    }
-
-    private void AmbientGlow_Changed(object sender, RoutedEventArgs e)
+    private void Accent_Click(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        var on = AmbientGlowToggle.IsChecked == true;
-        AmbientMotionToggle.IsEnabled = on;
-        AmbientGlowChanged?.Invoke(on);
+        if (sender is not ToggleButton { Tag: string key }) return;
+
+        var oldKey = ThemeService.Accent.Key;
+        ThemeService.SetAccent(key);
+        var ok = CommitThemeState();
+        RefreshAccentChecks();
+        var preset = AccentPreset.Find(key);
+        if (ok && !string.Equals(oldKey, preset.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            ActivityLog.Add("Setting changed", "Accent", "Saved",
+                $"Accent changed to {preset.Name} in Settings.", "Settings", true,
+                "Undo", $"accent={oldKey}");
+        }
+
+        ToastRequested?.Invoke(ok ? $"Accent set to {preset.Name}." : "Accent changed, but the setting could not be saved to disk.", ok);
     }
 
-    private void AmbientMotion_Changed(object sender, RoutedEventArgs e)
+    private bool CommitThemeState()
+    {
+        var ok = AppState.SaveNow();
+        SaveStateChanged?.Invoke(ok);
+        if (!ok) ToastRequested?.Invoke("Theme could not be saved to disk. Check that the data folder is writable.", false);
+        return ok;
+    }
+
+    private void ReduceMotion_Click(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        AmbientMotionChanged?.Invoke(AmbientMotionToggle.IsChecked == true);
+        var on = ReduceMotionSwitch.IsChecked == true;
+        var old = on ? "0" : "1";
+        var current = AppState.Read("reduceMotion");
+        if (current is "0" or "1") old = current;
+        var value = on ? "1" : "0";
+        if (!PersistChange("Reduce motion", on ? "On" : "Off", ("reduceMotion", old, value))) return;
+        MotionPolicy.SetReduced(on);
+        PreferencesChanged?.Invoke();
+        ToastRequested?.Invoke(on ? "Reduced motion is on." : "Motion restored.", true);
     }
 
-    private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
+    private void UiScale_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
-        AutoUpdateChanged?.Invoke(AutoUpdateToggle.IsChecked == true);
+        if (UiScaleCombo.SelectedValue is not string value) return;
+        var old = NormaliseScale(AppState.Read("uiScale"));
+        if (old == value) return;
+        if (!PersistChange("Content scale", value + "%", ("uiScale", old, value))) return;
+        PreferencesChanged?.Invoke();
     }
 
-    private void CpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(false);
-    private void GpuChart_Click(object sender, RoutedEventArgs e) => SelectChart(true);
+    // ---------------------------------------------------------------- general --
 
-    private void SelectChart(bool gpu)
+    private void StartupPage_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
-        CpuChartToggle.IsChecked = !gpu;
-        GpuChartToggle.IsChecked = gpu;
-        DefaultChartChanged?.Invoke(gpu);
+        if (StartupPageCombo.SelectedValue is not string value) return;
+        var old = AppState.Read("startupPage");
+        if (string.IsNullOrWhiteSpace(old)) old = "overview";
+        if (string.Equals(old, value, StringComparison.OrdinalIgnoreCase)) return;
+        var option = (StartupPageCombo.ItemsSource as IEnumerable<ComboOption>)?.FirstOrDefault(item => item.Value == value);
+        PersistChange("Startup page", option?.Label ?? value, ("startupPage", old, value));
     }
 
-    private void OpenDataFolder_Click(object sender, RoutedEventArgs e) => OpenDataRequested?.Invoke();
-    private void OpenLog_Click(object sender, RoutedEventArgs e) => OpenLogRequested?.Invoke();
-    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e) => CopyDiagnosticsRequested?.Invoke();
+    private void Notifications_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = NotificationsSwitch.IsChecked == true;
+        var old = AppState.Read("notifications") is "0" ? "0" : "1";
+        var value = on ? "1" : "0";
+        if (old == value) return;
+        if (!PersistChange("Operation notifications", on ? "On" : "Off", ("notifications", old, value))) return;
+        PreferencesChanged?.Invoke();
+    }
+
+    private void OpenHistory_Click(object sender, RoutedEventArgs e) => NavigateRequested?.Invoke("activity");
+
+    // --------------------------------------------------------------- behaviour --
+
+    private void AutoScan_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = AutoScanSwitch.IsChecked == true;
+        var old = AppState.Read("autoScan") is "0" ? "0" : "1";
+        var value = on ? "1" : "0";
+        if (old == value) return;
+        if (!PersistChange("Scan at launch", on ? "On" : "Off", ("autoScan", old, value))) return;
+        PreferencesChanged?.Invoke();
+    }
+
+    private void PauseInactive_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = PauseInactiveSwitch.IsChecked == true;
+        var old = AppState.Read("pauseInactive") is "0" ? "0" : "1";
+        var value = on ? "1" : "0";
+        if (old == value) return;
+        if (!PersistChange("Pause monitoring when hidden", on ? "On" : "Off", ("pauseInactive", old, value))) return;
+        PreferencesChanged?.Invoke();
+    }
+
+    private void Chart_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        if (ChartCombo.SelectedValue is not string value) return;
+        var old = AppState.Read("chart") == "gpu" ? "gpu" : "cpu";
+        if (old == value) return;
+        var label = value == "gpu" ? "GPU utilisation" : "CPU utilisation";
+        if (!PersistChange("Default performance chart", label, ("chart", old, value))) return;
+        PreferencesChanged?.Invoke();
+    }
+
+    private void SearchApps_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = SearchAppsSwitch.IsChecked == true;
+        var old = AppState.Read("searchApps") is "0" ? "0" : "1";
+        var value = on ? "1" : "0";
+        if (old == value) return;
+        if (!PersistChange("Installed-app search", on ? "On" : "Off", ("searchApps", old, value))) return;
+        PreferencesChanged?.Invoke();
+    }
+
+    // ----------------------------------------------------------------- storage --
+
+    private void Retention_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        if (RetentionCombo.SelectedValue is not string value) return;
+        var old = NormaliseRetention(AppState.Read("historyDays"));
+        if (old == value) return;
+        var label = value == "0" ? "Keep until cleared" : $"{value} days";
+        if (!PersistChange("History retention", label, ("historyDays", old, value))) return;
+        _ = ActivityLog.All();
+        ToastRequested?.Invoke($"History retention set to {label}.", true);
+    }
+
+    private void OpenData_Click(object sender, RoutedEventArgs e) => OpenInExplorer(AppInfo.DataFolder);
+
+    private void OpenBackups_Click(object sender, RoutedEventArgs e) => OpenInExplorer(BackupService.Folder);
+
+    private void OpenLog_Click(object sender, RoutedEventArgs e)
+    {
+        var path = Path.Combine(AppInfo.DataFolder, "startup.log");
+        if (!File.Exists(path))
+        {
+            ToastRequested?.Invoke("No startup log has been written yet.", false);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ToastRequested?.Invoke("The log could not be opened: " + ex.Message, false);
+        }
+    }
+
+    private void OpenInExplorer(string folder)
+    {
+        try
+        {
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ToastRequested?.Invoke("The folder could not be opened: " + ex.Message, false);
+        }
+    }
+
     private void ClearCache_Click(object sender, RoutedEventArgs e) => ClearCacheRequested?.Invoke();
-    private void WhatsNew_Click(object sender, RoutedEventArgs e) => WhatsNewRequested?.Invoke();
-    private void Reset_Click(object sender, RoutedEventArgs e) => ResetRequested?.Invoke();
 
-    // ------------------------------------------------------------------ updates --
-
-    /// <summary>Shows the current update state; install stays hidden until a newer release is known.</summary>
-    public void SetUpdateStatus(string text, bool canInstall, bool busy)
+    private void ResetPreferences_Click(object sender, RoutedEventArgs e)
     {
-        _installArmed = false;
-        SettingsUpdateState.Text = text;
-        InstallUpdateButton.Content = "Install update";
-        InstallUpdateButton.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
-        InstallUpdateButton.IsEnabled = canInstall && !busy;
-        CheckUpdateButton.IsEnabled = !busy;
-        UpdateBadge.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+        var owner = Window.GetWindow(this);
+        var confirmed = ConfirmDialog.Ask(owner, "RESET PREFERENCES",
+            "Reset Nexus preferences?",
+            "Theme, accent, content scale, motion, startup page, scanning, notifications, search, chart and retention settings return to their defaults. Activity history, scan cache, backups and installed applications are not touched.",
+            "Reset preferences",
+            detail: "Defaults: Light theme · Harbour blue accent · content scale 100% · motion on · startup page Overview · scan at launch on · notifications on · search apps on · CPU chart · history kept 180 days.",
+            danger: false);
+
+        if (!confirmed) return;
+
+        var defaults = new (string Key, string Value)[]
+        {
+            ("themeMode", "Light"),
+            ("accent", "harbour"),
+            ("reduceMotion", "0"),
+            ("uiScale", "100"),
+            ("startupPage", "overview"),
+            ("notifications", "1"),
+            ("autoScan", "1"),
+            ("pauseInactive", "1"),
+            ("searchApps", "1"),
+            ("chart", "cpu"),
+            ("autoUpdate", "1"),
+            ("historyDays", "180")
+        };
+        foreach (var (key, value) in defaults) AppState.Write(key, value);
+
+        ThemeService.SetMode(ThemeMode.Light);
+        ThemeService.SetAccent("harbour");
+        MotionPolicy.SetReduced(false);
+
+        var ok = AppState.SaveNow();
+        SaveStateChanged?.Invoke(ok);
+        _loading = true;
+        Reload();
+        _loading = false;
+        PreferencesChanged?.Invoke();
+        ToastRequested?.Invoke(ok
+            ? "Preferences reset to defaults."
+            : "Preferences reset in memory but could not be saved to disk.", ok);
     }
 
-    public void SetUpdateNote(string text)
-    {
-        SettingsUpdateNote.Text = text;
-    }
+    // ---------------------------------------------------------------- updates --
 
-    public void SetReleaseNotes(bool visible)
+    private void AutoUpdate_Click(object sender, RoutedEventArgs e)
     {
-        ReleaseNotesButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (_loading) return;
+        var on = AutoUpdateSwitch.IsChecked == true;
+        var old = AppState.Read("autoUpdate") is "0" ? "0" : "1";
+        var value = on ? "1" : "0";
+        if (old == value) return;
+        if (!PersistChange("Automatic update checks", on ? "On" : "Off", ("autoUpdate", old, value))) return;
+        PreferencesChanged?.Invoke();
     }
 
     private void CheckUpdates_Click(object sender, RoutedEventArgs e) => CheckUpdatesRequested?.Invoke();
 
+    private void InstallUpdate_Click(object sender, RoutedEventArgs e) => InstallUpdateRequested?.Invoke();
+
     private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => OpenReleaseNotesRequested?.Invoke();
 
-    private void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    // ------------------------------------------------------------------- about --
+
+    private void BuildInfo_Click(object sender, RoutedEventArgs e) => BuildInfoRequested?.Invoke();
+
+    private void WhatsNew_Click(object sender, RoutedEventArgs e) => WhatsNewRequested?.Invoke();
+
+    private void OpenDiagnostics_Click(object sender, RoutedEventArgs e) => NavigateRequested?.Invoke("diagnostics");
+
+    // ----------------------------------------------------------------- helpers --
+
+    private bool Persist(params (string Key, string Value)[] pairs)
     {
-        if (!_installArmed)
+        foreach (var (key, value) in pairs) AppState.Write(key, value);
+        var ok = AppState.SaveNow();
+        SaveStateChanged?.Invoke(ok);
+        if (!ok)
+            ToastRequested?.Invoke("Settings could not be saved to disk. Check that the data folder is writable.", false);
+        return ok;
+    }
+
+    private bool PersistChange(string label, string display,
+        params (string Key, string OldValue, string NewValue)[] changes)
+    {
+        var changed = changes.Any(change =>
+            !string.Equals(change.OldValue, change.NewValue, StringComparison.OrdinalIgnoreCase));
+        if (!Persist(changes.Select(change => (change.Key, change.NewValue)).ToArray())) return false;
+
+        if (changed)
         {
-            _installArmed = true;
-            InstallUpdateButton.Content = "Confirm install + restart";
-            SettingsUpdateNote.Text =
-                "Nexus closes, copies the new build over this folder, then reopens. Your licence and settings are kept. Click again to continue.";
-            return;
+            var payload = string.Join(";", changes.Select(change => $"{change.Key}={change.OldValue}"));
+            ActivityLog.Add("Setting changed", label, "Saved",
+                $"{label} changed to {display} in Settings.", "Settings", true,
+                "Undo", payload);
         }
 
-        _installArmed = false;
-        InstallUpdateRequested?.Invoke();
+        return true;
     }
+
+    private static string NormaliseScale(string? raw) => raw switch
+    {
+        "110" => "110",
+        "120" => "120",
+        _ => "100"
+    };
+
+    private static string NormaliseRetention(string? raw) =>
+        raw is "30" or "90" or "180" or "365" or "0" ? raw : "180";
 }

@@ -22,7 +22,6 @@
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.4" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
-    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(NexusBuildStamp)' != ''">
     <!-- Nexus.bat passes the source revision here so a ZIP build still
@@ -41,9 +40,6 @@
     <None Remove="Assets\nexus.ico" />
     <Resource Include="Assets\nexus.ico" />
     <Resource Include="Assets\nexus-mark.png" />
-    <Resource Include="Assets\nexus-glyph.png" />
-    <Resource Include="Assets\nexus-atmosphere.jpg" />
-    <Resource Include="Assets\nexus-ember.jpg" />
   </ItemGroup>
 
   <!-- A normal `dotnet build`/`dotnet run` gets the same update stamp as the

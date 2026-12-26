@@ -1,327 +1,326 @@
-﻿<UserControl x:Class="NexusDebloater.Views.DebloatPage"
+<UserControl x:Class="NexusDebloater.Views.DebloatPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d"
-             d:DesignWidth="980">
+             mc:Ignorable="d" d:DesignWidth="1080">
+
     <UserControl.Resources>
-        <DataTemplate x:Key="DebloatRow">
-            <Border Style="{StaticResource DataRow}" CornerRadius="0" Padding="20,9"
-                    BorderBrush="#08FFFFFF" BorderThickness="0,0,0,1">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontSize="12.5"
-                                   Foreground="{DynamicResource Text.Primary}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding AppId}" FontSize="11" FontFamily="Cascadia Mono, Consolas"
-                                   Foreground="{DynamicResource Text.Muted}"
-                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-                    <Border Grid.Column="1" CornerRadius="999" Padding="8,2,9,3" VerticalAlignment="Center"
-                            Background="{DynamicResource Gold.Tint}" BorderBrush="{DynamicResource Gold.TintRim}" BorderThickness="1">
-                        <TextBlock Text="{Binding Recommendation}" FontSize="10.5"
-                                   Foreground="{DynamicResource Gold.Brush}"/>
-                    </Border>
-                </Grid>
-            </Border>
-        </DataTemplate>
+        <Style x:Key="CandidateCheck" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent" Width="20" Height="20">
+                            <Border x:Name="Box" CornerRadius="6" Background="{DynamicResource Surface.Card}"
+                                    BorderBrush="{DynamicResource Surface.BorderStrong}" BorderThickness="1.3"/>
+                            <Path x:Name="Check" Data="{StaticResource Ico.Check}" Width="11" Height="11"
+                                  Stretch="Uniform" Stroke="{DynamicResource Accent.OnColor}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent.Brush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent.Brush}"/>
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent.Soft}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Focus.Brush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
-    <StackPanel Margin="0,0,0,8">
+    <StackPanel Margin="0,0,0,12">
 
-        <Grid Margin="0,0,0,24">
+        <!-- header -->
+        <Grid Margin="0,0,0,22">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Style="{StaticResource PageIconTile}">
-                    <Path Data="{StaticResource Ico.Debloat}" Width="20" Height="20" Stretch="Uniform"
-                          Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
-                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="TOOLKIT" Style="{StaticResource Eyebrow}"
-                               Foreground="{DynamicResource Accent.Soft}" Margin="1,0,0,8"/>
-                    <TextBlock Text="Debloating" Style="{StaticResource H0}"/>
-                    <TextBlock x:Name="DebloatSubtitle" Text="Scanning installed packages..."
-                               Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
-                </StackPanel>
+            <Border Style="{StaticResource PageIconTile}">
+                <Path Data="{StaticResource Ico.Debloat}" Width="20" Height="20" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                <TextBlock Text="APP REMOVAL PLANNER" Style="{StaticResource PageKicker}"/>
+                <TextBlock Text="Debloat Centre" Style="{StaticResource H0}" Margin="0,4,0,0"/>
+                <TextBlock x:Name="SubtitleText" Text="Review unnecessary software and manage your installed applications."
+                           Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Rescan packages" Style="{StaticResource GhostButton}" Margin="0,0,10,0"
-                        Click="RefreshDebloat_Click"/>
-                <Button x:Name="ExportButton" Content="Export report"
-                        Style="{StaticResource PrimaryButtonStyle}" Click="Export_Click"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="OpenInstalledButton" Style="{StaticResource PrimaryButtonStyle}"
+                        Click="OpenInstalled_Click" ToolTip="Open the real inventory where removal can be confirmed">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Installed}" Width="13" Height="13" Stretch="Uniform"
+                              Stroke="{DynamicResource Accent.OnColor}" StrokeThickness="1.15"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Installed Apps" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="RefreshButton" Content="Rescan plan" Style="{StaticResource GhostButton}"
+                        Margin="8,0,0,0" Click="Refresh_Click"
+                        ToolTip="Match the bundled catalogue against installed packages again"/>
             </StackPanel>
         </Grid>
 
-        <!-- ================================================================ loading -->
-        <Border x:Name="DebloatLoadingCard" Style="{StaticResource SectionCard}" Padding="0"
-                ClipToBounds="True">
+        <!-- summary strip -->
+        <Border Style="{StaticResource MetricStrip}">
             <Grid>
-                <StackPanel>
-                    <StackPanel Margin="20,17,20,15">
-                        <TextBlock Text="Scanning installed packages" Style="{StaticResource SectionHead}"/>
-                        <TextBlock Text="PowerShell and winget can take a few seconds on a busy PC."
-                                   Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,3,0,0"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="CATALOGUE ENTRIES" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="CatalogueValue" Text="—" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="Bundled Win11Debloat entries" Style="{StaticResource MetricCellNote}"/>
                     </StackPanel>
-                    <Border Style="{StaticResource Hairline}" Margin="0"/>
-                    <StackPanel Margin="20,16,20,20">
-                        <Border Style="{StaticResource SkeletonBar}" Width="250"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="162" Height="8" Margin="0,8,0,16"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="204"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="126" Height="8" Margin="0,8,0,16"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="276"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="148" Height="8" Margin="0,8,0,16"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="190"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="112" Height="8" Margin="0,8,0,16"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="236"/>
-                        <Border Style="{StaticResource SkeletonBar}" Width="134" Height="8" Margin="0,8,0,0"/>
+                </Border>
+                <Border Grid.Column="1" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="2" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="INSTALLED MATCHES" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="MatchesValue" Text="—" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="Detected on this PC, never guessed" Style="{StaticResource MetricCellNote}"/>
                     </StackPanel>
-                </StackPanel>
-                <Border x:Name="DebloatShimmerBand" Width="260" HorizontalAlignment="Left"
-                        Opacity="0.7" IsHitTestVisible="False">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#00FFFFFF" Offset="0"/>
-                            <GradientStop Color="#11FFFFFF" Offset="0.5"/>
-                            <GradientStop Color="#00FFFFFF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.RenderTransform>
-                        <TranslateTransform x:Name="DebloatShimmer"/>
-                    </Border.RenderTransform>
+                </Border>
+                <Border Grid.Column="3" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="4" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="RISK BREAKDOWN" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="BreakdownValue" Text="—" Style="{StaticResource MetricCellValue}" FontSize="19"/>
+                        <TextBlock Text="Safe / Caution / Protected matches" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="5" Width="1" Background="{DynamicResource Surface.Border}" Margin="0,14"/>
+                <Border Grid.Column="6" Style="{StaticResource MetricCell}">
+                    <StackPanel>
+                        <TextBlock Text="IN YOUR PREVIEW" Style="{StaticResource MetricCellLabel}"/>
+                        <TextBlock x:Name="SelectedValue" Text="0" Style="{StaticResource MetricCellValue}"/>
+                        <TextBlock Text="Selected individually by you" Style="{StaticResource MetricCellNote}"/>
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>
 
-        <!-- ================================================================ content -->
-        <StackPanel x:Name="DebloatContent" Visibility="Collapsed">
-
-            <Border Style="{StaticResource MetricStrip}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Style="{StaticResource MetricCell}">
-                        <StackPanel>
-                            <TextBlock Text="CATALOGUE" Style="{StaticResource MetricCellLabel}"/>
-                            <TextBlock x:Name="DebloatCatalogue" Text="-" Style="{StaticResource MetricCellValue}"/>
-                            <TextBlock Text="Bundled Win11Debloat entries" Style="{StaticResource MetricCellNote}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Width="1" Background="#12FFFFFF" Margin="0,14"/>
-
-                    <Border Grid.Column="2" Style="{StaticResource MetricCell}">
-                        <StackPanel>
-                            <TextBlock Text="INSTALLED MATCHES" Style="{StaticResource MetricCellLabel}"/>
-                            <TextBlock x:Name="DebloatMatches" Text="-" Style="{StaticResource MetricCellValue}"/>
-                            <TextBlock Text="Detected on this PC" Style="{StaticResource MetricCellNote}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="3" Width="1" Background="#12FFFFFF" Margin="0,14"/>
-
-                    <Border Grid.Column="4" Style="{StaticResource MetricCell}">
-                        <StackPanel>
-                            <TextBlock Text="SELECTED BY DEFAULT" Style="{StaticResource MetricCellLabel}"/>
-                            <TextBlock x:Name="DebloatRecommended" Text="-" Style="{StaticResource MetricCellValue}"/>
-                            <TextBlock Text="Catalogue recommendations" Style="{StaticResource MetricCellNote}"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </Border>
-
+        <!-- filters -->
+        <Border Style="{StaticResource SectionCard}" Padding="14,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.9*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Margin="0,0,14,0">
-                    <Border Style="{StaticResource InsetField}" Margin="0,0,0,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Path Data="{StaticResource Ico.Search}" Width="13" Height="13" Stretch="Uniform"
-                                  Stroke="{DynamicResource Text.Muted}" StrokeThickness="1"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                  VerticalAlignment="Center"/>
-                            <Grid Grid.Column="1" Margin="9,0,0,0">
-                                <TextBox x:Name="DebloatFilter" Background="Transparent" BorderThickness="0"
-                                         Foreground="{DynamicResource Text.Primary}" FontSize="12.5"
-                                         CaretBrush="{DynamicResource Accent.Brush}"
-                                         VerticalContentAlignment="Center" TextChanged="DebloatFilter_TextChanged"/>
-                                <TextBlock x:Name="DebloatFilterHint" Text="Filter by app name or package id"
-                                           FontSize="12.5" Foreground="{DynamicResource Text.Muted}"
-                                           VerticalAlignment="Center" IsHitTestVisible="False"/>
-                            </Grid>
-                            <Border Grid.Column="2" Style="{StaticResource Pill}" Margin="8,0,0,0">
-                                <TextBlock Text="LOCAL" Style="{StaticResource PillText}"/>
+                <Border Style="{StaticResource InsetField}" Height="38">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource Ico.Search}" Width="13" Height="13" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.05"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <Grid Grid.Column="1" Margin="9,0,0,0">
+                            <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0"
+                                     FontSize="12.5" VerticalContentAlignment="Center"
+                                     TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"
+                                     AutomationProperties.Name="Search matched applications"/>
+                            <TextBlock x:Name="SearchHint" Text="Search matched applications or package ids"
+                                       FontSize="12.5" Foreground="{DynamicResource Text.Muted}"
+                                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <Button x:Name="ClearSearchButton" Grid.Column="2" Style="{StaticResource IconButton}"
+                                Width="26" Height="26" Click="ClearSearch_Click" ToolTip="Clear search"
+                                Visibility="Collapsed">
+                            <Path Data="{StaticResource Ico.Close}" Width="10" Height="10" Stretch="Uniform"
+                                  Stroke="{DynamicResource Text.Muted}" StrokeThickness="1.1"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ComboBox x:Name="RiskFilterCombo" Grid.Column="1" Style="{StaticResource SoftComboBox}" Width="170"
+                          Margin="10,0,0,0" SelectionChanged="RiskFilter_Changed"
+                          ToolTip="Show one risk classification" AutomationProperties.Name="Risk filter"/>
+
+                <Button x:Name="ClearSelectionButton" Grid.Column="2" Content="Clear selection"
+                        Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="ClearSelection_Click"
+                        IsEnabled="False"/>
+            </Grid>
+        </Border>
+
+        <!-- loading -->
+        <Border x:Name="LoadingPanel" Style="{StaticResource SectionCard}" Padding="20,18">
+            <StackPanel>
+                <TextBlock Text="Matching installed packages against the catalogue…" Style="{StaticResource SectionHead}"/>
+                <TextBlock Text="The bundled Win11Debloat list is compared locally with installed packages and winget ids."
+                           Style="{StaticResource SectionNote}" Margin="0,4,0,14"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="260"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="172" Height="8" Margin="0,8,0,14"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="310"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="146" Height="8" Margin="0,8,0,14"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="228"/>
+                <Border Style="{StaticResource SkeletonBar}" Width="160" Height="8" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- error -->
+        <Border x:Name="ErrorPanel" Style="{StaticResource WarnNote}" Margin="0,0,0,14" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource Ico.Warning}" Width="16" Height="16" Stretch="Uniform"
+                      Stroke="{DynamicResource Warning.Brush}" StrokeThickness="1.2"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <StackPanel Grid.Column="1" Margin="10,0,12,0">
+                    <TextBlock Text="The catalogue plan could not be built" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text.Primary}"/>
+                    <TextBlock x:Name="ErrorText" Style="{StaticResource SectionNote}" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="2" Content="Try again" Style="{StaticResource MicroButton}"
+                        VerticalAlignment="Center" Click="Refresh_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- content -->
+        <StackPanel x:Name="ContentPanel" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="300"/>
+                    <ColumnDefinition Width="318"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- matches -->
+                <Border Style="{StaticResource SectionCard}" Padding="0" Margin="0,0,14,0" ClipToBounds="True">
+                    <StackPanel>
+                        <Grid Margin="18,15,18,12">
+                            <StackPanel>
+                                <TextBlock Text="Matched applications" Style="{StaticResource SectionHead}"/>
+                                <TextBlock x:Name="ListNote" Text="Tick individual items to build a preview. Nothing is selected for you."
+                                           Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="ListCountPill" Text="0 shown" Style="{StaticResource PillText}"/>
                             </Border>
                         </Grid>
-                    </Border>
+                        <Border Style="{StaticResource Hairline}" Margin="18,0"/>
 
-                    <Border Style="{StaticResource SectionCard}" Padding="0" MinHeight="240"
-                            ClipToBounds="True">
-                        <StackPanel>
-                            <Grid Margin="20,17,20,15">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Installed matches" Style="{StaticResource SectionHead}"/>
-                                    <TextBlock Text="Every match is shown before anything could change"
-                                               Style="{StaticResource SectionNote}" FontSize="11.5"
-                                               Margin="0,3,0,0"/>
+                        <Grid>
+                            <ScrollViewer x:Name="ListScroll" MaxHeight="560" VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="GroupsHost" Margin="14,10,14,14"/>
+                            </ScrollViewer>
+
+                            <Border x:Name="EmptyPanel" Style="{StaticResource EmptyNotice}" Margin="18,14,18,18"
+                                    VerticalAlignment="Top" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="EmptyTitle" Text="No applications to show"
+                                               Style="{StaticResource MetricTitle}"/>
+                                    <TextBlock x:Name="EmptyText" Text="Try a different search or classification."
+                                               Style="{StaticResource SectionNote}" Margin="0,4,0,0"/>
+                                    <Button x:Name="EmptyResetButton" Content="Clear search and filter"
+                                            Style="{StaticResource MicroButton}" HorizontalAlignment="Left"
+                                            Margin="0,11,0,0" Click="ResetFilters_Click"/>
                                 </StackPanel>
-                                <Border Style="{StaticResource Pill}" HorizontalAlignment="Right">
-                                    <TextBlock Text="APPX + WINGET" Style="{StaticResource PillText}"/>
-                                </Border>
-                            </Grid>
-
-                            <Border Style="{StaticResource Hairline}" Margin="0"/>
-
-                            <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource DebloatRow}"
-                                          Margin="0,2,0,0"/>
-                            <Border Height="6"/>
-
-                            <Border x:Name="DebloatEmptyHost" Style="{StaticResource EmptyNotice}"
-                                    Margin="20,14,20,18" Visibility="Collapsed">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Path Data="{StaticResource Ico.Info}" Width="13" Height="13" Stretch="Uniform"
-                                          Stroke="{DynamicResource Text.Muted}" StrokeThickness="1"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                          VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="DebloatEmpty" Grid.Column="1"
-                                               Text="No installed apps match the catalogue."
-                                               Style="{StaticResource Caption}" Margin="9,0,0,0"
-                                               TextWrapping="Wrap"/>
-                                </Grid>
                             </Border>
-                        </StackPanel>
-                    </Border>
-
-                    <StackPanel Orientation="Horizontal" Margin="4,2,0,14">
-                        <Path Data="{StaticResource Ico.Info}" Width="13" Height="13" Stretch="Uniform"
-                              Stroke="{DynamicResource Text.Muted}" StrokeThickness="1"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                              VerticalAlignment="Top" Margin="0,2,0,0"/>
-                        <TextBlock Style="{StaticResource SectionNote}" FontSize="11.5" Margin="9,0,0,0"
-                                   Text="This page matches the bundled Win11Debloat catalogue against installed packages. Nothing is removed or changed."/>
+                        </Grid>
                     </StackPanel>
-                </StackPanel>
+                </Border>
 
+                <!-- right rail -->
                 <StackPanel Grid.Column="1">
                     <Border Style="{StaticResource SectionCard}">
                         <StackPanel>
-                            <TextBlock Text="Before anything changes" Style="{StaticResource SectionHead}"/>
-                            <TextBlock Text="This build stops at the plan."
-                                       Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,3,0,0"/>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Selection summary" Style="{StaticResource SectionHead}"/>
+                                    <TextBlock Text="A preview only — nothing is removed here."
+                                               Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border Style="{StaticResource PillAccent}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PreviewCountPill" Text="0 selected" Style="{StaticResource PillText}"
+                                               Foreground="{DynamicResource Accent.Soft}"/>
+                                </Border>
+                            </Grid>
                             <Border Style="{StaticResource Hairline}"/>
 
-                            <Grid Margin="0,0,0,13">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="01" Style="{StaticResource Mono}" FontSize="11"
-                                           Foreground="{DynamicResource Text.Faint}" VerticalAlignment="Top"
-                                           Margin="0,1,0,0"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Match locally" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Text.Primary}"/>
-                                    <TextBlock Text="Appx packages and winget ids are compared on this PC."
-                                               Style="{StaticResource SectionNote}" FontSize="11.5"
-                                               Margin="0,2,0,0"/>
+                            <Border x:Name="PreviewEmpty" Style="{StaticResource EmptyNotice}">
+                                <StackPanel>
+                                    <TextBlock Text="Nothing selected for review" Style="{StaticResource MetricTitle}"/>
+                                    <TextBlock Text="Tick individual applications on the left. Selection is always yours; Nexus never auto-selects items."
+                                               Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,4,0,0"/>
                                 </StackPanel>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,13">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="02" Style="{StaticResource Mono}" FontSize="11"
-                                           Foreground="{DynamicResource Text.Faint}" VerticalAlignment="Top"
-                                           Margin="0,1,0,0"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Inspect the reason" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Text.Primary}"/>
-                                    <TextBlock Text="Catalogue text stays visible; nothing hides behind a score."
-                                               Style="{StaticResource SectionNote}" FontSize="11.5"
-                                               Margin="0,2,0,0"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,15">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="03" Style="{StaticResource Mono}" FontSize="11"
-                                           Foreground="{DynamicResource Text.Faint}" VerticalAlignment="Top"
-                                           Margin="0,1,0,0"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Leave with a record" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Text.Primary}"/>
-                                    <TextBlock Text="Export the matched list as a readable report."
-                                               Style="{StaticResource SectionNote}" FontSize="11.5"
-                                               Margin="0,2,0,0"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Border Style="{StaticResource WarnNote}" Margin="0,0,0,12">
-                                <TextBlock Text="No package is removed, disabled or reset by this page."
-                                           FontSize="11.5" Foreground="{DynamicResource Gold.Brush}"
-                                           TextWrapping="Wrap"/>
                             </Border>
+                            <StackPanel x:Name="PreviewHost"/>
 
-                            <Button x:Name="RailExportButton" Content="Export this preview"
-                                    Style="{StaticResource GhostButton}"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                    Click="Export_Click"/>
+                            <Border Style="{StaticResource Hairline}" Margin="0,14,0,12"/>
+                            <Button x:Name="OpenSelectedButton" Content="Open Installed Apps"
+                                    Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" Click="OpenInstalled_Click"
+                                    ToolTip="Search the real inventory for the first selected application"/>
+                            <Button x:Name="ClearSelectionButtonRail" Content="Clear selection"
+                                    Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" Margin="0,8,0,0"
+                                    Click="ClearSelection_Click" IsEnabled="False"/>
+
+                            <Border Style="{StaticResource WarnNote}" Margin="0,14,0,0">
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"
+                                           LineHeight="17"
+                                           Text="Actual removal happens only in Installed Apps, after you review the exact application and confirm its supported uninstall method. Uninstalling is not automatically reversible."/>
+                            </Border>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource SectionCard}">
                         <StackPanel>
-                            <TextBlock Text="Provenance" Style="{StaticResource SectionHead}"/>
-                            <TextBlock Text="Bundled catalogue · local scan · no account"
-                                       Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,3,0,0"/>
-                            <Border Style="{StaticResource Hairline}"/>
-
-                            <Grid Margin="0,0,0,9">
-                                <TextBlock Text="Catalogue" Style="{StaticResource Micro}" FontSize="11.5"/>
-                                <TextBlock Text="Win11Debloat" Style="{StaticResource Micro}" FontSize="11.5"
-                                           HorizontalAlignment="Right"
-                                           Foreground="{DynamicResource Text.Secondary}"/>
-                            </Grid>
-                            <Grid Margin="0,0,0,9">
-                                <TextBlock Text="Lookup" Style="{StaticResource Micro}" FontSize="11.5"/>
-                                <TextBlock Text="Local only" Style="{StaticResource Micro}" FontSize="11.5"
-                                           HorizontalAlignment="Right"
-                                           Foreground="{DynamicResource Text.Secondary}"/>
-                            </Grid>
-                            <Grid>
-                                <TextBlock Text="Account" Style="{StaticResource Micro}" FontSize="11.5"/>
-                                <TextBlock Text="Not required" Style="{StaticResource Micro}" FontSize="11.5"
-                                           HorizontalAlignment="Right"
-                                           Foreground="{DynamicResource Text.Secondary}"/>
-                            </Grid>
+                            <TextBlock Text="How items are classified" Style="{StaticResource SectionHead}"/>
+                            <Border Style="{StaticResource Hairline}" Margin="0,12,0,10"/>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="SAFE" Style="{StaticResource Eyebrow}"
+                                           Foreground="{DynamicResource Success.Brush}"/>
+                                <TextBlock Text="A well-understood, supported removal with limited impact. The bundled catalogue marks it safe."
+                                           Style="{StaticResource SectionNote}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="CAUTION" Style="{StaticResource Eyebrow}"
+                                           Foreground="{DynamicResource Warning.Brush}"/>
+                                <TextBlock Text="May affect optional functionality or related features. Review its description before removing it."
+                                           Style="{StaticResource SectionNote}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12">
+                                <TextBlock Text="PROTECTED" Style="{StaticResource Eyebrow}"
+                                           Foreground="{DynamicResource Danger.Brush}"/>
+                                <TextBlock Text="The catalogue marks this item unsafe to remove, or Windows treats it as essential. It cannot be selected in this planner."
+                                           Style="{StaticResource SectionNote}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ProvenanceText" Style="{StaticResource Micro}" FontSize="11"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

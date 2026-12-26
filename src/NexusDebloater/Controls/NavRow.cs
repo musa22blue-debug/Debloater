@@ -1,18 +1,20 @@
-﻿using System;
+using System;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
-using System.Windows.Input;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 
 namespace NexusDebloater.Controls;
 
 /// <summary>
-/// A sidebar row: icon, label and an optional count, with a real active state.
-/// A plain Button could not own the count chip or highlight it on selection.
+/// A sidebar navigation row: icon tile, title, optional subtitle and count.
+/// The active visuals live in the template so keyboard, mouse and automation
+/// selection all read the same state. Only the hover wash is animated, and only
+/// through MotionPolicy.
 /// </summary>
 public class NavRow : Button
 {
@@ -29,13 +31,13 @@ public class NavRow : Button
     public static readonly DependencyProperty AccentBrushProperty = DependencyProperty.Register(
         nameof(AccentBrush), typeof(Brush), typeof(NavRow), new PropertyMetadata(null));
 
-    /// <summary>The bespoke stroke icon every destination draws in its own hue.</summary>
     public static readonly DependencyProperty IconGeometryProperty = DependencyProperty.Register(
         nameof(IconGeometry), typeof(Geometry), typeof(NavRow), new PropertyMetadata(null));
 
-    private Border? _bar;
+    public static readonly DependencyProperty SubtitleProperty = DependencyProperty.Register(
+        nameof(Subtitle), typeof(string), typeof(NavRow), new PropertyMetadata(string.Empty));
+
     private Border? _hoverFill;
-    private ScaleTransform? _iconScale;
 
     protected override AutomationPeer OnCreateAutomationPeer() => new NavRowAutomationPeer(this);
 
@@ -57,8 +59,6 @@ public class NavRow : Button
         set => SetValue(IsActiveProperty, value);
     }
 
-    /// <summary>Each destination carries its own hue; the row borrows it for the
-    /// active fill, the indicator bar and the icon.</summary>
     public Brush? AccentBrush
     {
         get => (Brush?)GetValue(AccentBrushProperty);
@@ -71,116 +71,67 @@ public class NavRow : Button
         set => SetValue(IconGeometryProperty, value);
     }
 
+    public string Subtitle
+    {
+        get => (string)GetValue(SubtitleProperty);
+        set => SetValue(SubtitleProperty, value);
+    }
+
     public NavRow()
     {
         MouseEnter += (_, _) => FadeHover(1);
         MouseLeave += (_, _) => FadeHover(0);
         Loaded += (_, _) =>
         {
-            Services.MotionPolicy.Changed -= OnMotionPolicyChanged;
-            Services.MotionPolicy.Changed += OnMotionPolicyChanged;
+            MotionPolicy.Changed -= OnMotionPolicyChanged;
+            MotionPolicy.Changed += OnMotionPolicyChanged;
         };
-        Unloaded += (_, _) => Services.MotionPolicy.Changed -= OnMotionPolicyChanged;
-    }
-
-    private void OnMotionPolicyChanged(object? sender, EventArgs e)
-    {
-        if (Services.MotionPolicy.Enabled) return;
-
-        ApplyActiveState(false);
-        if (_hoverFill is not null)
-        {
-            _hoverFill.BeginAnimation(UIElement.OpacityProperty, null);
-            _hoverFill.Opacity = IsMouseOver ? 1 : 0;
-        }
-    }
-
-    private void FadeHover(double target)
-    {
-        if (_hoverFill is null) return;
-        if (!Services.MotionPolicy.Enabled)
-        {
-            _hoverFill.BeginAnimation(UIElement.OpacityProperty, null);
-            _hoverFill.Opacity = target;
-            return;
-        }
-
-        _hoverFill.BeginAnimation(UIElement.OpacityProperty,
-            new DoubleAnimation(target, TimeSpan.FromMilliseconds(target > 0 ? 140 : 180)));
+        Unloaded += (_, _) => MotionPolicy.Changed -= OnMotionPolicyChanged;
     }
 
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-
-        _bar = GetTemplateChild("Bar") as Border;
         _hoverFill = GetTemplateChild("Hover") as Border;
-
-        if (GetTemplateChild("IconBox") is Border icon)
-        {
-            _iconScale = new ScaleTransform(1, 1);
-            icon.RenderTransformOrigin = new Point(0.5, 0.5);
-            icon.RenderTransform = _iconScale;
-        }
-
-        ApplyActiveState(false);
+        if (_hoverFill is not null) _hoverFill.Opacity = IsMouseOver && !IsActive ? 1 : 0;
     }
 
-    private void ApplyActiveState(bool animate)
+    private void OnMotionPolicyChanged(object? sender, EventArgs e)
     {
-        if (_bar is null) return;
+        if (MotionPolicy.Enabled || _hoverFill is null) return;
+        _hoverFill.BeginAnimation(OpacityProperty, null);
+        _hoverFill.Opacity = IsMouseOver && !IsActive ? 1 : 0;
+    }
 
-        if (!animate || !Services.MotionPolicy.Enabled)
+    private void FadeHover(double target)
+    {
+        if (_hoverFill is null) return;
+        if (!MotionPolicy.Enabled)
         {
-            _bar.BeginAnimation(FrameworkElement.HeightProperty, null);
-            _bar.BeginAnimation(UIElement.OpacityProperty, null);
-            _bar.Height = IsActive ? 16 : 0;
-            _bar.Opacity = IsActive ? 1 : 0;
-            if (_iconScale is not null)
-            {
-                _iconScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-                _iconScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-                _iconScale.ScaleX = _iconScale.ScaleY = 1;
-            }
+            _hoverFill.BeginAnimation(OpacityProperty, null);
+            _hoverFill.Opacity = target;
             return;
         }
 
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        _bar.BeginAnimation(FrameworkElement.HeightProperty,
-            new DoubleAnimation(IsActive ? 16 : 0, TimeSpan.FromMilliseconds(IsActive ? 200 : 140))
+        _hoverFill.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(target, TimeSpan.FromMilliseconds(target > 0 ? 140 : 180))
             {
-                EasingFunction = ease
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-        _bar.BeginAnimation(UIElement.OpacityProperty,
-            new DoubleAnimation(IsActive ? 1 : 0, TimeSpan.FromMilliseconds(180)));
-
-        if (_iconScale is not null)
-        {
-            var target = 1.0;
-            _iconScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                new DoubleAnimation(target, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
-            _iconScale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                new DoubleAnimation(target, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
-        }
     }
 
     private static void OnIsActiveChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavRow row) return;
-        row.ApplyActiveState(true);
 
         if (UIElementAutomationPeer.FromElement(row) is not { } peer) return;
-
         peer.RaiseAutomationEvent((bool)e.NewValue
             ? AutomationEvents.SelectionItemPatternOnElementSelected
             : AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection);
     }
 }
 
-/// <summary>
-/// Sidebar rows are navigation items, not plain buttons. Exposing the selected
-/// state through UI Automation lets a screen reader say which section is current.
-/// </summary>
+/// <summary>Exposes the current section through UI Automation as a list item.</summary>
 public sealed class NavRowAutomationPeer : ButtonAutomationPeer, ISelectionItemProvider
 {
     public NavRowAutomationPeer(NavRow owner) : base(owner)

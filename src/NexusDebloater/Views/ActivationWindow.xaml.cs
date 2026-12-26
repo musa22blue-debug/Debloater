@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using NexusDebloater.Services;
 using NexusDebloater.Services.Licensing;
 
 namespace NexusDebloater.Views;
@@ -11,9 +12,6 @@ namespace NexusDebloater.Views;
 public partial class ActivationWindow : Window
 {
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
-    private static readonly Brush NeutralBorder = new SolidColorBrush(Color.FromRgb(0x2E, 0x2A, 0x29));
-    private static readonly Brush GoodBorder = new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0x52));
-    private static readonly Brush BadBorder = new SolidColorBrush(Color.FromRgb(0x6B, 0x33, 0x2A));
     private bool _formatting;
     private bool _activating;
 
@@ -22,7 +20,7 @@ public partial class ActivationWindow : Window
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            if (System.Windows.SystemParameters.ClientAreaAnimation)
+            if (MotionPolicy.Enabled && System.Windows.SystemParameters.ClientAreaAnimation)
             {
                 BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
                 {
@@ -41,7 +39,7 @@ public partial class ActivationWindow : Window
         DeviceLine.Text = $"Device {LicenseService.DevicePreview} - this PC only";
 
         ContentRoot.Opacity = 1;
-        if (System.Windows.SystemParameters.ClientAreaAnimation)
+        if (MotionPolicy.Enabled && System.Windows.SystemParameters.ClientAreaAnimation)
         {
             ContentRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280))
             {
@@ -82,30 +80,36 @@ public partial class ActivationWindow : Window
         }
     }
 
+    private Brush ThemeBrush(string key, Brush fallback)
+    {
+        return TryFindResource(key) as Brush ?? fallback;
+    }
+
     private void UpdateKeyFeedback(string normalized)
     {
+        var neutral = ThemeBrush("Surface.Border", Brushes.Gray);
         if (normalized.Length == 0)
         {
-            KeyBoxBorder.BorderBrush = NeutralBorder;
+            KeyBoxBorder.BorderBrush = neutral;
             SetStatus(string.Empty, false);
             return;
         }
 
         if (normalized.Length < 25)
         {
-            KeyBoxBorder.BorderBrush = NeutralBorder;
+            KeyBoxBorder.BorderBrush = neutral;
             SetStatus($"{normalized.Length} of 25 characters", false);
             return;
         }
 
         if (LicenseCodec.Validate(normalized))
         {
-            KeyBoxBorder.BorderBrush = GoodBorder;
-            SetStatus("Key format recognised - press Activate", false, "#58C79A");
+            KeyBoxBorder.BorderBrush = ThemeBrush("Success.Brush", Brushes.Green);
+            SetStatus("Key format recognised - press Activate", false, true);
         }
         else
         {
-            KeyBoxBorder.BorderBrush = BadBorder;
+            KeyBoxBorder.BorderBrush = ThemeBrush("Danger.Brush", Brushes.IndianRed);
             SetStatus("That key does not pass the signature check", true);
         }
     }
@@ -136,8 +140,8 @@ public partial class ActivationWindow : Window
         _activating = true;
         ActivateButton.IsEnabled = false;
         KeyBox.IsReadOnly = true;
-        KeyBoxBorder.BorderBrush = GoodBorder;
-        SetStatus("Licence accepted. Starting Nexus...", false, "#58C79A");
+        KeyBoxBorder.BorderBrush = ThemeBrush("Success.Brush", Brushes.Green);
+        SetStatus("Licence accepted. Starting Nexus...", false, true);
 
         // Hold the green state briefly, then fade into the splash instead of vanishing.
         var delay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(520) };
@@ -145,7 +149,7 @@ public partial class ActivationWindow : Window
         {
             delay.Stop();
 
-            if (!System.Windows.SystemParameters.ClientAreaAnimation)
+            if (!MotionPolicy.Enabled || !System.Windows.SystemParameters.ClientAreaAnimation)
             {
                 DialogResult = true;
                 return;
@@ -162,21 +166,16 @@ public partial class ActivationWindow : Window
         delay.Start();
     }
 
-    private void SetStatus(string message, bool isError, string? successColor = null)
+    private void SetStatus(string message, bool isError, bool success = false)
     {
         StatusText.Text = message;
-        var color = isError
-            ? Color.FromRgb(0xE0, 0x70, 0x5A)
-            : successColor is null
-                ? Color.FromRgb(0x82, 0x7E, 0x78)
-                : (Color)ColorConverter.ConvertFromString(successColor);
-
-        StatusText.Foreground = new SolidColorBrush(color);
+        var key = isError ? "Danger.Brush" : success ? "Success.Brush" : "Text.Secondary";
+        StatusText.Foreground = ThemeBrush(key, Brushes.Gray);
     }
 
     private void ShakeCard()
     {
-        if (!System.Windows.SystemParameters.ClientAreaAnimation) return;
+        if (!MotionPolicy.Enabled || !System.Windows.SystemParameters.ClientAreaAnimation) return;
 
         var animation = new DoubleAnimationUsingKeyFrames();
         animation.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));

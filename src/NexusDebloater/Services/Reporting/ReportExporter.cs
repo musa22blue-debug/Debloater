@@ -16,8 +16,6 @@ public sealed record ReportSnapshot(
     string Cpu,
     string Gpu,
     string Ram,
-    int Score,
-    string Grade,
     double? CpuLoad,
     double? GpuLoad,
     double? CpuTemp,
@@ -54,7 +52,6 @@ public static class ReportExporter
         sb.AppendLine();
         sb.AppendLine("| Field | Value |");
         sb.AppendLine("| --- | --- |");
-        sb.AppendLine($"| Score | {s.Score} / 1,000 ({s.Grade}) |");
         sb.AppendLine($"| Windows | {Cell(s.Windows)} |");
         sb.AppendLine($"| CPU | {Cell(s.Cpu)} |");
         sb.AppendLine($"| GPU | {Cell(s.Gpu)} |");
@@ -163,40 +160,38 @@ public static class ReportExporter
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexus report - {{E(s.Machine)}}</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 48px 24px 72px; background: #07080A; color: #F7F4EF;
+  body { margin: 0; padding: 48px 24px 72px; background: #F5F2E9; color: #30352F;
          font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .wrap { max-width: 980px; margin: 0 auto; }
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
   .logo { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-          background: linear-gradient(140deg, #FF8A76, #B72E2A); color: #160D0C;
+          background: #478CCB; color: #FFFFFF;
           font-weight: 700; font-size: 18px; }
   h1 { font-size: 24px; margin: 0; letter-spacing: -0.4px; }
-  .sub { color: #968F87; font-size: 13px; margin-top: 2px; }
-  .card { background: linear-gradient(#17191F, #0D0F13); border: 1px solid #262830;
+  .sub { color: #77796F; font-size: 13px; margin-top: 2px; }
+  .card { background: #FFFDF8; border: 1px solid #E7E2D7;
           border-radius: 14px; padding: 22px; margin-bottom: 18px; }
-  .score { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
-  .score b { font-size: 44px; letter-spacing: -1.5px; }
-  .grade { background: #2C2418; color: #E8C27D; border-radius: 7px; padding: 3px 9px;
-           font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+  .hero { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
+  .hero b { font-size: 30px; letter-spacing: -1px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-  .k { color: #968F87; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
+  .k { color: #77796F; font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; }
   .v { font-size: 15px; margin-top: 3px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #968F87;
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.3px; color: #77796F;
        margin: 0 0 14px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; color: #968F87; font-weight: 500; font-size: 11px;
+  th { text-align: left; color: #77796F; font-weight: 500; font-size: 11px;
        text-transform: uppercase; letter-spacing: 1px; padding-bottom: 8px; }
-  td { padding: 9px 8px 9px 0; border-top: 1px solid #262830; vertical-align: top; }
-  .muted { color: #968F87; }
+  td { padding: 9px 8px 9px 0; border-top: 1px solid #E7E2D7; vertical-align: top; }
+  .muted { color: #77796F; }
   .mono { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
   .pill { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 11px;
-          background: #22242B; color: #BDB6AC; }
-  .pill.ok { background: #152921; color: #67D3A6; }
-  .pill.warn { background: #2C1719; color: #FF9B8B; }
-  .pill.off { background: #201D1C; color: #968F87; }
-  footer { color: #8F8A84; font-size: 12px; margin-top: 26px; }
+          background: #E5EFF9; color: #2F5E8C; }
+  .pill.ok { background: #E9F0E5; color: #3E6B4A; }
+  .pill.warn { background: #FBEAE8; color: #9C4545; }
+  .pill.off { background: #F0EDE3; color: #77796F; }
+  footer { color: #99998D; font-size: 12px; margin-top: 26px; }
 </style>
 </head>
 <body>
@@ -209,10 +204,11 @@ public static class ReportExporter
     </div>
   </header>
 
-  <div class="card score">
+  <div class="card hero">
     <div>
-      <div class="k">System score</div>
-      <div><b>{{s.Score}}</b><span class="muted"> / 1,000</span> <span class="grade">{{E(s.Grade)}}</span></div>
+      <div class="k">Report</div>
+      <div><b>Read-only snapshot</b></div>
+      <div class="muted">Measured values only; unavailable readings stay n/a.</div>
     </div>
     <div class="grid" style="flex:1; min-width:260px">
       <div><div class="k">Windows</div><div class="v">{{E(s.Windows)}}</div></div>

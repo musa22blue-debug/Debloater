@@ -1,0 +1,535 @@
+<UserControl x:Class="NexusDebloater.Views.HealthPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignWidth="1020" d:DesignHeight="1040"
+             FontFamily="Segoe UI Variable Text, Segoe UI">
+    <UserControl.Resources>
+        <DataTemplate x:Key="HealthAlertRow">
+            <Border CornerRadius="11" BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource Surface.Panel}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Surface.Border}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Tone}" Value="danger">
+                                <Setter Property="Background" Value="{DynamicResource Danger.Tint}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Danger.Rim}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tone}" Value="warning">
+                                <Setter Property="Background" Value="{DynamicResource Warning.Tint}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Warning.TintRim}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tone}" Value="info">
+                                <Setter Property="Background" Value="{DynamicResource Accent.Tint}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Accent.BorderSoft}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Top" Margin="0,5,0,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource Text.Muted}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tone}" Value="danger">
+                                        <Setter Property="Fill" Value="{DynamicResource Danger.Brush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Tone}" Value="warning">
+                                        <Setter Property="Fill" Value="{DynamicResource Warning.Brush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Tone}" Value="info">
+                                        <Setter Property="Fill" Value="{DynamicResource Accent.Brush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Detail}" FontSize="11.5" Foreground="{DynamicResource Text.Secondary}"
+                                   TextWrapping="Wrap" LineHeight="17" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel Margin="0,0,0,8">
+
+        <!-- ============================================================ header -->
+        <Grid Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource PageIconTile}">
+                    <Path Data="{StaticResource Ico.Health}" Width="20" Height="20" Stretch="Uniform"
+                          Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.33"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                    <TextBlock Text="SYSTEM" Style="{StaticResource PageKicker}" Margin="1,0,0,7"/>
+                    <TextBlock Text="System Health" Style="{StaticResource H0}"/>
+                    <TextBlock Text="A calm, measured view of this PC, built from real readings and never from scores."
+                               Style="{StaticResource PageSub}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="ScanPill" Style="{StaticResource Pill}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="ScanDot" Width="6" Height="6" VerticalAlignment="Center"
+                                 Fill="{DynamicResource Text.Faint}"/>
+                        <TextBlock x:Name="ScanPillText" Text="NOT SCANNED" Style="{StaticResource PillText}"
+                                   Margin="6,0,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource GhostButton}" Margin="10,0,0,0" Click="OpenPerformance_Click"
+                        ToolTip="Open live Performance readings" AutomationProperties.Name="View performance">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Gauge}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource Text.Secondary}" StrokeThickness="1.1"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              VerticalAlignment="Center"/>
+                        <TextBlock Text="View performance" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- =================================================== readings + attention -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.55*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- current readings -->
+            <Border Grid.Column="0" Style="{StaticResource SectionCard}" Margin="0" Padding="20,18">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Current readings" Style="{StaticResource SectionHead}"/>
+                            <TextBlock Text="Measured on this PC as Windows reports it." Style="{StaticResource SectionNote}"
+                                       FontSize="11.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LiveCaption" Text="Waiting for a sample" Style="{StaticResource Micro}"
+                                   FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- processor -->
+                    <Border Style="{StaticResource Tile}" Padding="13,12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="34" Height="34"
+                                    Background="{DynamicResource Metric.TileCpu}"
+                                    BorderBrush="{DynamicResource Metric.RimCpu}">
+                                <Path Data="{StaticResource Ico.Cpu}" Width="17" Height="17" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.13"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,14,0" VerticalAlignment="Center">
+                                <TextBlock Text="Processor load" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="One-second sample of total processor time" Style="{StaticResource Micro}"
+                                           FontSize="11" Margin="0,2,0,0"/>
+                                <ProgressBar x:Name="CpuBar" Style="{StaticResource SlimBar}" Maximum="100" Value="0"
+                                             Margin="0,8,0,0" Foreground="{DynamicResource Accent.Brush}"
+                                             AutomationProperties.Name="Processor load"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CpuValue" Grid.Column="2" Text="n/a" Style="{StaticResource Metric}"
+                                       FontSize="24" VerticalAlignment="Center" MinWidth="58" TextAlignment="Right"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- memory -->
+                    <Border Style="{StaticResource Tile}" Padding="13,12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="34" Height="34"
+                                    Background="{DynamicResource Metric.TileMem}"
+                                    BorderBrush="{DynamicResource Metric.RimMem}">
+                                <Path Data="{StaticResource Ico.Ram}" Width="17" Height="17" Stretch="Uniform"
+                                      Stroke="{DynamicResource Violet.Brush}" StrokeThickness="1.13"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,14,0" VerticalAlignment="Center">
+                                <TextBlock Text="Memory in use" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock x:Name="MemNote" Text="n/a" Style="{StaticResource Micro}"
+                                           FontSize="11" Margin="0,2,0,0"/>
+                                <ProgressBar x:Name="MemBar" Style="{StaticResource SlimBar}" Maximum="100" Value="0"
+                                             Margin="0,8,0,0" Foreground="{DynamicResource Violet.Brush}"
+                                             AutomationProperties.Name="Memory in use"/>
+                            </StackPanel>
+                            <TextBlock x:Name="MemValue" Grid.Column="2" Text="n/a" Style="{StaticResource Metric}"
+                                       FontSize="24" VerticalAlignment="Center" MinWidth="58" TextAlignment="Right"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- system drive -->
+                    <Border Style="{StaticResource Tile}" Padding="13,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="34" Height="34"
+                                    Background="{DynamicResource Metric.TileDisk}"
+                                    BorderBrush="{DynamicResource Metric.RimDisk}">
+                                <Path Data="{StaticResource Ico.Disk}" Width="17" Height="17" Stretch="Uniform"
+                                      Stroke="{DynamicResource Success.Brush}" StrokeThickness="1.13"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,14,0" VerticalAlignment="Center">
+                                <TextBlock Text="System drive in use" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock x:Name="DiskNote" Text="n/a" Style="{StaticResource Micro}"
+                                           FontSize="11" Margin="0,2,0,0"/>
+                                <ProgressBar x:Name="DiskBar" Style="{StaticResource SlimBar}" Maximum="100" Value="0"
+                                             Margin="0,8,0,0" Foreground="{DynamicResource Success.Brush}"
+                                             AutomationProperties.Name="System drive space used"/>
+                            </StackPanel>
+                            <TextBlock x:Name="DiskValue" Grid.Column="2" Text="n/a" Style="{StaticResource Metric}"
+                                       FontSize="24" VerticalAlignment="Center" MinWidth="58" TextAlignment="Right"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- right column: attention + security -->
+            <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                <Border Style="{StaticResource SectionCard}" Margin="0,0,0,16" Padding="20,18">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Margin="0,0,84,0">
+                                <TextBlock Text="Needs attention" Style="{StaticResource SectionHead}"/>
+                                <TextBlock Text="Checks use the latest measured values only." Style="{StaticResource SectionNote}"
+                                           FontSize="11.5" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Border x:Name="AlertPill" Style="{StaticResource Pill}" HorizontalAlignment="Right"
+                                    VerticalAlignment="Top">
+                                <TextBlock x:Name="AlertPillText" Text="WAITING" Style="{StaticResource PillText}"/>
+                            </Border>
+                        </Grid>
+
+                        <Border x:Name="AlertsEmpty" Style="{StaticResource EmptyNotice}" Margin="0,14,0,0"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="30" Height="30" CornerRadius="9" VerticalAlignment="Top"
+                                        Background="{DynamicResource Success.Tint}"
+                                        BorderBrush="{DynamicResource Success.Rim}" BorderThickness="1">
+                                    <Path Data="{StaticResource Ico.Check}" Width="14" Height="14" Stretch="Uniform"
+                                          Stroke="{DynamicResource Success.Brush}" StrokeThickness="1.28"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="AlertsEmptyTitle" Text="No measured warnings"
+                                               FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text.Primary}"/>
+                                    <TextBlock x:Name="AlertsEmptyNote" Style="{StaticResource Caption}"
+                                               FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <ItemsControl x:Name="AlertsList" Margin="0,14,0,0" Focusable="False"
+                                      ItemTemplate="{StaticResource HealthAlertRow}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}" Margin="0" Padding="20,18">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="Windows security" Style="{StaticResource SectionHead}" VerticalAlignment="Center"/>
+                            <Border x:Name="SecPill" Style="{StaticResource Pill}" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="SecDot" Width="6" Height="6" VerticalAlignment="Center"
+                                             Fill="{DynamicResource Text.Faint}"/>
+                                    <TextBlock x:Name="SecPillText" Text="UNKNOWN" Style="{StaticResource PillText}"
+                                               Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock x:Name="SecSummary" Text="Security not checked" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SecDetail" Text="Windows Security Center has not been queried yet."
+                                   Style="{StaticResource SectionNote}" FontSize="11.5" Margin="0,4,0,0"/>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource GhostButton}" Click="OpenSecurity_Click"
+                                    ToolTip="Open Windows Security" AutomationProperties.Name="Open Windows Security">
+                                <TextBlock Text="Windows Security" FontSize="11.5"/>
+                            </Button>
+                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                    Click="OpenUpdate_Click" ToolTip="Open Windows Update settings"
+                                    AutomationProperties.Name="Open Windows Update settings">
+                                <TextBlock Text="Windows Update" FontSize="11.5"/>
+                            </Button>
+                        </Grid>
+                        <TextBlock Text="Nexus only reads this status. It never changes security settings."
+                                   Style="{StaticResource Micro}" FontSize="11" Margin="0,10,0,0"
+                                   TextWrapping="Wrap" LineHeight="16"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- ========================================================== this computer -->
+        <Border Style="{StaticResource SectionCard}" Margin="0,0,0,16" Padding="20,18">
+            <StackPanel>
+                <Grid Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="This computer" Style="{StaticResource SectionHead}"/>
+                        <TextBlock Text="Details reported by Windows and the last system scan." Style="{StaticResource SectionNote}"
+                                   FontSize="11.5" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource Text.Muted}"/>
+                            <TextBlock Text="READ ONLY" Style="{StaticResource PillText}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <UniformGrid Columns="4" Margin="0,0,-10,-10">
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="WINDOWS EDITION" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactWindows" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock Text="Reported by Windows" Style="{StaticResource Micro}" FontSize="11"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="VERSION &amp; BUILD" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactBuild" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock x:Name="FactBuildNote" Text="Windows build number" Style="{StaticResource Micro}"
+                                       FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="ARCHITECTURE" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactArch" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock Text="Operating system architecture" Style="{StaticResource Micro}" FontSize="11"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="PROCESSOR" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactCpu" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock x:Name="FactCpuNote" Text="Core count n/a" Style="{StaticResource Micro}"
+                                       FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="INSTALLED MEMORY" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactMemory" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock x:Name="FactMemoryNote" Text="Physical memory" Style="{StaticResource Micro}"
+                                       FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="GRAPHICS" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactGpu" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock Text="Display adapter" Style="{StaticResource Micro}" FontSize="11"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="SYSTEM DRIVE" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactStorage" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock x:Name="FactStorageNote" Text="Free space reported by Windows"
+                                       Style="{StaticResource Micro}" FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Margin="0,0,10,10" Padding="13,11">
+                        <StackPanel>
+                            <TextBlock Text="COMPUTER" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="FactMachine" Text="n/a" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Text.Primary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <TextBlock x:Name="FactMachineNote" Text="This PC" Style="{StaticResource Micro}"
+                                       FontSize="11" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- ====================================================== related workspaces -->
+        <Border Style="{StaticResource SectionCard}" Margin="0,0,0,16" Padding="14,12">
+            <StackPanel>
+                <TextBlock Text="RELATED WORKSPACES" Style="{StaticResource Eyebrow}" Margin="8,4,0,6"/>
+                <UniformGrid Columns="2">
+                    <Button Style="{StaticResource LinkRow}" Tag="performance" Click="Navigate_Click"
+                            AutomationProperties.Name="Open Performance">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="30" Height="30" CornerRadius="9">
+                                <Path Data="{StaticResource Ico.Gauge}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.0"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="Performance" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Live CPU, graphics, memory and storage readings"
+                                           Style="{StaticResource Caption}" FontSize="11.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Path Grid.Column="2" Data="{StaticResource Ico.ChevronRight}" Width="11" Height="11"
+                                  Stretch="Uniform" Stroke="{DynamicResource Text.Faint}" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource LinkRow}" Tag="cleanup" Click="Navigate_Click"
+                            AutomationProperties.Name="Open Cleanup Centre">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="30" Height="30" CornerRadius="9">
+                                <Path Data="{StaticResource Ico.Cleanup}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.0"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="Cleanup Centre" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Inspect temporary files and caches before removing them"
+                                           Style="{StaticResource Caption}" FontSize="11.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Path Grid.Column="2" Data="{StaticResource Ico.ChevronRight}" Width="11" Height="11"
+                                  Stretch="Uniform" Stroke="{DynamicResource Text.Faint}" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource LinkRow}" Tag="restore" Click="Navigate_Click"
+                            AutomationProperties.Name="Open Restore Centre">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="30" Height="30" CornerRadius="9">
+                                <Path Data="{StaticResource Ico.Restore}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.0"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="Restore Centre" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Review actions, preferences and application-data backups"
+                                           Style="{StaticResource Caption}" FontSize="11.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Path Grid.Column="2" Data="{StaticResource Ico.ChevronRight}" Width="11" Height="11"
+                                  Stretch="Uniform" Stroke="{DynamicResource Text.Faint}" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource LinkRow}" Tag="diagnostics" Click="Navigate_Click"
+                            AutomationProperties.Name="Open Diagnostics">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Width="30" Height="30" CornerRadius="9">
+                                <Path Data="{StaticResource Ico.Diagnostics}" Width="15" Height="15" Stretch="Uniform"
+                                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.0"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="Diagnostics" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.Primary}"/>
+                                <TextBlock Text="Logs, environment report and support details"
+                                           Style="{StaticResource Caption}" FontSize="11.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Path Grid.Column="2" Data="{StaticResource Ico.ChevronRight}" Width="11" Height="11"
+                                  Stretch="Uniform" Stroke="{DynamicResource Text.Faint}" StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================================ honest note -->
+        <Border Style="{StaticResource InfoNote}" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal">
+                <Path Data="{StaticResource Ico.Info}" Width="16" Height="16" Stretch="Uniform"
+                      Stroke="{DynamicResource Accent.Soft}" StrokeThickness="1.1"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <TextBlock Margin="10,0,0,0" FontSize="12" Foreground="{DynamicResource Text.Secondary}"
+                           TextWrapping="Wrap" LineHeight="18">
+                    Nexus reads measurements from Windows and the hardware sensors. It does not give the PC a health score, change services or call a fault from one reading. Anything the PC does not report is shown as n/a.
+                </TextBlock>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -36,6 +36,9 @@ public class RingGauge : FrameworkElement
         nameof(AnimValue), typeof(double), typeof(RingGauge),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty AnimateProperty = DependencyProperty.Register(
+        nameof(Animate), typeof(bool), typeof(RingGauge), new PropertyMetadata(true));
+
     public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     public Brush ArcBrush { get => (Brush)GetValue(ArcBrushProperty); set => SetValue(ArcBrushProperty, value); }
@@ -47,7 +50,7 @@ public class RingGauge : FrameworkElement
     /// Entrance gauges animate once; live samples snap so a gauge is not running
     /// a 700 ms animation on every one-second tick.
     /// </summary>
-    public bool Animate { get; set; } = true;
+    public bool Animate { get => (bool)GetValue(AnimateProperty); set => SetValue(AnimateProperty, value); }
 
     public RingGauge()
     {
