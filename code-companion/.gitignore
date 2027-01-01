@@ -1,0 +1,10 @@
+# Generated app files (rebuild with: npm run app:build)
+dist/
+# Rust build output and local release packages
+src-tauri/target/
+releases/
+# Local Wrangler test files
+.wrangler/
+# Packaged setup binary (rebuilt by scripts/release-feed.py)
+updates-site/public/updates/*.exe
+node_modules/

@@ -1,0 +1,295 @@
+/* Code Companion 2.8.0 — lesson experience additions.
+   Section navigator, recap card, video facade and fallbacks. Scoped to the lesson view. */
+
+.lesson27 .lsec-nav {
+  margin: 0 0 16px;
+  padding: 9px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, rgb(var(--card-rgb)) 90%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+@media (min-width: 1025px) {
+  .lesson27 .lsec-nav {
+    position: sticky;
+    top: calc(var(--tb-h, 38px) + 76px);
+    z-index: 6;
+    backdrop-filter: blur(14px);
+  }
+}
+.lesson27 .lsec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.lesson27 .lsec-now {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}
+.lesson27 .lsec-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lesson27 .lsec-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+.lesson27 .lsec-chip {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s var(--ease, ease), color 0.18s var(--ease, ease), border-color 0.18s var(--ease, ease);
+}
+.lesson27 .lsec-chip:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.lesson27 .lsec-chip.active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+.lesson27 .lsec-chip:focus-visible,
+.lesson27 .lsec-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lesson27 .lsec-steps {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.lesson27 .lsec-step {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, rgb(var(--card-rgb)) 70%, transparent);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lesson27 .lsec-step svg { width: 14px; height: 14px; }
+.lesson27 .lsec-step:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--line-strong, var(--line));
+}
+.lesson27 .lsec-step:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* End-of-lesson recap */
+.lesson27 .lesson-recap { margin-top: 18px; }
+.lesson27 .lr-head h3 {
+  margin: 4px 0 4px;
+  font-size: 1.1rem;
+}
+.lesson27 .lr-head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.lesson27 .lr-goals {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lesson27 .lr-goals li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.lesson27 .lr-tick {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lesson27 .lr-tick svg { width: 12px; height: 12px; }
+.lesson27 .lr-next {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lesson27 .lr-next-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  min-width: min(100%, 220px);
+  flex: 1 1 220px;
+}
+.lesson27 .lr-next-copy b { color: var(--ink); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.lesson27 .lr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lesson27 .lr-build {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.lesson27 .lr-build a { color: var(--accent); font-weight: 600; }
+
+/* Video pane: click-to-load facade and honest fallbacks */
+.video-card .video-facade {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 16px;
+  min-height: 190px;
+  justify-content: center;
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    color-mix(in srgb, var(--code-bg, #14111f) 88%, var(--accent) 12%);
+  color: var(--code-ink, #efeaff);
+}
+.video-card .video-facade.offline {
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--warn) 16%, transparent), transparent 62%),
+    color-mix(in srgb, rgb(var(--card-rgb)) 82%, var(--ink) 6%);
+  color: var(--ink);
+  border: 1px dashed var(--line-strong, var(--line));
+}
+.video-card .vf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.82;
+}
+.video-card .vf-badge svg { width: 13px; height: 13px; }
+.video-card .vf-title {
+  font-size: 1.02rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.video-card .vf-meta {
+  font-size: 0.8rem;
+  opacity: 0.78;
+}
+.video-card .vf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 4px;
+}
+.video-card .vf-actions .btn.secondary {
+  background: color-mix(in srgb, var(--card-rgb) 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  color: inherit;
+}
+.video-card .video-facade.offline .vf-actions .btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong, var(--line));
+}
+.video-card .vf-note,
+.video-card .vf-offline-note {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  opacity: 0.82;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.video-card .vf-offline-note { color: var(--warn); opacity: 1; font-weight: 600; }
+.video-card .vf-offline-note svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 2px; }
+.video-card .video-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  background: color-mix(in srgb, rgb(var(--card-rgb)) 76%, transparent);
+}
+.video-card .video-fallback span { display: inline-flex; align-items: center; gap: 5px; }
+.video-card .video-fallback svg { width: 13px; height: 13px; }
+.video-card .video-fallback a { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.video-card .video-fallback .link-btn { color: var(--accent); }
+.video-card .vstage.is-facade {
+  aspect-ratio: auto;
+  overflow: visible;
+  min-height: 190px;
+}
+.video-card .vstage.is-playing { display: grid; gap: 0; }
+.video-card .video-picks-empty {
+  margin: 0 0 8px;
+  padding: 9px 11px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.video-card .video-source.active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+@media (max-width: 700px) {
+  .lesson27 .lsec-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .lesson27 .lsec-now { max-width: 100%; }
+  .lesson27 .lr-next { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson27 .lsec-chip,
+  .lesson27 .lsec-step { transition: none; }
+}
+html[data-motion="off"] .lesson27 .lsec-chip,
+html[data-motion="off"] .lesson27 .lsec-step { transition: none; }

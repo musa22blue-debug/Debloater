@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Companion — Updates</title>
+<meta name="description" content="Update feed for the Code Companion desktop app.">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root { --ink: #171a30; --muted: #5b6078; --paper: #faf6ec; --line: rgba(23, 26, 48, 0.12); --teal: #0f9a8c; --gold: #c97a10; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 18px; color: var(--ink); background: radial-gradient(60% 60% at 15% 0%, #d9d2ff 0%, transparent 60%), radial-gradient(50% 50% at 100% 100%, #bdeee2 0%, transparent 60%), var(--paper); font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { width: min(680px, 100%); background: rgba(255, 253, 247, 0.86); border: 1px solid var(--line); border-radius: 26px; padding: 34px 32px 28px; box-shadow: 0 40px 80px -50px rgba(16, 18, 40, 0.5); backdrop-filter: blur(16px); }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .brand img { width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 14px 24px -14px rgba(14, 16, 36, 0.6); }
+  .brand b { display: block; font-size: 15px; letter-spacing: -0.01em; }
+  .brand small { color: var(--teal); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .eyebrow { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 { margin: 6px 0 6px; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(32px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.02em; }
+  h1 em { font-style: italic; color: #5546e8; }
+  p.lead { color: var(--muted); margin: 0 0 20px; max-width: 52ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); font-size: 11.5px; font-weight: 650; color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+  .pill.teal { color: var(--teal); border-color: rgba(15, 154, 140, 0.3); background: rgba(15, 154, 140, 0.08); }
+  h2 { margin: 0 0 12px; color: var(--teal); font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 7px; }
+  h2::before { content: ""; width: 7px; height: 7px; background: var(--teal); transform: rotate(45deg); border-radius: 1.5px; }
+  ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 11px; }
+  li { position: relative; padding-left: 22px; font-size: 14px; color: #2a2e4a; }
+  li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; background: var(--teal); transform: rotate(45deg); border-radius: 1px; }
+  footer { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+  code, a { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  a { color: var(--teal); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <img src="icon.png" alt="Code Companion icon" width="46" height="46">
+    <div><b>Code Companion</b><small>Software updates</small></div>
+  </div>
+  <div class="eyebrow">Latest stable release</div>
+  <h1>Version 2.9.0 <em>Jasper.</em></h1>
+  <p class="lead">This page is the public update feed for the Code Companion desktop app. The app reads <code>updates/latest.json</code> every time it launches, and the owner can install this release from inside the app.</p>
+  <div class="meta">
+    <span class="pill teal">Stable channel</span>
+    <span class="pill">Codename Jasper</span>
+    <span class="pill">Published 1 January 2027</span>
+    <span class="pill">Windows x64 · Rust + Tauri</span>
+    <span class="pill">Installer 21.9 MB</span>
+  </div>
+  <h2>What's new</h2>
+  <ul>
+    <li>Learning 2.0: a new Learning home with live lesson search across titles, outcomes, objectives and terms (exact, partial, fuzzy and concept search), subject, level and length filters, and explainable next-step recommendations.</li>
+    <li>Build and revise: eight projects (seven runnable Python projects with real code execution, test checks, milestones, save and resume, plus one guided Godot project), a portfolio of completed work, and Revision 2.0 that schedules grounded revision items after each lesson at 1, 3, 7, 16 and 35 days with confidence-aware grading, review sessions and mini-projects kept separate from lesson completion.</li>
+    <li>Tutoring, practice and layout: lesson-aware AI tutor with quick help and a real Stop button, lesson section navigator with resume and honest video fallback, Arcade search and real best scores, real skill map and cautious mastery labels, fixed sidebar arrow while scrolling, rebuilt Settings layout, clean search highlighting and Sharp, Balanced and Rounded shape settings.</li>
+    <li>Godot Learning 2.0: 45 lessons in six stages, 30 new authored lessons, 10 Godot projects, 68 Arcade items and a Godot-aware tutor.</li>
+    <li>Code Companion version 2.9.0 Jasper.</li>
+  </ul>
+  <footer>
+    <span>Feed file: <a href="updates/latest.json">updates/latest.json</a></span>
+    <span>Installer: <a href="updates/code-companion-2.9.0-windows-x64-setup.exe">code-companion-2.9.0-windows-x64-setup.exe</a> (21.9 MB)</span>
+    <span>Updates are verified with SHA-256 before install.</span>
+  </footer>
+</main>
+</body>
+</html>

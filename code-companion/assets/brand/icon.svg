@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Code Companion">
+  <defs>
+    <linearGradient id="tile" x1="0.08" y1="0" x2="0.92" y2="1">
+      <stop offset="0" stop-color="#404a96"/>
+      <stop offset="0.46" stop-color="#1d2250"/>
+      <stop offset="1" stop-color="#0a0c20"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.12" cy="0.1" r="0.72">
+      <stop offset="0" stop-color="#8476ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8476ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.92" cy="0.94" r="0.66">
+      <stop offset="0" stop-color="#22c9b8" stop-opacity="0.44"/>
+      <stop offset="1" stop-color="#22c9b8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tileClip"><rect x="64" y="64" width="896" height="896" rx="232"/></clipPath>
+    <linearGradient id="cFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset="0.6" stop-color="#faf4e7"/>
+      <stop offset="1" stop-color="#ece2cf"/>
+    </linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe496"/>
+      <stop offset="0.16" stop-color="#ffcf68"/>
+      <stop offset="0.46" stop-color="#f6ab3e"/>
+      <stop offset="0.76" stop-color="#e2891e"/>
+      <stop offset="1" stop-color="#b46410"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe9c6"/>
+      <stop offset="1" stop-color="#e2c08c"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33365a"/>
+      <stop offset="1" stop-color="#121428"/>
+    </linearGradient>
+    <linearGradient id="eraser" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa6bd"/>
+      <stop offset="0.55" stop-color="#f07c9a"/>
+      <stop offset="1" stop-color="#d65c80"/>
+    </linearGradient>
+    <linearGradient id="ferrule" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e6"/>
+      <stop offset="0.6" stop-color="#ecdfc4"/>
+      <stop offset="1" stop-color="#c8b28a"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tileClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#tile)"/>
+    <rect x="64" y="64" width="896" height="896" fill="url(#glowA)"/>
+    <rect x="64" y="64" width="896" height="896" fill="url(#glowB)"/>
+  </g>
+  <rect x="69" y="69" width="886" height="886" rx="227" fill="none" stroke="#ffffff" stroke-opacity="0.17" stroke-width="4"/>
+  <rect x="64" y="64" width="896" height="896" rx="232" fill="none" stroke="#060816" stroke-opacity="0.5" stroke-width="6"/>
+  <path d="M 534.6 646.3 A 176 176 0 1 1 534.6 401.7" fill="none" stroke="#040614" stroke-opacity="0.3" stroke-width="112" stroke-linecap="round"/>
+  <path d="M 534.6 634.3 A 176 176 0 1 1 534.6 389.7" fill="none" stroke="url(#cFill)" stroke-width="112" stroke-linecap="round"/>
+  <g transform="translate(774 480) rotate(-45)">
+    <rect x="-196" y="-44" width="64" height="88" rx="24" fill="url(#eraser)"/>
+    <rect x="-190" y="-38" width="54" height="26" rx="13" fill="#ffffff" opacity="0.22"/>
+    <rect x="-150" y="-48" width="40" height="96" rx="9" fill="url(#ferrule)"/>
+    <path d="M-138-44V44M-126-44V44" stroke="#a8946e" stroke-opacity="0.7" stroke-width="3.4"/>
+    <rect x="-118" y="-46" width="178" height="92" rx="9" fill="url(#barrel)"/>
+    <rect x="-110" y="-38" width="162" height="11" rx="5.5" fill="#ffffff" opacity="0.36"/>
+    <rect x="-110" y="20" width="164" height="6" rx="3" fill="#7a4208" opacity="0.3"/>
+    <rect x="-116" y="-46" width="10" height="92" rx="4" fill="#965610" opacity="0.22"/>
+    <polygon points="58,-46 58,46 170,0" fill="url(#wood)"/>
+    <polygon points="58,8 58,46 170,0" fill="#d9ad6c" opacity="0.55"/>
+    <polygon points="58,-46 58,-24 120,-13" fill="#fff5e0" opacity="0.6"/>
+    <path d="M58-46V46" stroke="#b07422" stroke-opacity="0.4" stroke-width="4"/>
+    <polygon points="132,-16 132,16 170,0" fill="url(#graphite)"/>
+    <path d="M138-9L156-2" stroke="#ffffff" stroke-opacity="0.32" stroke-width="3"/>
+  </g>
+  <polygon points="840.0,218.0 847.4,254.6 884.0,262.0 847.4,269.4 840.0,306.0 832.6,269.4 796.0,262.0 832.6,254.6" fill="#ffd98c"/>
+  <polygon points="764.0,206.0 767.0,219.0 780.0,222.0 767.0,225.0 764.0,238.0 761.0,225.0 748.0,222.0 761.0,219.0" fill="#ffe8b2" opacity="0.82"/>
+</svg>

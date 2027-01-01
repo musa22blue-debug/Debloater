@@ -1,0 +1,152 @@
+/* ============================================================
+   Code Companion 2.8.0 — layout, settings and search fixes
+   Loaded last. Scoped fixes for the sidebar arrow, Settings sticky
+   navigation, search highlight spacing and appearance shape controls.
+   ============================================================ */
+
+/* ---------- 1. Refine panel and the sticky shell ----------
+   body.refine-open used to set overflow:hidden on body. Because html
+   uses overflow-x: clip, that made body the scroll container, so the
+   sticky sidebar and topbar stuck to body's unscrolled box and left
+   the screen while the fixed collapse arrow stayed put. Keep normal
+   page scrolling; only lock scroll on small screens where the panel
+   is a full overlay. */
+body.refine-open { overflow-x: clip; overflow-y: visible; }
+@media (max-width: 1024px) {
+  body.refine-open { overflow: hidden; }
+}
+
+/* Sidebar column: let the nav scroll on short windows instead of clipping. */
+@media (min-width: 1025px) {
+  #sidebar { overflow: hidden; }
+  #sidebar .nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #sidebar .sidebar-foot { flex: none; }
+}
+/* The arrow belongs to the sidebar edge. When the side panel covers the
+   page at narrower desktop widths, hide it behind the panel instead of
+   leaving a pill floating over content. */
+@media (min-width: 1025px) and (max-width: 1180px) {
+  body.refine-open .sb-toggle { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-toggle { transition: none; }
+}
+
+/* ---------- 2. Settings ---------- */
+#view[data-page="settings"] .settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1020px;
+}
+#view[data-page="settings"] .set-group { width: 100%; max-width: none; min-width: 0; }
+
+/* Sticky pill bar: opaque so cards do not ghost through it, one row that
+   scrolls sideways on narrow windows, and positioned just below the topbar. */
+#view[data-page="settings"] .settings-nav {
+  position: sticky;
+  top: 78px;
+  z-index: 7;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 1020px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 8px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong, var(--line));
+  background: linear-gradient(180deg, rgb(var(--card-rgb)), color-mix(in srgb, rgb(var(--card-rgb)) 94%, rgb(var(--accent-rgb)) 6%));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 12px 26px -20px rgba(22, 24, 50, 0.4), inset 0 1px 0 var(--edge-hi);
+}
+#view[data-page="settings"] .settings-nav::-webkit-scrollbar { display: none; }
+#view[data-page="settings"] .settings-nav button { flex: 0 0 auto; white-space: nowrap; min-height: 34px; }
+body.is-desktop #view[data-page="settings"] .settings-nav { top: calc(var(--tb-h, 38px) + 78px); }
+
+/* Direct scrollIntoView targets land below the bar (html scroll-padding is 88px). */
+#view[data-page="settings"] .settings-grid > .set-group { scroll-margin-top: 55px; }
+body.is-desktop #view[data-page="settings"] .settings-grid > .set-group { scroll-margin-top: calc(55px + var(--tb-h, 38px)); }
+
+@media (max-width: 760px) {
+  #view[data-page="settings"] .settings-nav { position: static; top: auto; max-width: none; }
+}
+
+/* Shape preference + custom accent contrast note */
+#view[data-page="settings"] .shape-seg { flex-wrap: wrap; justify-content: flex-end; }
+#view[data-page="settings"] .shape-seg button { display: inline-flex; align-items: center; gap: 6px; }
+.shape-sw {
+  display: inline-block; width: 12px; height: 12px; flex: none;
+  border: 1.5px solid currentColor; opacity: 0.85;
+}
+.shape-sw.sharp { border-radius: 1.5px; }
+.shape-sw.balanced { border-radius: 4px; }
+.shape-sw.rounded { border-radius: 7px; }
+#view[data-page="settings"] .accent-side {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  flex: 1 1 260px; min-width: 0;
+}
+#view[data-page="settings"] .accent-side .accent-picker { justify-content: flex-end; }
+#view[data-page="settings"] .accent-contrast {
+  margin: 0; max-width: 46ch; text-align: right;
+  font-size: 11.5px; line-height: 1.45; color: var(--ink-3);
+}
+#view[data-page="settings"] .accent-contrast[data-state="good"] { color: var(--good); }
+#view[data-page="settings"] .accent-contrast[data-state="fair"] { color: var(--ink-2); }
+#view[data-page="settings"] .accent-contrast[data-state="warn"],
+#view[data-page="settings"] .accent-contrast[data-state="bad"] { color: var(--bad); }
+@media (max-width: 760px) {
+  #view[data-page="settings"] .accent-side { align-items: flex-start; }
+  #view[data-page="settings"] .accent-side .accent-picker { justify-content: flex-start; }
+  #view[data-page="settings"] .accent-contrast { text-align: left; }
+  #view[data-page="settings"] .shape-seg { justify-content: flex-start; }
+}
+
+/* ---------- 3. Search overlay + highlight ---------- */
+.overlay.search-overlay {
+  z-index: 9994;
+  padding: min(10vh, 88px) 16px 24px;
+  align-items: flex-start;
+}
+.search-overlay .search-panel {
+  width: min(680px, 100%);
+  max-height: min(74vh, calc(100vh - 48px));
+}
+.search-overlay .search-results { overscroll-behavior: contain; }
+/* Marks must not add padding, margins or a different font: every marked
+   letter used to gain width and split words like "Enumerat e". */
+.search-results .sr-copy mark,
+.search-results mark {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  box-shadow: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (max-width: 760px) {
+  .overlay.search-overlay { padding: 4vh 10px 10px; }
+  .search-overlay .search-panel { max-height: calc(100vh - 28px); }
+}
+
+/* ---------- 4. Dark theme + reduced motion ---------- */
+[data-theme="dark"] #view[data-page="settings"] .settings-nav {
+  background: linear-gradient(180deg, rgb(var(--card-rgb)), color-mix(in srgb, rgb(var(--card-rgb)) 92%, rgb(var(--accent-rgb)) 8%));
+  box-shadow: 0 12px 26px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--edge-hi);
+}
+@media (prefers-reduced-motion: reduce) {
+  #view[data-page="settings"] .settings-nav,
+  .search-results .sr-item { transition: none; }
+}

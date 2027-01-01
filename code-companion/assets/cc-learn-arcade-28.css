@@ -1,0 +1,198 @@
+/* Code Companion 2.8.0 — Byte Arcade 2.0 (search, filters, records, scoring)
+   Scoped to the Arcade view. Uses the shared tokens, light + dark. */
+
+#view[data-page="arcade"] .arc28 .arena-topics + .arena-topics { margin-top: 10px; }
+
+/* ---------- search + filters ---------- */
+#view[data-page="arcade"] .arc28 .arc-tools { display: grid; gap: 10px; }
+#view[data-page="arcade"] .arc28 .arc-search-row { display: flex; align-items: center; gap: 8px; }
+#view[data-page="arcade"] .arc28 .arc-search {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+#view[data-page="arcade"] .arc28 .arc-search:focus-within {
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#view[data-page="arcade"] .arc28 .arc-search > svg { width: 15px; height: 15px; flex: none; color: var(--ink-3); }
+#view[data-page="arcade"] .arc28 .arc-search input {
+  flex: 1 1 auto; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent;
+  color: var(--ink); font: inherit; font-size: 12.5px;
+}
+#view[data-page="arcade"] .arc28 .arc-search input::placeholder { color: var(--ink-3); }
+#view[data-page="arcade"] .arc28 .arc-search input::-webkit-search-cancel-button { cursor: pointer; }
+#view[data-page="arcade"] .arc28 #arcadeClear {
+  flex: none; height: 32px; border-radius: 999px; font-size: 11.5px;
+}
+#view[data-page="arcade"] .arc28 #arcadeClear[hidden] { display: none; }
+
+#view[data-page="arcade"] .arc28 .arc-filter-row {
+  display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+}
+#view[data-page="arcade"] .arc28 .arc-diff-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#view[data-page="arcade"] .arc28 .arc-diff-chip {
+  height: 29px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent;
+  color: var(--ink-2); font-size: 11px; font-weight: 600;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+#view[data-page="arcade"] .arc28 .arc-diff-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+#view[data-page="arcade"] .arc28 .arc-diff-chip.on {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#view[data-page="arcade"] .arc28 .arc-diff-chip:focus-visible,
+#view[data-page="arcade"] .arc28 .arc-search input:focus-visible,
+#view[data-page="arcade"] .arc28 .topic-chip:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+#view[data-page="arcade"] .arc28 .arc-result-line {
+  margin-left: auto; font-size: 11px; color: var(--ink-3);
+}
+
+/* ---------- real records strip ---------- */
+#view[data-page="arcade"] .arc28 .arc-records {
+  display: grid; gap: 8px;
+  margin-top: 10px; padding: 12px 16px 13px;
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface);
+}
+#view[data-page="arcade"] .arc28 .arc-rec-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap;
+}
+#view[data-page="arcade"] .arc28 .arc-rec-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+#view[data-page="arcade"] .arc28 .arc-rec-title svg { width: 12px; height: 12px; color: var(--accent); }
+#view[data-page="arcade"] .arc28 .arc-rec-numbers { font-size: 11.5px; color: var(--ink-2); }
+#view[data-page="arcade"] .arc28 .arc-rec-numbers b { color: var(--ink); font-weight: 700; }
+#view[data-page="arcade"] .arc28 .arc-records.is-empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap;
+  padding: 9px 16px 10px;
+}
+#view[data-page="arcade"] .arc28 .arc-records.is-empty .arc-rec-numbers { font-size: 11px; color: var(--ink-3); }
+#view[data-page="arcade"] .arc28 .arc-topic-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#view[data-page="arcade"] .arc28 .arc-topic {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 10.5px; color: var(--ink-3);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+#view[data-page="arcade"] .arc28 .arc-topic b { color: var(--ink-2); font-weight: 650; }
+#view[data-page="arcade"] .arc28 .arc-milestones { display: flex; flex-wrap: wrap; gap: 6px; }
+#view[data-page="arcade"] .arc28 .arc-ms {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 600;
+}
+#view[data-page="arcade"] .arc28 .arc-ms svg { width: 11px; height: 11px; flex: none; }
+#view[data-page="arcade"] .arc28 .arc-ms.earned {
+  color: var(--good); background: var(--good-soft);
+  border: 1px solid color-mix(in srgb, var(--good) 32%, transparent);
+}
+#view[data-page="arcade"] .arc28 .arc-ms.next {
+  color: var(--ink-3); border: 1px dashed var(--line-strong);
+}
+#view[data-page="arcade"] .arc28 .arc-ms.next svg { color: var(--accent); }
+#view[data-page="arcade"] .arc28 .arc-suggest {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px solid var(--line);
+  font-size: 11.5px; color: var(--ink-2);
+}
+#view[data-page="arcade"] .arc28 .arc-suggest > span {
+  display: inline-flex; align-items: flex-start; gap: 6px; min-width: 0; flex: 1 1 220px;
+}
+#view[data-page="arcade"] .arc28 .arc-suggest svg { width: 13px; height: 13px; flex: none; margin-top: 2px; color: var(--accent); }
+#view[data-page="arcade"] .arc28 .arc-suggest .btn { flex: none; border-radius: 999px; }
+
+/* ---------- game cards: info, skills, best ---------- */
+#view[data-page="arcade"] .arc28 .mode-card { min-width: 0; }
+#view[data-page="arcade"] .arc28 .mc-info {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px;
+  margin-top: 8px;
+}
+#view[data-page="arcade"] .arc28 .mc-diff {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 7px;
+  border-radius: 999px; font-size: 8.5px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+#view[data-page="arcade"] .arc28 .mc-diff.is-easy { color: var(--good); background: var(--good-soft); }
+#view[data-page="arcade"] .arc28 .mc-diff.is-medium { color: var(--accent); background: var(--accent-soft); }
+#view[data-page="arcade"] .arc28 .mc-diff.is-hard { color: var(--warn); background: var(--warn-soft); }
+#view[data-page="arcade"] .arc28 .mc-type { font-size: 10px; color: var(--ink-2); font-weight: 600; }
+#view[data-page="arcade"] .arc28 .mc-time {
+  display: inline-flex; align-items: center; gap: 3px;
+  margin-left: auto; font-size: 9.5px; color: var(--ink-3); white-space: nowrap;
+}
+#view[data-page="arcade"] .arc28 .mc-time svg { width: 11px; height: 11px; }
+#view[data-page="arcade"] .arc28 .mc-skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+#view[data-page="arcade"] .arc28 .mc-skills span {
+  padding: 1px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink-3); font-size: 9.5px; line-height: 1.5;
+}
+#view[data-page="arcade"] .arc28 .mc-best {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 7px; font-size: 10px; color: var(--ink-3);
+}
+#view[data-page="arcade"] .arc28 .mc-best svg { width: 11px; height: 11px; }
+#view[data-page="arcade"] .arc28 .mc-best.has { color: var(--ink-2); font-weight: 650; }
+#view[data-page="arcade"] .arc28 .mc-best.has svg { color: var(--accent); }
+
+/* ---------- empty search state ---------- */
+#view[data-page="arcade"] .arc28 .arena-empty {
+  grid-column: 1 / -1;
+  display: grid; justify-items: center; gap: 6px;
+  padding: 28px 18px 26px; text-align: center;
+  border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+#view[data-page="arcade"] .arc28 .arena-empty .ae-ico {
+  display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+}
+#view[data-page="arcade"] .arc28 .arena-empty .ae-ico svg { width: 18px; height: 18px; }
+#view[data-page="arcade"] .arc28 .arena-empty b { font-size: 13.5px; color: var(--ink); }
+#view[data-page="arcade"] .arc28 .arena-empty p {
+  max-width: 44ch; margin: 0 0 4px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3);
+}
+#view[data-page="arcade"] .arc28 .arena-empty .btn { border-radius: 999px; }
+
+/* ---------- result screen: honest score explanation ---------- */
+#view[data-page="arcade"] .arc28 .game-result .gr-how {
+  display: inline-flex; align-items: flex-start; gap: 5px;
+  max-width: 54ch; margin: 4px auto 0; text-align: left;
+  font-size: 10.5px; line-height: 1.5; color: var(--ink-3);
+}
+#view[data-page="arcade"] .arc28 .game-result .gr-how svg {
+  width: 12px; height: 12px; flex: none; margin-top: 1px; color: var(--ink-3);
+}
+
+/* ---------- narrow windows ---------- */
+@media (max-width: 760px) {
+  #view[data-page="arcade"] .arc28 .arc-result-line { margin-left: 0; width: 100%; }
+  #view[data-page="arcade"] .arc28 .arc-search-row { flex-wrap: nowrap; }
+  #view[data-page="arcade"] .arc28 .arc-records { padding: 11px 13px 12px; }
+  #view[data-page="arcade"] .arc28 .arc-suggest .btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 420px) {
+  #view[data-page="arcade"] .arc28 .arc-search { height: 36px; padding: 0 10px; }
+  #view[data-page="arcade"] .arc28 #arcadeClear { padding: 0 9px; }
+  #view[data-page="arcade"] .arc28 .mc-time { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view[data-page="arcade"] .arc28 .arc-search,
+  #view[data-page="arcade"] .arc28 .arc-diff-chip { transition: none; }
+}
+html[data-motion="off"] #view[data-page="arcade"] .arc28 .arc-search,
+html[data-motion="off"] #view[data-page="arcade"] .arc28 .arc-diff-chip { transition: none; }

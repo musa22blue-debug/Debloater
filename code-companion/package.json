@@ -1,0 +1,33 @@
+{
+  "name": "code-companion",
+  "private": true,
+  "version": "2.9.0",
+  "description": "Code Companion — a local-first desktop study studio for Python and Godot, built with Rust and Tauri.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/regression.test.mjs tests/features.test.mjs tests/cc-gate.test.mjs tests/cc-admin.test.mjs tests/refine6-engine.test.mjs tests/refine6-native.test.mjs tests/refine6-kb.test.mjs tests/refine6-research.test.mjs tests/refine6-tools.test.mjs tests/refine6-training.test.mjs tests/refine6-bench.test.mjs tests/refine6-tool-policy.test.mjs tests/refine6-memory.test.mjs tests/refine6-studio.test.mjs tests/refine6-attachments.test.mjs tests/refine6-conversation.test.mjs tests/refine6-routing-polish.test.mjs tests/refine-local6.test.mjs tests/learning.test.mjs tests/learning-core.test.mjs tests/learning-projects.test.mjs tests/learning-revision.test.mjs tests/learning-arcade.test.mjs tests/learning-tutor.test.mjs tests/learning-search.test.mjs tests/godot-curriculum.test.mjs tests/licence.test.mjs tests/startup.test.mjs tests/piracy.test.mjs && node scripts/train-local-model.mjs",
+    "test:learning": "node --test tests/learning.test.mjs tests/learning-core.test.mjs tests/learning-projects.test.mjs tests/learning-revision.test.mjs tests/learning-arcade.test.mjs tests/learning-tutor.test.mjs tests/learning-search.test.mjs tests/godot-curriculum.test.mjs",
+    "test:refine6": "node --test tests/refine6-engine.test.mjs tests/refine6-native.test.mjs tests/refine6-kb.test.mjs tests/refine6-research.test.mjs tests/refine6-tools.test.mjs tests/refine6-training.test.mjs tests/refine6-bench.test.mjs tests/refine6-tool-policy.test.mjs tests/refine6-memory.test.mjs tests/refine6-studio.test.mjs tests/refine6-attachments.test.mjs tests/refine6-conversation.test.mjs tests/refine6-routing-polish.test.mjs",
+    "test:refine6-ui": "node scripts/verify-refine6.mjs",
+    "test:refine6-live": "node scripts/verify-refine6-live.mjs",
+    "bench:refine6": "node scripts/bench-refine6-local.mjs",
+    "bench:refine6-native": "node scripts/bench-refine-native.mjs",
+    "measure:ram": "node scripts/measure-ram.mjs",
+    "test:lessons": "node scripts/verify-lessons.mjs",
+    "test:ui": "node scripts/verify-ui.mjs",
+    "test:rust": "node scripts/cargo.mjs test",
+    "app:build": "node scripts/build-app.mjs",
+    "app:dev": "node scripts/build-app.mjs && node scripts/cargo.mjs build",
+    "app:run": "node scripts/build-app.mjs && node scripts/cargo.mjs run",
+    "app:release": "node scripts/build-app.mjs && node scripts/cargo.mjs build --release",
+    "app:installer": "node scripts/make-installer.mjs",
+    "release:feed": "python scripts/release-feed.py",
+    "test:local": "node scripts/test-local-model.mjs",
+    "test:stress": "node scripts/stress-local-model.mjs",
+    "test:benchmark": "node scripts/benchmark-local-model.mjs",
+    "test:openrouter": "node scripts/check-openrouter.mjs",
+    "train:local": "node scripts/train-local-model.mjs",
+    "icons": "python scripts/make-icons.py",
+    "fonts": "python scripts/fetch-fonts.py"
+  }
+}
