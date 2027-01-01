@@ -460,23 +460,23 @@ writes `src-tauri/target/release/Code Companion.exe` plus the setup exe in
 
 Ready-made files are in `releases/`. The 2.9.0 Jasper build is current:
 
-- `Code Companion Setup 2.9.0.exe` — Windows installer, 22,940,317 bytes, SHA-256
-  `e0d66ba1927d9b1dcfa416f5fc630ebded6442d89684fd5793a24e4e3bc80899` (unsigned).
+- `Code Companion Setup 2.9.0.exe` — Windows installer, 22,941,358 bytes, SHA-256
+  `f8529bbb20055bf1ae8f73589662ff96bd80e6f5be06c3a47de25b9910035d45` (unsigned).
 - `Code Companion.exe` — portable release exe, 20,465,152 bytes, SHA-256
-  `a0272b182d88a930aa5d4cc3d6b3be0395bc0da8a0856ec94057fa7f4f7eaba8`.
-- `code-companion-2.9.0-windows-x64.zip` — zip package, 12,230,929 bytes, SHA-256
-  `af49e9acd14cd68f1629f8e5b091cefa6cbd8c510d3735ba6ef6618dcc2397eb`.
+  `cb783a2fc096294b0f325f459f3f61073111a0badf46901249df17c39cb36cc4`.
+- `code-companion-2.9.0-windows-x64.zip` — zip package, 12,230,884 bytes, SHA-256
+  `5b1fe36d2b89e738db13615aa3e3e603a22cf04fc2832d96c24b3d44a4dff15d`.
 
-Older 2.8.0 Ivy files are kept as history. The 2.8.0 installer had a themed setup wizard
-  (`src-tauri/nsis/installer.nsi`: brand header and sidebar, cream welcome and finish pages, custom welcome,
-  finish and update text, "Open Code Companion now" and "Add a desktop shortcut"
-  options). Installs for the current user in `%LOCALAPPDATA%\Code Companion`, adds Start
-  Menu and desktop shortcuts, registers in Settings → Apps, and includes an uninstaller.
-  No admin rights needed. When Code Companion is already installed, Setup shows a simple
-  update page (`src-tauri/nsis/cc-already-installed.nsh`) and installs over the current
-  copy. It keeps accounts, lessons, notes and games, and does not prompt to uninstall.
-- `Code Companion.exe` — the portable app.
-- `code-companion-2.8.0-windows-x64.zip` — the zip layout the updater expects.
+The 2.9.0 installer uses the themed setup wizard (`src-tauri/nsis/installer.nsi`: brand
+header and sidebar, cream welcome and finish pages, custom welcome, finish and update
+text, "Open Code Companion now" and "Add a desktop shortcut" options). It installs for
+the current user in `%LOCALAPPDATA%\Code Companion`, adds Start Menu and desktop
+shortcuts, registers in Settings → Apps, and includes an uninstaller. No admin rights
+needed. When Code Companion is already installed, Setup shows a simple update page
+(`src-tauri/nsis/cc-already-installed.nsh`) and installs over the current copy. It keeps
+accounts, lessons, notes and games, and does not prompt to uninstall. Older 2.8.0
+release facts are kept in the history section below; `releases/` now holds the three
+2.9.0 files.
 
 The app keeps its data in `%APPDATA%\Code Companion`, so the portable exe can be moved or
 copied anywhere, and updates keep your accounts and progress.
@@ -484,10 +484,10 @@ copied anywhere, and updates keep your accounts and progress.
 Checks:
 
 ```bash
-npm test                  # unit tests (29 files, including licence core, startup, piracy, routing polish and seven Learning/Godot 2.0 test files) + local model training checkining check
+npm test                  # unit tests (29 files, including licence core, startup, piracy, routing polish and seven Learning/Godot 2.0 test files) + local model training check
 npm run test:learning     # Learning & Godot 2.0 unit tests (catalog, projects, revision, arcade, tutor, search, Godot curriculum)
 npm run test:lessons      # run every lesson example and practice solution in Python 3
-npm run test:ui           # headless Edge check of every route, launch check, licence page, admin tests and detection page, sidebar handle, admin support, themes, learning aids, lessons, assistant and offline Python (223 checks)
+npm run test:ui           # headless Edge check of every route, launch check, licence page, admin tests and detection page, sidebar handle, admin support, themes, learning aids, lessons, assistant and offline Python (275 checks)
 npm run test:ui -- --dist # the same checks against the built dist/ files
 npm run test:refine6      # Refine AI 6 unit tests (13 files, including the routing polish tests)
 npm run test:refine6-ui   # headless Edge check of the licence flow and the Refine AI 6 studio (114 checks, engine bridge and vision provider simulated)
@@ -513,15 +513,15 @@ release page. The bundled feed URL is
 backend ⇄ frontend contract are in `docs/CONTRACT.md`.
 
 The live preview feed now serves **2.9.0 Jasper** (published 2027-01-01). Installer
-`Code Companion Setup 2.9.0.exe` 22,940,317 bytes, SHA-256
-`e0d66ba1927d9b1dcfa416f5fc630ebded6442d89684fd5793a24e4e3bc80899`; zip 12,230,929 bytes,
-SHA-256 `af49e9acd14cd68f1629f8e5b091cefa6cbd8c510d3735ba6ef6618dcc2397eb`; portable exe
-20,465,152 bytes, SHA-256 `a0272b182d88a930aa5d4cc3d6b3be0395bc0da8a0856ec94057fa7f4f7eaba8`;
-feed `latest.json` 1,775 bytes, SHA-256
-`5f07b7f50a6886832d36a538d05fbc09cfea6eeede0a7ae7d072e1aa4c68d99a`; release page 5,686
-bytes, SHA-256 `fd9394b6731f2dc45ed1d2a3866d86dffa14873517d3ecbe3433ba9087564301`.
-Preview deploy `38d05b19-0822-4815-bc35-fddb06f672e3` (requestId
-`3e221ca3-0cf3-4bbc-b9fc-49854ac94e2a`, 2027-01-01 20:30:59–20:31:01 UTC, preview
+`Code Companion Setup 2.9.0.exe` 22,941,358 bytes, SHA-256
+`f8529bbb20055bf1ae8f73589662ff96bd80e6f5be06c3a47de25b9910035d45`; zip 12,230,884 bytes,
+SHA-256 `5b1fe36d2b89e738db13615aa3e3e603a22cf04fc2832d96c24b3d44a4dff15d`; portable exe
+20,465,152 bytes, SHA-256 `cb783a2fc096294b0f325f459f3f61073111a0badf46901249df17c39cb36cc4`;
+feed `latest.json` 1,605 bytes, SHA-256
+`04bd990ab35e229b8507987414b53cfe568327a4170d2b5c729a2852a06b8d20`; release page 5,516
+bytes, SHA-256 `acaa0598f16034cd6ee0be3f6efc8526bd374c175e6afabb737560683f12b28b`.
+Preview deploy `2d4afa19-c71d-4527-9b37-f403e8908a68` (requestId
+`1b156f6a-26c9-4aae-8880-726112e8e112`, 2027-01-01 20:43:03–20:43:05 UTC, preview
 `published: true`). HTTPS checks: feed, page and installer hashes match the local files;
 old 2.8.0 setup link is no longer served from this site (404). Production stays
 unpublished. Section 23 of `docs/REFINE_AI_6_REBUILD.md` records the 2.9.0 facts.
@@ -536,7 +536,7 @@ release page 5,533 bytes, SHA-256 `7b0399a0…43063d9`. Preview deploy
 installer hashes match the local files; the old 2.7.0 and 2.6.6 setup links return 404.
 Section 22 of `docs/REFINE_AI_6_REBUILD.md` records the release facts.
 
-Feed history: 2.9.0 operation `38d05b19-0822-4815-bc35-fddb06f672e3` (20:30:59–20:31:01 UTC);
+Feed history: 2.9.0 operation `2d4afa19-c71d-4527-9b37-f403e8908a68` (20:43:03–20:43:05 UTC);
 2.8.0 final operation `1db71dd8-beaf-45ca-96f5-a77c89454a26` (17:19:30–17:19:32 UTC), first build `2ae632c7-dd24-403b-9bd2-133a6b72f444` (17:11:30–17:11:32 UTC);
 2.7.0 operation `e5b445a0-8553-4714-8190-d54925b76c85` (14:29:08–14:29:10 UTC);
 2.6.6 operation `5b0c89f3-ac4f-4966-92af-a08dcaea2fe5` (21:31:18–21:31:21 UTC);

@@ -12,16 +12,16 @@ Godot Learning 2.0 checks and evidence for 2.9.0 are in `docs/GODOT_CURRICULUM.m
 the 2.9.0 section of `docs/LEARNING_TEST_REPORT.md`. Packaging, installer and preview
 deploy for 2.9.0 were completed on 2027-01-01:
 
-- `npm run app:installer` exit 0: `Code Companion_2.9.0_x64-setup.exe` 22,940,317 bytes
+- `npm run app:installer` exit 0: `Code Companion_2.9.0_x64-setup.exe` 22,941,358 bytes
   (21.88 MiB) and release exe 20,465,152 bytes; installer is **unsigned**.
 - `python scripts/release-feed.py --package exe` exit 0: setup copied to `releases/` and
-  `updates-site/public/updates/`; zip 12,230,929 bytes; feed `latest.json` 1,775 bytes
-  SHA-256 `5f07b7f50a6886832d36a538d05fbc09cfea6eeede0a7ae7d072e1aa4c68d99a`; release page
-  5,686 bytes SHA-256 `fd9394b6731f2dc45ed1d2a3866d86dffa14873517d3ecbe3433ba9087564301`.
-- Installer SHA-256 `e0d66ba1927d9b1dcfa416f5fc630ebded6442d89684fd5793a24e4e3bc80899`
+  `updates-site/public/updates/`; zip 12,230,884 bytes; feed `latest.json` 1,605 bytes
+  SHA-256 `04bd990ab35e229b8507987414b53cfe568327a4170d2b5c729a2852a06b8d20`; release page
+  5,516 bytes SHA-256 `acaa0598f16034cd6ee0be3f6efc8526bd374c175e6afabb737560683f12b28b`.
+- Installer SHA-256 `f8529bbb20055bf1ae8f73589662ff96bd80e6f5be06c3a47de25b9910035d45`
   (matches the local setup, zip member, feed and HTTPS download).
-- Preview deploy `38d05b19-0822-4815-bc35-fddb06f672e3` (requestId
-  `3e221ca3-0cf3-4bbc-b9fc-49854ac94e2a`, 2027-01-01 20:30:59–20:31:01 UTC); site
+- Preview deploy `2d4afa19-c71d-4527-9b37-f403e8908a68` (requestId
+  `1b156f6a-26c9-4aae-8880-726112e8e112`, 2027-01-01 20:43:03–20:43:05 UTC); site
   `3c9a6f2e-7d41-4b8e-a2c5-91f0e6b7d243` preview `published: true`; HTTPS feed, page and
   installer return 200 and feed/installer hashes match local files.
 - **Not done / limits:** installer was not installed or launched on a clean profile;

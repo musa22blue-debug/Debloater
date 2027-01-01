@@ -237,7 +237,8 @@ Checks cover:
   into the tutor chat.
 - 2.9.0 installer, zip and feed were built and deployed to the preview update site on
   2027-01-01; the installer is unsigned and was not installed or launched in this pass.
-  Existing 2.8.0 release artifacts remain on disk as history.
+  The 2.9.0 files replaced the 2.8.0 files in `releases/`; 2.8.0 release facts remain in
+  the docs as history.
 
 ## References
 

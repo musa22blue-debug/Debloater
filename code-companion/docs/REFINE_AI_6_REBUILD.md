@@ -1883,17 +1883,17 @@ Full curriculum audit: `docs/GODOT_CURRICULUM.md`.
   `npm run test:refine6-ui` 114/114 source and dist, `npm run test:rust` 59 passed and
   1 ignored (0 console errors, 0 external requests).
 - **Release 2.9.0 packaging and deploy (2027-01-01):** `npm run app:installer` exit 0
-  built `Code Companion_2.9.0_x64-setup.exe` 22,940,317 bytes (21.88 MiB) and release
+  built `Code Companion_2.9.0_x64-setup.exe` 22,941,358 bytes (21.88 MiB) and release
   exe 20,465,152 bytes. `python scripts/release-feed.py --package exe` exit 0 wrote the
-  2.9.0 setup (SHA-256 `e0d66ba1927d9b1dcfa416f5fc630ebded6442d89684fd5793a24e4e3bc80899`),
-  zip 12,230,929 bytes (SHA-256 `af49e9acd14cd68f1629f8e5b091cefa6cbd8c510d3735ba6ef6618dcc2397eb`),
-  portable exe 20,465,152 bytes (SHA-256 `a0272b182d88a930aa5d4cc3d6b3be0395bc0da8a0856ec94057fa7f4f7eaba8`),
-  feed `latest.json` 1,775 bytes (SHA-256 `5f07b7f50a6886832d36a538d05fbc09cfea6eeede0a7ae7d072e1aa4c68d99a`),
-  and release page 5,686 bytes (SHA-256 `fd9394b6731f2dc45ed1d2a3866d86dffa14873517d3ecbe3433ba9087564301`).
-  Preview deploy `38d05b19-0822-4815-bc35-fddb06f672e3` (requestId
-  `3e221ca3-0cf3-4bbc-b9fc-49854ac94e2a`, 2027-01-01 20:30:59–20:31:01 UTC) on site
+  2.9.0 setup (SHA-256 `f8529bbb20055bf1ae8f73589662ff96bd80e6f5be06c3a47de25b9910035d45`),
+  zip 12,230,884 bytes (SHA-256 `5b1fe36d2b89e738db13615aa3e3e603a22cf04fc2832d96c24b3d44a4dff15d`),
+  portable exe 20,465,152 bytes (SHA-256 `cb783a2fc096294b0f325f459f3f61073111a0badf46901249df17c39cb36cc4`),
+  feed `latest.json` 1,605 bytes (SHA-256 `04bd990ab35e229b8507987414b53cfe568327a4170d2b5c729a2852a06b8d20`),
+  and release page 5,516 bytes (SHA-256 `acaa0598f16034cd6ee0be3f6efc8526bd374c175e6afabb737560683f12b28b`).
+  Preview deploy `2d4afa19-c71d-4527-9b37-f403e8908a68` (requestId
+  `1b156f6a-26c9-4aae-8880-726112e8e112`, 2027-01-01 20:43:03–20:43:05 UTC) on site
   `3c9a6f2e-7d41-4b8e-a2c5-91f0e6b7d243` preview; HTTPS feed 200 (hash match), page 200
-  (5,686 bytes), installer 200 (SHA-256 matches local). Preview `published: true`;
+  (5,516 bytes), installer 200 (SHA-256 matches local). Preview `published: true`;
   production stays unpublished; old 2.8.0 setup link returns 404.
 - **Limits:** no Godot engine execution; 16/71 videos use description-verified chapter
   timestamps, the 40 new picks were verified at description level, and existing G01–G15

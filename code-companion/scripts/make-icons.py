@@ -471,7 +471,7 @@ def draw_sidebar() -> Image.Image:
         draw.text(((w * s - lw) / 2, (168 + i * 15) * s), line, font=tag_font, fill=(201, 197, 224, 255))
 
     # facts with check badges (no dots)
-    facts = ("Real Python playground", "59 guided lessons", "Quick games and revision")
+    facts = ("Real Python playground", "89 guided lessons", "Quick games and revision")
     fact_font = _font("segoeui.ttf", 9 * s)
     base_y = 222
     for i, line in enumerate(facts):

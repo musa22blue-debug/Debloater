@@ -16,9 +16,9 @@ Date of runs: 2027-01-01, on the integrated working tree (version 2.8.0 "Ivy"), 
 | `npm run test:refine6-ui` | 0 | 114/114 (source); console errors 0, external requests 0 |
 | `npm run test:refine6-ui -- --dist` | 0 | 114/114 (dist/); console errors 0, external requests 0 |
 | `npm run test:rust` | 0 | 59 passed, 0 failed, 1 ignored |
-| `npm run app:installer` | 0 | `Code Companion_2.9.0_x64-setup.exe` 22,940,317 bytes (21.88 MiB), release exe 20,465,152 bytes |
-| `python scripts/release-feed.py --package exe` | 0 | Setup copied to `releases/` and `updates-site/public/updates/`; zip 12,230,929 bytes; feed `latest.json` 1,775 bytes SHA-256 `5f07b7f5…4c68d99a`; release page 5,686 bytes |
-| Preview deploy + HTTPS check | 0 | Operation `38d05b19-0822-4815-bc35-fddb06f672e3` (preview `published: true`); feed, page and installer 200; feed and installer SHA-256 match local files |
+| `npm run app:installer` | 0 | `Code Companion_2.9.0_x64-setup.exe` 22,941,358 bytes (21.88 MiB), release exe 20,465,152 bytes |
+| `python scripts/release-feed.py --package exe` | 0 | Setup copied to `releases/` and `updates-site/public/updates/`; zip 12,230,884 bytes; feed `latest.json` 1,605 bytes SHA-256 `04bd990a…a06b8d20`; release page 5,516 bytes |
+| Preview deploy + HTTPS check | 0 | Operation `2d4afa19-c71d-4527-9b37-f403e8908a68` (preview `published: true`); feed, page and installer 200; feed and installer SHA-256 match local files |
 
 New coverage: `tests/godot-curriculum.test.mjs` checks 45 lessons in six stages,
 kit validation of G16–G45, Godot 4.5 code, 190 exercises including one `create`

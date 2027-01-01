@@ -27,10 +27,10 @@ pub const IDENTIFIER: &str = "com.codecompanion.app";
 
 /// Release notes for the running version, shown in the what's-new window.
 pub const CURRENT_NOTES: &[&str] = &[
-    "Learning 2.0: a new Learning home with live lesson search across titles, outcomes, objectives and terms (exact, partial, fuzzy and concept search), subject, level and length filters, and explainable next-step recommendations.",
-    "Build and revise: eight projects (seven runnable Python projects with real code execution, test checks, milestones, save and resume, plus one guided Godot project), a portfolio of completed work, and Revision 2.0 that schedules grounded revision items after each lesson at 1, 3, 7, 16 and 35 days with confidence-aware grading, review sessions and mini-projects kept separate from lesson completion.",
-    "Tutoring, practice and layout: lesson-aware AI tutor with quick help and a real Stop button, lesson section navigator with resume and honest video fallback, Arcade search and real best scores, real skill map and cautious mastery labels, fixed sidebar arrow while scrolling, rebuilt Settings layout, clean search highlighting and Sharp, Balanced and Rounded shape settings.",
-    "Godot Learning 2.0: 45 lessons in six stages, 30 new authored lessons, 10 Godot projects, 68 Arcade items and a Godot-aware tutor.",
+    "Godot Learning 2.0: 45 Godot lessons in six stages (30 new), 190 exercises including a write-code task in every new lesson, accurate concept diagrams and extra video picks under each primary video.",
+    "Godot projects, practice and tutor: 10 Godot projects in a ladder with real files, milestones and static checks; practice checks update lesson journey progress and the finish checklist; the tutor sees saved project code, pasted Godot errors and static-check reports.",
+    "Learning workspace: 89 lessons across Python and Godot with live lesson search, filters and next-step recommendations; 8 Python projects and 10 Godot projects with portfolio, Revision 2.0, skills, real Arcade best scores and quick games.",
+    "Tutoring and layout: lesson-aware AI tutor with quick help and a real Stop button, honest video fallback, Arcade search, real skill map and cautious mastery labels, rebuilt Settings, scrollable sidebar arrows and Sharp, Balanced and Rounded shape settings.",
     "Code Companion version 2.9.0 Jasper."
 ];
 

@@ -42,7 +42,7 @@
     "copyright": "Copyright © 2026 Code Companion",
     "category": "Education",
     "shortDescription": "A calm desktop study studio for Python and Godot.",
-    "longDescription": "Code Companion is a local-first Windows study studio for learning Python and Godot. It has 59 guided lessons, a real Python playground, quick games, revision cards, Refine AI, local accounts and a verified auto-updater. Everything stays on this PC.",
+    "longDescription": "Code Companion is a local-first Windows study studio for learning Python and Godot. It has 89 guided lessons across Python and Godot, 10 Godot projects, a real Python playground, quick games, revision cards, Refine AI, local accounts and a verified auto-updater. Everything stays on this PC.",
     "windows": {
       "nsis": {
         "template": "nsis/installer.nsi",

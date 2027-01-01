@@ -78,7 +78,7 @@ appear in the title bar and in Settings.
   not measured or implemented.
 - Godot lesson pages have no code editor, so code or an error must be typed into the
   tutor chat there; automatic code/error capture works in the Godot project workspace.
-- Release 2.9.0 is packaged and deployed to the preview feed: installer `Code Companion Setup 2.9.0.exe` 22,940,317 bytes (SHA-256 `e0d66ba1…bc80899`), zip 12,230,929 bytes (`af49e9ac…cc2397eb`), portable exe 20,465,152 bytes (`a0272b18…f4f7eaba8`), feed `latest.json` 1,775 bytes (`5f07b7f5…4c68d99a`). Preview deploy `38d05b19-0822-4815-bc35-fddb06f672e3`; HTTPS feed, page and installer checks match. The installer is unsigned and was not launched; production stays unpublished.
+- Release 2.9.0 is packaged and deployed to the preview feed: installer `Code Companion Setup 2.9.0.exe` 22,941,358 bytes (SHA-256 `f8529bbb…10035d45`), zip 12,230,884 bytes (`5b1fe36d…a4dff15d`), portable exe 20,465,152 bytes (`cb783a2f…cb36cc4`), feed `latest.json` 1,605 bytes (`04bd990a…a06b8d20`). Preview deploy `2d4afa19-c71d-4527-9b37-f403e8908a68`; HTTPS feed, page and installer checks match. The installer is unsigned and was not launched; production stays unpublished.
 
 ## 2.8.0 — Ivy (2027-01-01)
 
